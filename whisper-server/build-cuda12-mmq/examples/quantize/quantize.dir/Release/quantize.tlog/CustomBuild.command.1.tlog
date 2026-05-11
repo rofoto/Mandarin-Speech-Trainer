@@ -1,0 +1,10 @@
+^G:\00_MANDARIN\TONEPRACTICEAPP\DEV\WHISPER-SERVER\WHISPER.CPP\EXAMPLES\QUANTIZE\CMAKELISTS.TXT
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SG:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/whisper.cpp -BG:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq --check-stamp-file G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq/examples/quantize/CMakeFiles/generate.stamp
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

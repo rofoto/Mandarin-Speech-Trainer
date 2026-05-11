@@ -1,0 +1,735 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <PreferredToolArchitecture>x64</PreferredToolArchitecture>
+  </PropertyGroup>
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="MinSizeRel|x64">
+      <Configuration>MinSizeRel</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="RelWithDebInfo|x64">
+      <Configuration>RelWithDebInfo</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{117AA369-6743-3587-8E7E-CA4A63BACE6A}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <WindowsTargetPlatformVersion>10.0.26100.0</WindowsTargetPlatformVersion>
+    <Platform>x64</Platform>
+    <ProjectName>ggml</ProjectName>
+    <VCProjectUpgraderObjectName>NoUpgrade</VCProjectUpgraderObjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+    <Import Project="$(VCTargetsPath)\BuildCustomizations\CUDA 13.0.props" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <_ProjectFileVersion>10.0.20506.1</_ProjectFileVersion>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\build-cuda12-mmq\bin\Debug\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">ggml.dir\Debug\</IntDir>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">ggml</TargetName>
+    <TargetExt Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">.dll</TargetExt>
+    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</LinkIncremental>
+    <GenerateManifest Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</GenerateManifest>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\build-cuda12-mmq\bin\Release\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">ggml.dir\Release\</IntDir>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">ggml</TargetName>
+    <TargetExt Condition="'$(Configuration)|$(Platform)'=='Release|x64'">.dll</TargetExt>
+    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</LinkIncremental>
+    <GenerateManifest Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</GenerateManifest>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\build-cuda12-mmq\bin\MinSizeRel\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">ggml.dir\MinSizeRel\</IntDir>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">ggml</TargetName>
+    <TargetExt Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">.dll</TargetExt>
+    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">false</LinkIncremental>
+    <GenerateManifest Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">true</GenerateManifest>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\build-cuda12-mmq\bin\RelWithDebInfo\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">ggml.dir\RelWithDebInfo\</IntDir>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">ggml</TargetName>
+    <TargetExt Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">.dll</TargetExt>
+    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">true</LinkIncremental>
+    <GenerateManifest Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">true</GenerateManifest>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\..\include;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\.;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>%(AdditionalOptions) /external:I "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.0/include"</AdditionalOptions>
+      <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <BufferSecurityCheck></BufferSecurityCheck>
+      <CallingConvention></CallingConvention>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <EnableEnhancedInstructionSet>AdvancedVectorExtensions2</EnableEnhancedInstructionSet>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <ExternalWarningLevel>TurnOffAllWarnings</ExternalWarningLevel>
+      <FloatingPointModel></FloatingPointModel>
+      <ForceConformanceInForLoopScope></ForceConformanceInForLoopScope>
+      <InlineFunctionExpansion>Disabled</InlineFunctionExpansion>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <LanguageStandard_C>stdc11</LanguageStandard_C>
+      <MinimalRebuild></MinimalRebuild>
+      <OpenMPSupport>true</OpenMPSupport>
+      <Optimization>Disabled</Optimization>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <RemoveUnreferencedCodeData></RemoveUnreferencedCodeData>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <SupportJustMyCode></SupportJustMyCode>
+      <TreatWChar_tAsBuiltInType></TreatWChar_tAsBuiltInType>
+      <UseFullPaths>false</UseFullPaths>
+      <WarningLevel>Level3</WarningLevel>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;GGML_USE_CUDA;GGML_SHARED;GGML_BUILD;GGML_SCHED_MAX_COPIES=4;GGML_USE_OPENMP;GGML_CUDA_DMMV_X=32;GGML_CUDA_MMV_Y=1;K_QUANTS_PER_ITERATION=2;GGML_CUDA_PEER_MAX_BATCH_SIZE=128;GGML_CUDA_FORCE_MMQ;_XOPEN_SOURCE=600;_CRT_SECURE_NO_WARNINGS;CMAKE_INTDIR="Debug";ggml_EXPORTS</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)</ObjectFileName>
+      <ScanSourceForModuleDependencies>false</ScanSourceForModuleDependencies>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_DEBUG;_WINDOWS;GGML_USE_CUDA;GGML_SHARED;GGML_BUILD;GGML_SCHED_MAX_COPIES=4;GGML_USE_OPENMP;GGML_CUDA_DMMV_X=32;GGML_CUDA_MMV_Y=1;K_QUANTS_PER_ITERATION=2;GGML_CUDA_PEER_MAX_BATCH_SIZE=128;GGML_CUDA_FORCE_MMQ;_XOPEN_SOURCE=600;_CRT_SECURE_NO_WARNINGS;CMAKE_INTDIR=\"Debug\";ggml_EXPORTS</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\..\include;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\.;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.0\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <CudaCompile>
+      <Include>G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\..\include;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\.;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.0\include;%(Include)</Include>
+      <Defines>%(Defines);_WINDOWS;GGML_USE_CUDA;GGML_SHARED;GGML_BUILD;GGML_SCHED_MAX_COPIES=4;GGML_USE_OPENMP;GGML_CUDA_DMMV_X=32;GGML_CUDA_MMV_Y=1;K_QUANTS_PER_ITERATION=2;GGML_CUDA_PEER_MAX_BATCH_SIZE=128;GGML_CUDA_FORCE_MMQ;_XOPEN_SOURCE=600;_CRT_SECURE_NO_WARNINGS;CMAKE_INTDIR="Debug";ggml_EXPORTS</Defines>
+      <AdditionalOptions>%(AdditionalOptions) -forward-unknown-to-host-compiler -std=c++17 --generate-code=arch=compute_86,code=[compute_86,sm_86] -Xcompiler="/EHsc -Zi -Ob0 /arch:AVX2"</AdditionalOptions>
+      <CodeGeneration></CodeGeneration>
+      <CompileOut>$(IntDir)%(Filename).obj</CompileOut>
+      <CudaRuntime>Static</CudaRuntime>
+      <FastMath>true</FastMath>
+      <GPUDebugInfo>false</GPUDebugInfo>
+      <Optimization>Od</Optimization>
+      <Runtime>MDd</Runtime>
+      <RuntimeChecks>RTC1</RuntimeChecks>
+      <TargetMachinePlatform>64</TargetMachinePlatform>
+      <TypeInfo>true</TypeInfo>
+      <UseHostInclude>false</UseHostInclude>
+    </CudaCompile>
+    <Midl>
+      <AdditionalIncludeDirectories>G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\..\include;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\.;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.0\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
+      <HeaderFileName>%(Filename).h</HeaderFileName>
+      <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
+      <InterfaceIdentifierFileName>%(Filename)_i.c</InterfaceIdentifierFileName>
+      <ProxyFileName>%(Filename)_p.c</ProxyFileName>
+    </Midl>
+    <PreLinkEvent>
+      <UseUtf8Encoding>Always</UseUtf8Encoding>
+      <Message>Auto build dll exports</Message>
+      <Command>setlocal
+cd G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\build-cuda12-mmq\ggml\src
+if %errorlevel% neq 0 goto :cmEnd
+G:
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E __create_def G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq/ggml/src/ggml.dir/Debug/exports.def G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq/ggml/src/ggml.dir/Debug//objects.txt
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd</Command>
+    </PreLinkEvent>
+    <Link>
+      <AdditionalDependencies>C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.0\lib\x64\cudart.lib;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.0\lib\x64\cublas.lib;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.0\lib\x64\cublasLt.lib;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.0\lib\x64\cuda.lib;cudadevrt.lib;cudart_static.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
+      <AdditionalLibraryDirectories>C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.0/lib/x64;C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.0/lib/x64/$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalOptions>%(AdditionalOptions) /machine:x64</AdditionalOptions>
+      <DataExecutionPrevention></DataExecutionPrevention>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <IgnoreSpecificDefaultLibraries>%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <ImageHasSafeExceptionHandlers></ImageHasSafeExceptionHandlers>
+      <ImportLibrary>G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq/ggml/src/Debug/ggml.lib</ImportLibrary>
+      <LinkErrorReporting></LinkErrorReporting>
+      <ModuleDefinitionFile>G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq/ggml/src/ggml.dir/Debug/exports.def</ModuleDefinitionFile>
+      <ProgramDataBaseFile>G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq/bin/Debug/ggml.pdb</ProgramDataBaseFile>
+      <RandomizedBaseAddress></RandomizedBaseAddress>
+      <SubSystem>Console</SubSystem>
+    </Link>
+    <ProjectReference>
+      <LinkLibraryDependencies>false</LinkLibraryDependencies>
+    </ProjectReference>
+    <CudaLink>
+      <AdditionalOptions>-forward-unknown-to-host-compiler -Wno-deprecated-gpu-targets </AdditionalOptions>
+      <PerformDeviceLink>false</PerformDeviceLink>
+    </CudaLink>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\..\include;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\.;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>%(AdditionalOptions) /external:I "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.0/include"</AdditionalOptions>
+      <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+      <BufferSecurityCheck></BufferSecurityCheck>
+      <CallingConvention></CallingConvention>
+      <EnableEnhancedInstructionSet>AdvancedVectorExtensions2</EnableEnhancedInstructionSet>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <ExternalWarningLevel>TurnOffAllWarnings</ExternalWarningLevel>
+      <FloatingPointModel></FloatingPointModel>
+      <ForceConformanceInForLoopScope></ForceConformanceInForLoopScope>
+      <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <LanguageStandard_C>stdc11</LanguageStandard_C>
+      <MinimalRebuild></MinimalRebuild>
+      <OpenMPSupport>true</OpenMPSupport>
+      <Optimization>MaxSpeed</Optimization>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <RemoveUnreferencedCodeData></RemoveUnreferencedCodeData>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <SupportJustMyCode></SupportJustMyCode>
+      <TreatWChar_tAsBuiltInType></TreatWChar_tAsBuiltInType>
+      <UseFullPaths>false</UseFullPaths>
+      <WarningLevel>Level3</WarningLevel>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;GGML_USE_CUDA;GGML_SHARED;GGML_BUILD;GGML_SCHED_MAX_COPIES=4;GGML_USE_OPENMP;GGML_CUDA_DMMV_X=32;GGML_CUDA_MMV_Y=1;K_QUANTS_PER_ITERATION=2;GGML_CUDA_PEER_MAX_BATCH_SIZE=128;GGML_CUDA_FORCE_MMQ;_XOPEN_SOURCE=600;_CRT_SECURE_NO_WARNINGS;CMAKE_INTDIR="Release";ggml_EXPORTS</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)</ObjectFileName>
+      <DebugInformationFormat>
+      </DebugInformationFormat>
+      <ScanSourceForModuleDependencies>false</ScanSourceForModuleDependencies>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;GGML_USE_CUDA;GGML_SHARED;GGML_BUILD;GGML_SCHED_MAX_COPIES=4;GGML_USE_OPENMP;GGML_CUDA_DMMV_X=32;GGML_CUDA_MMV_Y=1;K_QUANTS_PER_ITERATION=2;GGML_CUDA_PEER_MAX_BATCH_SIZE=128;GGML_CUDA_FORCE_MMQ;_XOPEN_SOURCE=600;_CRT_SECURE_NO_WARNINGS;CMAKE_INTDIR=\"Release\";ggml_EXPORTS</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\..\include;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\.;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.0\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <CudaCompile>
+      <Include>G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\..\include;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\.;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.0\include;%(Include)</Include>
+      <Defines>%(Defines);_WINDOWS;NDEBUG;GGML_USE_CUDA;GGML_SHARED;GGML_BUILD;GGML_SCHED_MAX_COPIES=4;GGML_USE_OPENMP;GGML_CUDA_DMMV_X=32;GGML_CUDA_MMV_Y=1;K_QUANTS_PER_ITERATION=2;GGML_CUDA_PEER_MAX_BATCH_SIZE=128;GGML_CUDA_FORCE_MMQ;_XOPEN_SOURCE=600;_CRT_SECURE_NO_WARNINGS;CMAKE_INTDIR="Release";ggml_EXPORTS</Defines>
+      <AdditionalOptions>%(AdditionalOptions) -forward-unknown-to-host-compiler -std=c++17 --generate-code=arch=compute_86,code=[compute_86,sm_86] -Xcompiler="/EHsc -Ob2 /arch:AVX2"</AdditionalOptions>
+      <CodeGeneration></CodeGeneration>
+      <CompileOut>$(IntDir)%(Filename).obj</CompileOut>
+      <CudaRuntime>Static</CudaRuntime>
+      <FastMath>true</FastMath>
+      <GPUDebugInfo>false</GPUDebugInfo>
+      <Optimization>O2</Optimization>
+      <Runtime>MD</Runtime>
+      <TargetMachinePlatform>64</TargetMachinePlatform>
+      <TypeInfo>true</TypeInfo>
+      <UseHostInclude>false</UseHostInclude>
+    </CudaCompile>
+    <Midl>
+      <AdditionalIncludeDirectories>G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\..\include;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\.;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.0\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
+      <HeaderFileName>%(Filename).h</HeaderFileName>
+      <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
+      <InterfaceIdentifierFileName>%(Filename)_i.c</InterfaceIdentifierFileName>
+      <ProxyFileName>%(Filename)_p.c</ProxyFileName>
+    </Midl>
+    <PreLinkEvent>
+      <UseUtf8Encoding>Always</UseUtf8Encoding>
+      <Message>Auto build dll exports</Message>
+      <Command>setlocal
+cd G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\build-cuda12-mmq\ggml\src
+if %errorlevel% neq 0 goto :cmEnd
+G:
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E __create_def G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq/ggml/src/ggml.dir/Release/exports.def G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq/ggml/src/ggml.dir/Release//objects.txt
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd</Command>
+    </PreLinkEvent>
+    <Link>
+      <AdditionalDependencies>C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.0\lib\x64\cudart.lib;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.0\lib\x64\cublas.lib;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.0\lib\x64\cublasLt.lib;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.0\lib\x64\cuda.lib;cudadevrt.lib;cudart_static.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
+      <AdditionalLibraryDirectories>C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.0/lib/x64;C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.0/lib/x64/$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalOptions>%(AdditionalOptions) /machine:x64</AdditionalOptions>
+      <DataExecutionPrevention></DataExecutionPrevention>
+      <GenerateDebugInformation>false</GenerateDebugInformation>
+      <IgnoreSpecificDefaultLibraries>%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <ImageHasSafeExceptionHandlers></ImageHasSafeExceptionHandlers>
+      <ImportLibrary>G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq/ggml/src/Release/ggml.lib</ImportLibrary>
+      <LinkErrorReporting></LinkErrorReporting>
+      <ModuleDefinitionFile>G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq/ggml/src/ggml.dir/Release/exports.def</ModuleDefinitionFile>
+      <ProgramDataBaseFile>G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq/bin/Release/ggml.pdb</ProgramDataBaseFile>
+      <RandomizedBaseAddress></RandomizedBaseAddress>
+      <SubSystem>Console</SubSystem>
+    </Link>
+    <ProjectReference>
+      <LinkLibraryDependencies>false</LinkLibraryDependencies>
+    </ProjectReference>
+    <CudaLink>
+      <AdditionalOptions>-forward-unknown-to-host-compiler -Wno-deprecated-gpu-targets </AdditionalOptions>
+      <PerformDeviceLink>false</PerformDeviceLink>
+    </CudaLink>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\..\include;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\.;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>%(AdditionalOptions) /external:I "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.0/include"</AdditionalOptions>
+      <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+      <BufferSecurityCheck></BufferSecurityCheck>
+      <CallingConvention></CallingConvention>
+      <EnableEnhancedInstructionSet>AdvancedVectorExtensions2</EnableEnhancedInstructionSet>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <ExternalWarningLevel>TurnOffAllWarnings</ExternalWarningLevel>
+      <FloatingPointModel></FloatingPointModel>
+      <ForceConformanceInForLoopScope></ForceConformanceInForLoopScope>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <LanguageStandard_C>stdc11</LanguageStandard_C>
+      <MinimalRebuild></MinimalRebuild>
+      <OpenMPSupport>true</OpenMPSupport>
+      <Optimization>MinSpace</Optimization>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <RemoveUnreferencedCodeData></RemoveUnreferencedCodeData>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <SupportJustMyCode></SupportJustMyCode>
+      <TreatWChar_tAsBuiltInType></TreatWChar_tAsBuiltInType>
+      <UseFullPaths>false</UseFullPaths>
+      <WarningLevel>Level3</WarningLevel>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;GGML_USE_CUDA;GGML_SHARED;GGML_BUILD;GGML_SCHED_MAX_COPIES=4;GGML_USE_OPENMP;GGML_CUDA_DMMV_X=32;GGML_CUDA_MMV_Y=1;K_QUANTS_PER_ITERATION=2;GGML_CUDA_PEER_MAX_BATCH_SIZE=128;GGML_CUDA_FORCE_MMQ;_XOPEN_SOURCE=600;_CRT_SECURE_NO_WARNINGS;CMAKE_INTDIR="MinSizeRel";ggml_EXPORTS</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)</ObjectFileName>
+      <DebugInformationFormat>
+      </DebugInformationFormat>
+      <ScanSourceForModuleDependencies>false</ScanSourceForModuleDependencies>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;GGML_USE_CUDA;GGML_SHARED;GGML_BUILD;GGML_SCHED_MAX_COPIES=4;GGML_USE_OPENMP;GGML_CUDA_DMMV_X=32;GGML_CUDA_MMV_Y=1;K_QUANTS_PER_ITERATION=2;GGML_CUDA_PEER_MAX_BATCH_SIZE=128;GGML_CUDA_FORCE_MMQ;_XOPEN_SOURCE=600;_CRT_SECURE_NO_WARNINGS;CMAKE_INTDIR=\"MinSizeRel\";ggml_EXPORTS</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\..\include;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\.;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.0\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <CudaCompile>
+      <Include>G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\..\include;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\.;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.0\include;%(Include)</Include>
+      <Defines>%(Defines);_WINDOWS;NDEBUG;GGML_USE_CUDA;GGML_SHARED;GGML_BUILD;GGML_SCHED_MAX_COPIES=4;GGML_USE_OPENMP;GGML_CUDA_DMMV_X=32;GGML_CUDA_MMV_Y=1;K_QUANTS_PER_ITERATION=2;GGML_CUDA_PEER_MAX_BATCH_SIZE=128;GGML_CUDA_FORCE_MMQ;_XOPEN_SOURCE=600;_CRT_SECURE_NO_WARNINGS;CMAKE_INTDIR="MinSizeRel";ggml_EXPORTS</Defines>
+      <AdditionalOptions>%(AdditionalOptions) -forward-unknown-to-host-compiler -std=c++17 --generate-code=arch=compute_86,code=[compute_86,sm_86] -Xcompiler="/EHsc -Ob1 /arch:AVX2"</AdditionalOptions>
+      <CodeGeneration></CodeGeneration>
+      <CompileOut>$(IntDir)%(Filename).obj</CompileOut>
+      <CudaRuntime>Static</CudaRuntime>
+      <FastMath>true</FastMath>
+      <GPUDebugInfo>false</GPUDebugInfo>
+      <Optimization>O1</Optimization>
+      <Runtime>MD</Runtime>
+      <TargetMachinePlatform>64</TargetMachinePlatform>
+      <TypeInfo>true</TypeInfo>
+      <UseHostInclude>false</UseHostInclude>
+    </CudaCompile>
+    <Midl>
+      <AdditionalIncludeDirectories>G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\..\include;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\.;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.0\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
+      <HeaderFileName>%(Filename).h</HeaderFileName>
+      <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
+      <InterfaceIdentifierFileName>%(Filename)_i.c</InterfaceIdentifierFileName>
+      <ProxyFileName>%(Filename)_p.c</ProxyFileName>
+    </Midl>
+    <PreLinkEvent>
+      <UseUtf8Encoding>Always</UseUtf8Encoding>
+      <Message>Auto build dll exports</Message>
+      <Command>setlocal
+cd G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\build-cuda12-mmq\ggml\src
+if %errorlevel% neq 0 goto :cmEnd
+G:
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E __create_def G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq/ggml/src/ggml.dir/MinSizeRel/exports.def G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq/ggml/src/ggml.dir/MinSizeRel//objects.txt
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd</Command>
+    </PreLinkEvent>
+    <Link>
+      <AdditionalDependencies>C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.0\lib\x64\cudart.lib;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.0\lib\x64\cublas.lib;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.0\lib\x64\cublasLt.lib;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.0\lib\x64\cuda.lib;cudadevrt.lib;cudart_static.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
+      <AdditionalLibraryDirectories>C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.0/lib/x64;C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.0/lib/x64/$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalOptions>%(AdditionalOptions) /machine:x64</AdditionalOptions>
+      <DataExecutionPrevention></DataExecutionPrevention>
+      <GenerateDebugInformation>false</GenerateDebugInformation>
+      <IgnoreSpecificDefaultLibraries>%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <ImageHasSafeExceptionHandlers></ImageHasSafeExceptionHandlers>
+      <ImportLibrary>G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq/ggml/src/MinSizeRel/ggml.lib</ImportLibrary>
+      <LinkErrorReporting></LinkErrorReporting>
+      <ModuleDefinitionFile>G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq/ggml/src/ggml.dir/MinSizeRel/exports.def</ModuleDefinitionFile>
+      <ProgramDataBaseFile>G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq/bin/MinSizeRel/ggml.pdb</ProgramDataBaseFile>
+      <RandomizedBaseAddress></RandomizedBaseAddress>
+      <SubSystem>Console</SubSystem>
+    </Link>
+    <ProjectReference>
+      <LinkLibraryDependencies>false</LinkLibraryDependencies>
+    </ProjectReference>
+    <CudaLink>
+      <AdditionalOptions>-forward-unknown-to-host-compiler -Wno-deprecated-gpu-targets </AdditionalOptions>
+      <PerformDeviceLink>false</PerformDeviceLink>
+    </CudaLink>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\..\include;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\.;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>%(AdditionalOptions) /external:I "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.0/include"</AdditionalOptions>
+      <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+      <BufferSecurityCheck></BufferSecurityCheck>
+      <CallingConvention></CallingConvention>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <EnableEnhancedInstructionSet>AdvancedVectorExtensions2</EnableEnhancedInstructionSet>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <ExternalWarningLevel>TurnOffAllWarnings</ExternalWarningLevel>
+      <FloatingPointModel></FloatingPointModel>
+      <ForceConformanceInForLoopScope></ForceConformanceInForLoopScope>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <LanguageStandard_C>stdc11</LanguageStandard_C>
+      <MinimalRebuild></MinimalRebuild>
+      <OpenMPSupport>true</OpenMPSupport>
+      <Optimization>MaxSpeed</Optimization>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <RemoveUnreferencedCodeData></RemoveUnreferencedCodeData>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <SupportJustMyCode></SupportJustMyCode>
+      <TreatWChar_tAsBuiltInType></TreatWChar_tAsBuiltInType>
+      <UseFullPaths>false</UseFullPaths>
+      <WarningLevel>Level3</WarningLevel>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;GGML_USE_CUDA;GGML_SHARED;GGML_BUILD;GGML_SCHED_MAX_COPIES=4;GGML_USE_OPENMP;GGML_CUDA_DMMV_X=32;GGML_CUDA_MMV_Y=1;K_QUANTS_PER_ITERATION=2;GGML_CUDA_PEER_MAX_BATCH_SIZE=128;GGML_CUDA_FORCE_MMQ;_XOPEN_SOURCE=600;_CRT_SECURE_NO_WARNINGS;CMAKE_INTDIR="RelWithDebInfo";ggml_EXPORTS</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)</ObjectFileName>
+      <ScanSourceForModuleDependencies>false</ScanSourceForModuleDependencies>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;GGML_USE_CUDA;GGML_SHARED;GGML_BUILD;GGML_SCHED_MAX_COPIES=4;GGML_USE_OPENMP;GGML_CUDA_DMMV_X=32;GGML_CUDA_MMV_Y=1;K_QUANTS_PER_ITERATION=2;GGML_CUDA_PEER_MAX_BATCH_SIZE=128;GGML_CUDA_FORCE_MMQ;_XOPEN_SOURCE=600;_CRT_SECURE_NO_WARNINGS;CMAKE_INTDIR=\"RelWithDebInfo\";ggml_EXPORTS</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\..\include;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\.;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.0\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <CudaCompile>
+      <Include>G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\..\include;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\.;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.0\include;%(Include)</Include>
+      <Defines>%(Defines);_WINDOWS;NDEBUG;GGML_USE_CUDA;GGML_SHARED;GGML_BUILD;GGML_SCHED_MAX_COPIES=4;GGML_USE_OPENMP;GGML_CUDA_DMMV_X=32;GGML_CUDA_MMV_Y=1;K_QUANTS_PER_ITERATION=2;GGML_CUDA_PEER_MAX_BATCH_SIZE=128;GGML_CUDA_FORCE_MMQ;_XOPEN_SOURCE=600;_CRT_SECURE_NO_WARNINGS;CMAKE_INTDIR="RelWithDebInfo";ggml_EXPORTS</Defines>
+      <AdditionalOptions>%(AdditionalOptions) -forward-unknown-to-host-compiler -std=c++17 --generate-code=arch=compute_86,code=[compute_86,sm_86] -Xcompiler="/EHsc -Zi -Ob1 /arch:AVX2"</AdditionalOptions>
+      <CodeGeneration></CodeGeneration>
+      <CompileOut>$(IntDir)%(Filename).obj</CompileOut>
+      <CudaRuntime>Static</CudaRuntime>
+      <FastMath>true</FastMath>
+      <GPUDebugInfo>false</GPUDebugInfo>
+      <Optimization>O2</Optimization>
+      <Runtime>MD</Runtime>
+      <TargetMachinePlatform>64</TargetMachinePlatform>
+      <TypeInfo>true</TypeInfo>
+      <UseHostInclude>false</UseHostInclude>
+    </CudaCompile>
+    <Midl>
+      <AdditionalIncludeDirectories>G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\..\include;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\.;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.0\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
+      <HeaderFileName>%(Filename).h</HeaderFileName>
+      <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
+      <InterfaceIdentifierFileName>%(Filename)_i.c</InterfaceIdentifierFileName>
+      <ProxyFileName>%(Filename)_p.c</ProxyFileName>
+    </Midl>
+    <PreLinkEvent>
+      <UseUtf8Encoding>Always</UseUtf8Encoding>
+      <Message>Auto build dll exports</Message>
+      <Command>setlocal
+cd G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\build-cuda12-mmq\ggml\src
+if %errorlevel% neq 0 goto :cmEnd
+G:
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E __create_def G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq/ggml/src/ggml.dir/RelWithDebInfo/exports.def G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq/ggml/src/ggml.dir/RelWithDebInfo//objects.txt
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd</Command>
+    </PreLinkEvent>
+    <Link>
+      <AdditionalDependencies>C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.0\lib\x64\cudart.lib;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.0\lib\x64\cublas.lib;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.0\lib\x64\cublasLt.lib;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.0\lib\x64\cuda.lib;cudadevrt.lib;cudart_static.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
+      <AdditionalLibraryDirectories>C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.0/lib/x64;C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.0/lib/x64/$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalOptions>%(AdditionalOptions) /machine:x64</AdditionalOptions>
+      <DataExecutionPrevention></DataExecutionPrevention>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <IgnoreSpecificDefaultLibraries>%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <ImageHasSafeExceptionHandlers></ImageHasSafeExceptionHandlers>
+      <ImportLibrary>G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq/ggml/src/RelWithDebInfo/ggml.lib</ImportLibrary>
+      <LinkErrorReporting></LinkErrorReporting>
+      <ModuleDefinitionFile>G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq/ggml/src/ggml.dir/RelWithDebInfo/exports.def</ModuleDefinitionFile>
+      <ProgramDataBaseFile>G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq/bin/RelWithDebInfo/ggml.pdb</ProgramDataBaseFile>
+      <RandomizedBaseAddress></RandomizedBaseAddress>
+      <SubSystem>Console</SubSystem>
+    </Link>
+    <ProjectReference>
+      <LinkLibraryDependencies>false</LinkLibraryDependencies>
+    </ProjectReference>
+    <CudaLink>
+      <AdditionalOptions>-forward-unknown-to-host-compiler -Wno-deprecated-gpu-targets </AdditionalOptions>
+      <PerformDeviceLink>false</PerformDeviceLink>
+    </CudaLink>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <CustomBuild Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\CMakeLists.txt">
+      <UseUtf8Encoding>Always</UseUtf8Encoding>
+      <Message Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Building Custom Rule G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/whisper.cpp/ggml/src/CMakeLists.txt</Message>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SG:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/whisper.cpp -BG:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq --check-stamp-file G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq/ggml/src/CMakeFiles/generate.stamp
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd</Command>
+      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">C:\Program Files\CMake\share\cmake-4.3\Modules\CMakeCUDAInformation.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\CMakeCheckCompilerFlagCommonPatterns.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\CMakeCommonLanguageInclude.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\CMakeParseImplicitLinkInfo.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\CheckCSourceRuns.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\CheckCXXCompilerFlag.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\CheckCXXSourceCompiles.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Compiler\CMakeCommonCompilerMacros.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Compiler\NVIDIA-CUDA.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Compiler\NVIDIA.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\FindCUDAToolkit.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\FindOpenMP.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\FindPackageHandleStandardArgs.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\FindPackageMessage.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Internal\CheckCompilerFlag.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Internal\CheckFlagCommonConfig.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Internal\CheckSourceCompiles.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Internal\CheckSourceRuns.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Platform\Windows-MSVC.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Platform\Windows-NVIDIA-CUDA.cmake;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\build-cuda12-mmq\CMakeFiles\4.3.2\CMakeCUDACompiler.cmake;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\cmake\FindSIMD.cmake;%(AdditionalInputs)</AdditionalInputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\build-cuda12-mmq\ggml\src\CMakeFiles\generate.stamp</Outputs>
+      <LinkObjects Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</LinkObjects>
+      <Message Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Building Custom Rule G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/whisper.cpp/ggml/src/CMakeLists.txt</Message>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SG:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/whisper.cpp -BG:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq --check-stamp-file G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq/ggml/src/CMakeFiles/generate.stamp
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd</Command>
+      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">C:\Program Files\CMake\share\cmake-4.3\Modules\CMakeCUDAInformation.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\CMakeCheckCompilerFlagCommonPatterns.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\CMakeCommonLanguageInclude.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\CMakeParseImplicitLinkInfo.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\CheckCSourceRuns.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\CheckCXXCompilerFlag.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\CheckCXXSourceCompiles.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Compiler\CMakeCommonCompilerMacros.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Compiler\NVIDIA-CUDA.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Compiler\NVIDIA.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\FindCUDAToolkit.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\FindOpenMP.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\FindPackageHandleStandardArgs.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\FindPackageMessage.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Internal\CheckCompilerFlag.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Internal\CheckFlagCommonConfig.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Internal\CheckSourceCompiles.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Internal\CheckSourceRuns.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Platform\Windows-MSVC.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Platform\Windows-NVIDIA-CUDA.cmake;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\build-cuda12-mmq\CMakeFiles\4.3.2\CMakeCUDACompiler.cmake;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\cmake\FindSIMD.cmake;%(AdditionalInputs)</AdditionalInputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\build-cuda12-mmq\ggml\src\CMakeFiles\generate.stamp</Outputs>
+      <LinkObjects Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</LinkObjects>
+      <Message Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">Building Custom Rule G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/whisper.cpp/ggml/src/CMakeLists.txt</Message>
+      <Command Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SG:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/whisper.cpp -BG:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq --check-stamp-file G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq/ggml/src/CMakeFiles/generate.stamp
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd</Command>
+      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">C:\Program Files\CMake\share\cmake-4.3\Modules\CMakeCUDAInformation.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\CMakeCheckCompilerFlagCommonPatterns.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\CMakeCommonLanguageInclude.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\CMakeParseImplicitLinkInfo.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\CheckCSourceRuns.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\CheckCXXCompilerFlag.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\CheckCXXSourceCompiles.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Compiler\CMakeCommonCompilerMacros.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Compiler\NVIDIA-CUDA.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Compiler\NVIDIA.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\FindCUDAToolkit.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\FindOpenMP.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\FindPackageHandleStandardArgs.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\FindPackageMessage.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Internal\CheckCompilerFlag.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Internal\CheckFlagCommonConfig.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Internal\CheckSourceCompiles.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Internal\CheckSourceRuns.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Platform\Windows-MSVC.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Platform\Windows-NVIDIA-CUDA.cmake;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\build-cuda12-mmq\CMakeFiles\4.3.2\CMakeCUDACompiler.cmake;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\cmake\FindSIMD.cmake;%(AdditionalInputs)</AdditionalInputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\build-cuda12-mmq\ggml\src\CMakeFiles\generate.stamp</Outputs>
+      <LinkObjects Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">false</LinkObjects>
+      <Message Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">Building Custom Rule G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/whisper.cpp/ggml/src/CMakeLists.txt</Message>
+      <Command Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SG:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/whisper.cpp -BG:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq --check-stamp-file G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq/ggml/src/CMakeFiles/generate.stamp
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd</Command>
+      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">C:\Program Files\CMake\share\cmake-4.3\Modules\CMakeCUDAInformation.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\CMakeCheckCompilerFlagCommonPatterns.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\CMakeCommonLanguageInclude.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\CMakeParseImplicitLinkInfo.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\CheckCSourceRuns.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\CheckCXXCompilerFlag.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\CheckCXXSourceCompiles.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Compiler\CMakeCommonCompilerMacros.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Compiler\NVIDIA-CUDA.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Compiler\NVIDIA.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\FindCUDAToolkit.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\FindOpenMP.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\FindPackageHandleStandardArgs.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\FindPackageMessage.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Internal\CheckCompilerFlag.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Internal\CheckFlagCommonConfig.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Internal\CheckSourceCompiles.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Internal\CheckSourceRuns.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Platform\Windows-MSVC.cmake;C:\Program Files\CMake\share\cmake-4.3\Modules\Platform\Windows-NVIDIA-CUDA.cmake;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\build-cuda12-mmq\CMakeFiles\4.3.2\CMakeCUDACompiler.cmake;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\cmake\FindSIMD.cmake;%(AdditionalInputs)</AdditionalInputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\build-cuda12-mmq\ggml\src\CMakeFiles\generate.stamp</Outputs>
+      <LinkObjects Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">false</LinkObjects>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\include\ggml.h" />
+    <ClInclude Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\include\ggml-cpu.h" />
+    <ClInclude Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\include\ggml-alloc.h" />
+    <ClInclude Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\include\ggml-backend.h" />
+    <ClInclude Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\include\ggml-cpp.h" />
+    <ClCompile Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml.c" />
+    <ClCompile Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cpu.c" />
+    <ClCompile Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-alloc.c" />
+    <ClCompile Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-backend.cpp" />
+    <ClCompile Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-quants.c" />
+    <ClInclude Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-quants.h" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\acc.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\arange.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\argmax.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\argsort.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\binbcast.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\clamp.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\concat.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\conv-transpose-1d.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\convert.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\count-equal.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\cpy.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\cross-entropy-loss.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\diagmask.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\dmmv.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\fattn-tile-f16.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\fattn-tile-f32.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\fattn.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\getrows.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\im2col.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\mmq.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\mmvq.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\norm.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\opt-step-adamw.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\out-prod.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\pad.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\pool2d.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\quantize.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\rope.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\rwkv-wkv.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\scale.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\softmax.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\sum.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\sumrows.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\tsembd.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\unary.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\upscale.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\wkv6.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\fattn-wmma-f16-instance-kqfloat-cpb16.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\fattn-wmma-f16-instance-kqfloat-cpb32.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\fattn-wmma-f16-instance-kqhalf-cpb16.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\fattn-wmma-f16-instance-kqhalf-cpb32.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\fattn-wmma-f16-instance-kqhalf-cpb8.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\mmq-instance-iq1_s.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\mmq-instance-iq2_s.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\mmq-instance-iq2_xs.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\mmq-instance-iq2_xxs.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\mmq-instance-iq3_s.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\mmq-instance-iq3_xxs.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\mmq-instance-iq4_nl.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\mmq-instance-iq4_xs.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\mmq-instance-q2_k.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\mmq-instance-q3_k.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\mmq-instance-q4_0.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\mmq-instance-q4_1.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\mmq-instance-q4_k.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\mmq-instance-q5_0.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\mmq-instance-q5_1.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\mmq-instance-q5_k.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\mmq-instance-q6_k.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\mmq-instance-q8_0.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\fattn-vec-f16-instance-hs128-q4_0-q4_0.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\fattn-vec-f32-instance-hs128-q4_0-q4_0.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\fattn-vec-f16-instance-hs128-q8_0-q8_0.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\fattn-vec-f32-instance-hs128-q8_0-q8_0.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\fattn-vec-f16-instance-hs128-f16-f16.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\fattn-vec-f16-instance-hs256-f16-f16.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\fattn-vec-f16-instance-hs64-f16-f16.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\fattn-vec-f32-instance-hs128-f16-f16.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\fattn-vec-f32-instance-hs256-f16-f16.cu" />
+    <CudaCompile Include="..\..\..\whisper.cpp\ggml\src\ggml-cuda\template-instances\fattn-vec-f32-instance-hs64-f16-f16.cu" />
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\acc.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\arange.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\argmax.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\argsort.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\binbcast.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\clamp.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\common.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\concat.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\conv-transpose-1d.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\convert.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\count-equal.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\cpy.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\cross-entropy-loss.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\dequantize.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\diagmask.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\dmmv.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\fattn-common.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\fattn-tile-f16.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\fattn-tile-f32.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\fattn-vec-f16.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\fattn-vec-f32.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\fattn-wmma-f16.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\fattn.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\getrows.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\im2col.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\mma.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\mmq.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\mmvq.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\norm.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\opt-step-adamw.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\out-prod.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\pad.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\pool2d.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\quantize.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\rope.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\rwkv-wkv.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\scale.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\softmax.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\sum.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\sumrows.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\tsembd.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\unary.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\upscale.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\vecdotq.cuh">
+    </None>
+    <None Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cuda\wkv6.cuh">
+    </None>
+    <ClInclude Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\include\ggml-cuda.h" />
+    <ClCompile Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-aarch64.c" />
+    <ClInclude Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-aarch64.h" />
+  </ItemGroup>
+  <ItemGroup />
+  <ItemGroup>
+    <ProjectReference Include="G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\build-cuda12-mmq\ZERO_CHECK.vcxproj">
+      <Project>{7A8CB614-C310-3979-BEEC-6CCC9946D77D}</Project>
+      <Name>ZERO_CHECK</Name>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+    <Import Project="$(VCTargetsPath)\BuildCustomizations\CUDA 13.0.targets" />
+  </ImportGroup>
+</Project>

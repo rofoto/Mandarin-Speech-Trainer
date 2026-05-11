@@ -944,6 +944,18 @@ function App() {
     setScoringResult(null);
   }
 
+  function handleSkip() {
+    if (currentIndex < cardsQueue.length - 1) {
+      setCurrentIndex(prev => prev + 1);
+    } else {
+      setCurrentIndex(0);
+    }
+    setShowBack(false);
+    setScoringResult(null);
+    setSuccessMessage('Skipped');
+    setTimeout(() => setSuccessMessage(''), 1500);
+  }
+
   function getToneColor(tone: number): string {
     return TONE_COLORS[tone - 1] || '#888';
   }
@@ -1470,7 +1482,16 @@ cmake --build build --config Release</pre>
         </div>
 
         {!showBack && !scoringResult && (
-          <button style={styles.flipButton} onClick={handleFlipCard}>Show Answer</button>
+          <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+            <button style={styles.flipButton} onClick={handleFlipCard}>Show Answer</button>
+            <button style={styles.skipButton} onClick={handleSkip}>Skip</button>
+          </div>
+        )}
+
+        {scoringResult && (
+          <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+            <button style={styles.skipButtonSmall} onClick={handleSkip}>Skip →</button>
+          </div>
         )}
 
         <div style={styles.micContainer}>
@@ -1567,6 +1588,8 @@ const styles: Record<string, React.CSSProperties> = {
   ratingLabel: { fontSize: 14, fontWeight: 600 },
   ratingTime: { fontSize: 11, opacity: 0.8, marginTop: 2 },
   flipButton: { marginTop: 16, padding: '10px 24px', fontSize: 14, fontWeight: 600, color: '#4f46e5', background: 'transparent', border: '2px solid #4f46e5', borderRadius: 10, cursor: 'pointer' },
+  skipButton: { marginTop: 16, padding: '10px 24px', fontSize: 14, fontWeight: 600, color: '#888', background: 'transparent', border: '2px solid #2a2a4a', borderRadius: 10, cursor: 'pointer' },
+  skipButtonSmall: { padding: '6px 16px', fontSize: 13, color: '#888', background: '#0f0f1a', border: '1px solid #2a2a4a', borderRadius: 8, cursor: 'pointer' },
   downloadingBadge: { color: '#fbbf24', fontSize: 12 },
   modelProgressContainer: { marginTop: 6 },
   modelProgressBar: { width: '100%', height: 6, background: '#2a2a4a', borderRadius: 3, overflow: 'hidden', marginBottom: 4 },

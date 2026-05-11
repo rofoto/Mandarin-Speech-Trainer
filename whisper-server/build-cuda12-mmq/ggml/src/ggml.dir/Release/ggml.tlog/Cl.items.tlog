@@ -1,0 +1,6 @@
+G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml.c;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\build-cuda12-mmq\ggml\src\ggml.dir\Release\ggml.obj
+G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-cpu.c;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\build-cuda12-mmq\ggml\src\ggml.dir\Release\ggml-cpu.obj
+G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-alloc.c;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\build-cuda12-mmq\ggml\src\ggml.dir\Release\ggml-alloc.obj
+G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-backend.cpp;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\build-cuda12-mmq\ggml\src\ggml.dir\Release\ggml-backend.obj
+G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-quants.c;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\build-cuda12-mmq\ggml\src\ggml.dir\Release\ggml-quants.obj
+G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\whisper.cpp\ggml\src\ggml-aarch64.c;G:\00_MANDARIN\tonePracticeApp\DEV\whisper-server\build-cuda12-mmq\ggml\src\ggml.dir\Release\ggml-aarch64.obj
