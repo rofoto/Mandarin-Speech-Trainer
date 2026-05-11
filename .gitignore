@@ -1,0 +1,9 @@
+node_modules/
+dist/
+cachedData/
+whisper-server/build/
+whisper-server/whisper-server.exe
+*.log
+.DS_Store
+Thumbs.db
+*.tsbuildio

@@ -1,0 +1,68 @@
+{
+  "name": "mandarin-flash",
+  "version": "1.0.0",
+  "description": "Mandarin tone practice flashcard app with speech recognition",
+  "main": "dist/electron/main.js",
+  "scripts": {
+    "dev": "node dev-server.js",
+    "build:whisper": "cd whisper-server && cmake -B build -G \"Visual Studio 17 2022\" && cmake --build build --config Release",
+    "build:electron": "electron-builder",
+    "build": "tsc && npm run build:electron",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "build": {
+    "appId": "com.mandarinflash.app",
+    "productName": "Mandarin Flash",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "extraFiles": [
+      {
+        "from": "whisper-server/build/Release/whisper-server.exe",
+        "to": "whisper-server/whisper-server.exe",
+        "force": false
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "public/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/adm-zip": "^0.5.8",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^25.6.2",
+    "concurrently": "^9.1.0",
+    "css-loader": "^7.1.4",
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0",
+    "esbuild": "^0.28.0",
+    "html-webpack-plugin": "^5.6.7",
+    "style-loader": "^4.0.0",
+    "ts-loader": "^9.5.7",
+    "typescript": "^5.7.0",
+    "webpack": "^5.106.2",
+    "webpack-cli": "^7.0.2"
+  },
+  "dependencies": {
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@xenova/transformers": "^2.17.2",
+    "adm-zip": "^0.5.16",
+    "better-sqlite3": "^11.7.0",
+    "gsap": "^3.12.5",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6"
+  }
+}

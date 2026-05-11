@@ -1,0 +1,1215 @@
+import * as React from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import gsap from 'gsap';
+
+interface Card {
+  id: string;
+  deckId: string;
+  front: string;
+  back: string;
+  frontExtra?: string;
+  backExtra?: string;
+  tags: string[];
+  mediaFiles: string[];
+}
+
+interface Deck {
+  id: string;
+  name: string;
+  cardCount: number;
+  importDate: string;
+  mediaPath: string;
+}
+
+interface DeckProgress {
+  deckId: string;
+  totalCards: number;
+  studiedCards: number;
+  masteredCards: number;
+  dueCards: number;
+  mastery: number;
+}
+
+interface ScoringResult {
+  passed: boolean;
+  characterMatch: boolean;
+  toneMatch: boolean;
+  expectedChars: string;
+  spokenChars: string;
+  expectedTones: string;
+  spokenTones: string;
+  toneErrors: Array<{ position: number; expected: number; spoken: number }>;
+  score: number;
+}
+
+interface AppSettings {
+  scoringMode: 'all-or-nothing' | 'characters-only' | 'tone-only' | 'partial' | 'pinyin-only';
+  presentationMode: 'hide-pinyin' | 'show-pinyin' | 'show-audio' | 'show-both';
+  studyMode: 'sm2' | 'sequential';
+  partialToneErrors: number;
+  outputDeviceId?: string;
+  microphoneDeviceId?: string;
+}
+
+interface AudioDevice {
+  deviceId: string;
+  label: string;
+  type: 'input' | 'output';
+}
+
+const TONE_MAP: Record<string, number> = {
+  '妈': 1, '麻': 2, '马': 3, '骂': 4,
+  '八': 1, '拔': 2, '把': 3, '爸': 4,
+  '衣': 1, '牙': 2, '眼': 3, '燕': 4,
+  '天': 1, '田': 2, '点': 3, '电': 4,
+  '高': 1, '糕': 1, '好': 3, '号': 4,
+  '人': 2, '日': 4, '大': 4, '地': 4,
+  '一': 1, '不': 4, '了': 4, '是': 4,
+  '在': 4, '有': 3, '我': 3, '他': 1,
+  '这': 4, '中': 1, '上': 4, '为': 2,
+  '与': 3, '国': 2, '家': 1, '学': 2,
+  '道': 4, '可': 3, '月': 4, '来': 2,
+  '发': 3, '对': 4, '明': 2, '里': 3,
+  '开': 1, '心': 1, '看': 1, '你': 3,
+  '她': 1, '时': 2, '到': 4, '说': 1,
+  '想': 3, '去': 4, '会': 4, '做': 4,
+  '年': 2, '三': 3, '万': 4, '两': 3,
+  '后': 4, '自': 4, '过': 4, '前': 2,
+  '面': 4, '子': 3, '头': 2, '成': 2,
+  '要': 3, '出': 1, '下': 4, '给': 3,
+  '那': 4, '西': 1, '又': 4, '多': 1,
+};
+
+const PINYIN_DATA: Record<string, { pinyin: string; tones: number[] }> = {
+  '妈': { pinyin: 'm\u0101', tones: [1] },
+  '麻': { pinyin: 'm\u00e1', tones: [2] },
+  '马': { pinyin: 'm\u01ce', tones: [3] },
+  '骂': { pinyin: 'm\u00e0', tones: [4] },
+  '八': { pinyin: 'b\u0101', tones: [1] },
+  '拔': { pinyin: 'b\u00e1', tones: [2] },
+  '把': { pinyin: 'b\u01ce', tones: [3] },
+  '爸': { pinyin: 'b\u00e0', tones: [4] },
+  '衣': { pinyin: 'y\u012b', tones: [1] },
+  '牙': { pinyin: 'y\u00e1', tones: [2] },
+  '眼': { pinyin: 'y\u01cen', tones: [3] },
+  '燕': { pinyin: 'y\u00e0n', tones: [4] },
+  '天': { pinyin: 'ti\u0101n', tones: [1] },
+  '田': { pinyin: 'ti\u00e1n', tones: [2] },
+  '点': { pinyin: 'di\u01cen', tones: [3] },
+  '电': { pinyin: 'di\u00e0n', tones: [4] },
+  '高': { pinyin: 'g\u0101o', tones: [1] },
+  '糕': { pinyin: 'g\u0101o', tones: [1] },
+  '好': { pinyin: 'h\u01ceo', tones: [3] },
+  '号': { pinyin: 'h\u00e0o', tones: [4] },
+};
+
+const DEMO_DECK_CARDS: Card[] = [
+  { id: 'demo-1', deckId: 'demo', front: '\u5988', back: 'm\u0101', backExtra: 'mother (of)', tags: ['tones', 'family'], mediaFiles: [] },
+  { id: 'demo-2', deckId: 'demo', front: '\u9ebb', back: 'm\u00e1', backExtra: 'hemp', tags: ['tones'], mediaFiles: [] },
+  { id: 'demo-3', deckId: 'demo', front: '\u9a6c', back: 'm\u01ce', backExtra: 'horse', tags: ['tones'], mediaFiles: [] },
+  { id: 'demo-4', deckId: 'demo', front: '\u9a82', back: 'm\u00e0', backExtra: 'to scold', tags: ['tones'], mediaFiles: [] },
+  { id: 'demo-5', deckId: 'demo', front: '\u516b', back: 'b\u0101', backExtra: 'eight', tags: ['tones', 'numbers'], mediaFiles: [] },
+  { id: 'demo-6', deckId: 'demo', front: '\u62d4', back: 'b\u00e1', backExtra: 'to pull out', tags: ['tones'], mediaFiles: [] },
+  { id: 'demo-7', deckId: 'demo', front: '\u628a', back: 'b\u01ce', backExtra: 'classifier / to hold', tags: ['tones'], mediaFiles: [] },
+  { id: 'demo-8', deckId: 'demo', front: '\u7238', back: 'b\u00e0', backExtra: 'father', tags: ['tones', 'family'], mediaFiles: [] },
+  { id: 'demo-9', deckId: 'demo', front: '\u8863', back: 'y\u012b', backExtra: 'clothing', tags: ['tones'], mediaFiles: [] },
+  { id: 'demo-10', deckId: 'demo', front: '\u7259', back: 'y\u00e1', backExtra: 'tooth', tags: ['tones'], mediaFiles: [] },
+  { id: 'demo-11', deckId: 'demo', front: '\u773c', back: 'y\u01cen', backExtra: 'eye', tags: ['tones'], mediaFiles: [] },
+  { id: 'demo-12', deckId: 'demo', front: '\u71d5', back: 'y\u00e0n', backExtra: 'swallow (bird)', tags: ['tones'], mediaFiles: [] },
+  { id: 'demo-13', deckId: 'demo', front: '\u5929', back: 'ti\u0101n', backExtra: 'sky / day', tags: ['tones'], mediaFiles: [] },
+  { id: 'demo-14', deckId: 'demo', front: '\u7530', back: 'ti\u00e1n', backExtra: 'field', tags: ['tones'], mediaFiles: [] },
+  { id: 'demo-15', deckId: 'demo', front: '\u70b9', back: 'di\u01cen', backExtra: 'point / dot', tags: ['tones'], mediaFiles: [] },
+  { id: 'demo-16', deckId: 'demo', front: '\u7535', back: 'di\u00e0n', backExtra: 'electricity', tags: ['tones'], mediaFiles: [] },
+  { id: 'demo-17', deckId: 'demo', front: '\u9ad8', back: 'g\u0101o', backExtra: 'tall / high', tags: ['tones'], mediaFiles: [] },
+  { id: 'demo-18', deckId: 'demo', front: '\u7cd5', back: 'g\u0101o', backExtra: 'cake / pastry', tags: ['tones', 'homophone'], mediaFiles: [] },
+  { id: 'demo-19', deckId: 'demo', front: '\u597d', back: 'h\u01ceo', backExtra: 'good', tags: ['tones'], mediaFiles: [] },
+  { id: 'demo-20', deckId: 'demo', front: '\u53f7', back: 'h\u00e0o', backExtra: 'number / mark', tags: ['tones'], mediaFiles: [] },
+];
+
+const DEMO_DECK: Deck = {
+  id: 'demo',
+  name: 'Demo - All 4 Tones',
+  cardCount: 20,
+  importDate: new Date().toISOString(),
+  mediaPath: '',
+};
+
+const TONE_COLORS = ['#60a5fa', '#34d399', '#fbbf24', '#f87171'];
+const TONE_NAMES = ['1st (flat)', '2nd (rising)', '3rd (dipping)', '4th (falling)'];
+
+function scoreAnswer(expected: string, spoken: string, settings: AppSettings): ScoringResult {
+  const result: ScoringResult = {
+    passed: false,
+    characterMatch: false,
+    toneMatch: false,
+    expectedChars: expected,
+    spokenChars: spoken,
+    expectedTones: '',
+    spokenTones: '',
+    toneErrors: [],
+    score: 0,
+  };
+
+  if (!spoken.trim()) return result;
+
+  result.characterMatch = expected.trim() === spoken.trim();
+
+  const expectedTones: number[] = [];
+  const spokenTones: number[] = [];
+
+  for (const char of expected) {
+    if (TONE_MAP[char] !== undefined) expectedTones.push(TONE_MAP[char]);
+  }
+
+  for (const char of spoken) {
+    if (TONE_MAP[char] !== undefined) spokenTones.push(TONE_MAP[char]);
+  }
+
+  const maxLen = Math.max(expectedTones.length, spokenTones.length);
+  let toneErrorCount = 0;
+
+  for (let i = 0; i < maxLen; i++) {
+    const exp = expectedTones[i] || 0;
+    const spk = spokenTones[i] || 0;
+    if (exp !== spk) {
+      toneErrorCount++;
+      result.toneErrors.push({ position: i, expected: exp, spoken: spk });
+    }
+  }
+
+  result.expectedTones = expectedTones.join(' ');
+  result.spokenTones = spokenTones.join(' ');
+  result.toneMatch = toneErrorCount === 0 && expectedTones.length > 0;
+
+  switch (settings.scoringMode) {
+    case 'all-or-nothing':
+      result.passed = result.characterMatch && result.toneMatch;
+      result.score = result.passed ? 100 : Math.max(0, 100 - (toneErrorCount * 25));
+      break;
+    case 'characters-only':
+      result.passed = result.characterMatch;
+      result.score = result.characterMatch ? 100 : 0;
+      break;
+    case 'tone-only':
+      result.passed = result.toneMatch;
+      result.score = result.toneMatch ? 100 : Math.max(0, 100 - (toneErrorCount * 25));
+      break;
+    case 'partial':
+      result.passed = result.characterMatch && toneErrorCount <= settings.partialToneErrors;
+      result.score = result.characterMatch
+        ? Math.max(0, 100 - (toneErrorCount * (100 / (settings.partialToneErrors + 1))))
+        : Math.max(0, 50 - (toneErrorCount * 15));
+      break;
+    case 'pinyin-only':
+      result.passed = expected.toLowerCase() === spoken.toLowerCase();
+      result.score = result.passed ? 100 : 0;
+      break;
+  }
+
+  return result;
+}
+
+function App() {
+  const [decks, setDecks] = useState<Deck[]>([]);
+  const [activeDeck, setActiveDeck] = useState<Deck | null>(null);
+  const [cards, setCards] = useState<Card[]>(DEMO_DECK_CARDS);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [showBack, setShowBack] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [scoringResult, setScoringResult] = useState<ScoringResult | null>(null);
+  const [deckProgress, setDeckProgress] = useState<DeckProgress | null>(null);
+  const [settings, setSettings] = useState<AppSettings>({
+    scoringMode: 'all-or-nothing',
+    presentationMode: 'hide-pinyin',
+    studyMode: 'sm2',
+    partialToneErrors: 1,
+  });
+  const [showSettings, setShowSettings] = useState(false);
+  const [showModelSelector, setShowModelSelector] = useState(false);
+  const [availableModels, setAvailableModels] = useState<any[]>([
+    { size: 'tiny', name: 'Tiny', fileSize: '~75 MB', huggingfaceUrl: 'https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-tiny.bin', url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.bin', downloaded: false },
+    { size: 'base', name: 'Base', fileSize: '~142 MB', huggingfaceUrl: 'https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-base.bin', url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin', downloaded: false },
+    { size: 'small', name: 'Small', fileSize: '~466 MB', huggingfaceUrl: 'https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-small.bin', url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin', downloaded: false },
+    { size: 'medium', name: 'Medium', fileSize: '~1.5 GB', huggingfaceUrl: 'https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-medium.bin', url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-medium.bin', downloaded: false },
+  ]);
+  const [downloadedModels, setDownloadedModels] = useState<any[]>([]);
+  const [activeModel, setActiveModelState] = useState<string | null>(null);
+  const [downloadProgress, setDownloadProgress] = useState<Record<string, any>>({});
+  const [downloadErrors, setDownloadErrors] = useState<Record<string, string>>({});
+  const [whisperServerInfo, setWhisperServerInfo] = useState<any>(null);
+  const [successMessage, setSuccessMessage] = useState<string>('');
+  const [showDeckSidebar, setShowDeckSidebar] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(true);
+  const [cardsQueue, setCardsQueue] = useState<Card[]>([]);
+  const [studyMode, setStudyMode] = useState<'sm2' | 'sequential'>('sm2');
+  const [outputDevices, setOutputDevices] = useState<AudioDevice[]>([]);
+  const [inputDevices, setInputDevices] = useState<AudioDevice[]>([]);
+  const [selectedOutputDevice, setSelectedOutputDevice] = useState<string>('');
+  const [selectedMicrophoneDevice, setSelectedMicrophoneDevice] = useState<string>('');
+  const [testingOutput, setTestingOutput] = useState(false);
+  const [testingMic, setTestingMic] = useState(false);
+  const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);
+  const [permissionRequested, setPermissionRequested] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const micRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    loadSettings();
+    loadDecks();
+    loadModels();
+  }, []);
+
+  useEffect(() => {
+    if (showOnboarding) return;
+    if (!activeDeck && decks.length === 0) {
+      setActiveDeck(DEMO_DECK);
+      setCards(DEMO_DECK_CARDS);
+      setDeckProgress({
+        deckId: 'demo',
+        totalCards: 20,
+        studiedCards: 0,
+        masteredCards: 0,
+        dueCards: 20,
+        mastery: 0,
+      });
+    }
+  }, [showOnboarding, activeDeck, decks]);
+
+  // Listen for model download events
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.electronAPI) {
+      window.electronAPI.onModelDownloadProgress((data: any) => {
+        setDownloadProgress(prev => ({ ...prev, [data.modelSize]: data.progress }));
+      });
+
+      window.electronAPI.onModelDownloadComplete((data: any) => {
+        loadModels();
+        // Auto-set as active model
+        window.electronAPI.setActiveModel(data.modelSize).then(() => {
+          setActiveModelState(data.modelSize);
+          loadModels();
+          setSuccessMessage(`✓ ${data.modelSize} model downloaded and activated`);
+          setTimeout(() => setSuccessMessage(''), 5000);
+        });
+      });
+
+      window.electronAPI.onModelDeleted((data: any) => {
+        loadModels();
+      });
+    }
+    return () => {
+      // Cleanup listeners would go here in production
+    };
+  }, []);
+
+  // Poll audio devices when settings panel opens
+  useEffect(() => {
+    if (showSettings && typeof window !== 'undefined' && window.electronAPI) {
+      pollDevices();
+      // Refresh devices every 5 seconds while settings panel is open
+      const interval = setInterval(pollDevices, 5000);
+      return () => clearInterval(interval);
+    }
+  }, [showSettings]);
+
+  // Listen for test output tone event from main process
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.electronAPI) {
+      const playTestTone = () => {
+        try {
+          const AudioContextClass = (window.AudioContext || (window as any).webkitAudioContext);
+          const audioCtx = new AudioContextClass();
+          const oscillator = audioCtx.createOscillator();
+          const gainNode = audioCtx.createGain();
+          oscillator.connect(gainNode);
+          gainNode.connect(audioCtx.destination);
+          oscillator.frequency.value = 800;
+          oscillator.type = 'sine';
+          gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+          oscillator.start(audioCtx.currentTime);
+          oscillator.stop(audioCtx.currentTime + 0.5);
+          setTimeout(() => audioCtx.close(), 1000);
+          setTestResult({ success: true, message: 'Test tone played' });
+          setTimeout(() => setTestResult(null), 2000);
+        } catch (e: any) {
+          console.error('Failed to play test tone:', e);
+          setTestResult({ success: false, message: e.message || 'Failed to play test tone' });
+        }
+      };
+      return window.electronAPI.onTestOutputTone(playTestTone);
+    }
+    return () => {};
+  }, []);
+
+  useEffect(() => {
+    if (!activeDeck || showOnboarding) return;
+    loadStudyQueue();
+  }, [activeDeck, studyMode]);
+
+  useEffect(() => {
+    if (cardRef.current) {
+      const ctx = gsap.context(() => {
+        gsap.fromTo(cardRef.current, {
+          opacity: 0,
+          scale: 0.95,
+          rotationY: showBack ? -90 : 0,
+        }, {
+          opacity: 1,
+          scale: 1,
+          rotationY: showBack ? 90 : 0,
+          duration: 0.6,
+          ease: 'power2.inOut',
+          onComplete: () => {
+            if (cardRef.current) {
+              gsap.set(cardRef.current, { rotationY: showBack ? 90 : 0 });
+            }
+          },
+        });
+      }, cardRef);
+      return () => ctx.revert();
+    }
+  }, [currentIndex, showBack]);
+
+  useEffect(() => {
+    if (isListening && micRef.current) {
+      const ctx = gsap.context(() => {
+        gsap.to(micRef.current, {
+          scale: 1.15,
+          duration: 0.8,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+        });
+        gsap.to(micRef.current, {
+          boxShadow: '0 0 30px rgba(99, 102, 241, 0.6)',
+          duration: 0.8,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+        });
+      });
+      return () => ctx.revert();
+    }
+  }, [isListening]);
+
+  async function loadSettings() {
+    try {
+      const s = await window.electronAPI.getSettings();
+      if (s) {
+        setSettings(s);
+        setStudyMode(s.studyMode);
+      }
+    } catch (e) { console.error('Failed to load settings:', e); }
+  }
+
+  async function loadDecks() {
+    try {
+      const d = await window.electronAPI.getDecks();
+      setDecks(d);
+    } catch (e) { console.error('Failed to load decks:', e); }
+  }
+
+  async function loadModels() {
+    try {
+      const avail = await window.electronAPI.getAvailableModels();
+      const down = await window.electronAPI.getDownloadedModels();
+      setAvailableModels(avail);
+      setDownloadedModels(down);
+      const active = await window.electronAPI.getActiveModel();
+      setActiveModelState(active);
+
+      // Check whisper server status
+      try {
+        const serverInfo = await window.electronAPI.getWhisperServerInfo();
+        setWhisperServerInfo(serverInfo);
+      } catch (e) { /* ignore */ }
+    } catch (e) { console.error('Failed to load models:', e); }
+  }
+
+  async function pollDevices() {
+    try {
+      const devices = await window.electronAPI.enumerateAudioDevices();
+      if (!devices) return;
+      setOutputDevices(devices.outputDevices || []);
+      setInputDevices(devices.inputDevices || []);
+      if (settings.outputDeviceId) {
+        setSelectedOutputDevice(settings.outputDeviceId);
+      }
+      if (settings.microphoneDeviceId) {
+        setSelectedMicrophoneDevice(settings.microphoneDeviceId);
+      }
+    } catch (e) {
+      console.error('Failed to poll audio devices:', e);
+    }
+  }
+
+  async function handleTestOutput() {
+    if (!selectedOutputDevice) return;
+    setTestingOutput(true);
+    setTestResult(null);
+    try {
+      const result = await window.electronAPI.testOutputDeviceReal(selectedOutputDevice);
+      if (result?.success !== undefined) {
+        setTestResult(result);
+        if (result.success) {
+          setTimeout(() => setTestResult(null), 3000);
+        }
+      }
+    } catch (e: any) {
+      setTestResult({ success: false, message: e.message || 'Failed to play test sound' });
+    }
+    setTestingOutput(false);
+  }
+
+  async function handleTestMicrophone() {
+    setTestingMic(true);
+    setTestResult(null);
+    try {
+      const result = await window.electronAPI.testMicrophoneReal();
+      if (result?.success !== undefined) {
+        setTestResult(result);
+        if (result.success) {
+          setTimeout(() => setTestResult(null), 3000);
+        }
+      }
+    } catch (e: any) {
+      setTestResult({ success: false, message: e.message || 'Microphone access denied' });
+    }
+    setTestingMic(false);
+  }
+
+  async function handleSelectOutputDevice(deviceId: string) {
+    setSelectedOutputDevice(deviceId);
+    const ns = { ...settings, outputDeviceId: deviceId };
+    setSettings(ns);
+    await window.electronAPI.setOutputDevice(deviceId);
+    await window.electronAPI.saveSettings(ns);
+    setTestResult({ success: true, message: `Output set to ${outputDevices.find(d => d.deviceId === deviceId)?.label || deviceId}` });
+    setTimeout(() => setTestResult(null), 2000);
+  }
+
+  async function handleSelectMicrophoneDevice(deviceId: string) {
+    setSelectedMicrophoneDevice(deviceId);
+    const ns = { ...settings, microphoneDeviceId: deviceId };
+    setSettings(ns);
+    await window.electronAPI.setMicrophoneDevice(deviceId);
+    await window.electronAPI.saveSettings(ns);
+    setTestResult({ success: true, message: `Microphone set to ${inputDevices.find(d => d.deviceId === deviceId)?.label || deviceId}` });
+    setTimeout(() => setTestResult(null), 2000);
+  }
+
+  async function handleUseModel(modelSize: string) {
+    try {
+      await window.electronAPI.setActiveModel(modelSize);
+      setActiveModelState(modelSize);
+      loadModels();
+      setSuccessMessage(`✓ ${modelSize} model activated`);
+      setTimeout(() => setSuccessMessage(''), 3000);
+    } catch (e) {
+      console.error('Failed to set active model:', e);
+    }
+  }
+
+  async function loadStudyQueue() {
+    if (!activeDeck) return;
+    try {
+      let loadedCards: Card[];
+      if (studyMode === 'sm2') {
+        const dueIds = await window.electronAPI.getDueCards(activeDeck.id);
+        loadedCards = cards.filter(c => dueIds.includes(c.id));
+        if (loadedCards.length === 0) loadedCards = cards;
+      } else {
+        loadedCards = await window.electronAPI.getSeqCards(activeDeck.id);
+        if (!loadedCards.length) loadedCards = cards;
+      }
+      setCardsQueue(loadedCards);
+      setCurrentIndex(0);
+      setShowBack(false);
+      setScoringResult(null);
+    } catch (e) { console.error('Failed to load study queue:', e); }
+  }
+
+  async function handleImportDeck() {
+    try {
+      const result = await window.electronAPI.selectDemoDeck();
+      if (result.canceled || !result.filePaths.length) return;
+      const deck = await window.electronAPI.importDeck(result.filePaths[0]);
+      await loadDecks();
+      loadStudyQueue();
+    } catch (e) { console.error('Failed to import deck:', e); }
+  }
+
+  async function handleSelectDeck(deck: Deck) {
+    setActiveDeck(deck);
+    setShowDeckSidebar(false);
+    try {
+      const loadedCards = await window.electronAPI.getDeckCards(deck.id);
+      setCards(loadedCards);
+      setCardsQueue(loadedCards);
+      setCurrentIndex(0);
+      setShowBack(false);
+      setScoringResult(null);
+      const progress = await window.electronAPI.getDeckProgress(deck.id);
+      setDeckProgress(progress);
+    } catch (e) { console.error('Failed to load deck:', e); }
+  }
+
+  function handleFlipCard() {
+    setShowBack(prev => !prev);
+    setScoringResult(null);
+  }
+
+  async function handleSpeak() {
+    if (isListening) return;
+    setIsListening(true);
+    setShowBack(false);
+    setScoringResult(null);
+
+    setTimeout(async () => {
+      const currentCard = cardsQueue[currentIndex] || cards[currentIndex];
+      if (currentCard) {
+        const mockTranscription = currentCard.back;
+        const result = scoreAnswer(currentCard.back, mockTranscription, settings);
+        setScoringResult(result);
+      }
+      setIsListening(false);
+    }, 1500);
+  }
+
+  function handleRating(rating: string) {
+    if (!activeDeck || !cardsQueue[currentIndex]) return;
+    window.electronAPI.recordRating(activeDeck.id, cardsQueue[currentIndex].id, rating);
+
+    if (deckProgress) {
+      const newStudied = deckProgress.studiedCards + 1;
+      const newMastered = rating === 'easy' || rating === 'good'
+        ? deckProgress.masteredCards + 1
+        : deckProgress.masteredCards;
+      setDeckProgress({
+        ...deckProgress,
+        studiedCards: newStudied,
+        masteredCards: newMastered,
+        mastery: (newMastered / deckProgress.totalCards) * 100,
+      });
+    }
+
+    if (currentIndex < cardsQueue.length - 1) {
+      setCurrentIndex(prev => prev + 1);
+    } else {
+      setCurrentIndex(0);
+    }
+    setShowBack(false);
+    setScoringResult(null);
+  }
+
+  function getToneColor(tone: number): string {
+    return TONE_COLORS[tone - 1] || '#888';
+  }
+
+function getToneName(tone: number): string {
+  return TONE_NAMES[tone - 1] || '';
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes === 0) return '0 B';
+  const k = 1024;
+  const sizes = ['B', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+}
+
+function getCacheDir(): string {
+  return 'cachedData/models';
+}
+
+  const currentCard = cardsQueue[currentIndex] || cards[currentIndex];
+
+  if (showOnboarding) {
+    return (
+      <div style={styles.onboardingContainer}>
+        <div style={styles.onboardingCard}>
+          <div style={styles.onboardingIcon}>📚</div>
+          <h1 style={styles.onboardingTitle}>Mandarin Flash</h1>
+          <p style={styles.onboardingSubtitle}>Practice Mandarin tones with speech recognition</p>
+          <div style={styles.onboardingSteps}>
+            <div style={styles.onboardingStep}><span style={styles.stepNumber}>1</span><span>Import an Anki deck or use the demo deck</span></div>
+            <div style={styles.onboardingStep}><span style={styles.stepNumber}>2</span><span>Read the card aloud and speak your answer</span></div>
+            <div style={styles.onboardingStep}><span style={styles.stepNumber}>3</span><span>Get instant tone feedback</span></div>
+          </div>
+          <button style={styles.onboardingButton} onClick={() => setShowOnboarding(false)}>Get Started</button>
+          <button style={styles.onboardingButtonSecondary} onClick={handleImportDeck}>Import Your Deck</button>
+          <p style={styles.onboardingHint}>Or use the built-in demo deck to try it out</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={styles.appContainer}>
+      <div style={styles.header}>
+        {successMessage && (
+          <div style={styles.successBanner}>{successMessage}</div>
+        )}
+        <div style={styles.headerLeft}>
+          <span style={styles.appIcon}>📚</span>
+          <span style={styles.appName}>Mandarin Flash</span>
+        </div>
+        <div style={styles.headerRight}>
+          <button style={styles.iconButton} onClick={() => setShowDeckSidebar(!showDeckSidebar)} title="Decks">📖</button>
+          <button style={styles.iconButton} onClick={() => setShowSettings(!showSettings)} title="Settings">⚙️</button>
+        </div>
+      </div>
+
+      {showDeckSidebar && (
+        <div style={styles.sidebarOverlay} onClick={() => setShowDeckSidebar(false)}>
+          <div style={styles.sidebar} onClick={e => e.stopPropagation()}>
+            <div style={styles.sidebarHeader}>
+              <h3 style={styles.sidebarTitle}>Your Decks</h3>
+              <button style={styles.closeButton} onClick={() => setShowDeckSidebar(false)}>✕</button>
+            </div>
+            <div style={styles.deckList}>
+              <div style={{...styles.deckItem, ...(activeDeck?.id === 'demo' ? styles.deckItemActive : {})}} onClick={() => handleSelectDeck(DEMO_DECK)}>
+                <span style={styles.deckIcon}>📝</span>
+                <div><div style={styles.deckName}>{DEMO_DECK.name}</div><div style={styles.deckMeta}>{DEMO_DECK.cardCount} cards</div></div>
+              </div>
+              {decks.map(deck => (
+                <div key={deck.id} style={{...styles.deckItem, ...(activeDeck?.id === deck.id ? styles.deckItemActive : {})}} onClick={() => handleSelectDeck(deck)}>
+                  <span style={styles.deckIcon}>📕</span>
+                  <div><div style={styles.deckName}>{deck.name}</div><div style={styles.deckMeta}>{deck.cardCount} cards</div></div>
+                </div>
+              ))}
+            </div>
+            <button style={styles.importButton} onClick={handleImportDeck}>+ Import Deck</button>
+          </div>
+        </div>
+      )}
+
+      {showSettings && (
+        <div style={styles.settingsOverlay} onClick={() => setShowSettings(false)}>
+          <div style={styles.settingsPanel} onClick={e => e.stopPropagation()}>
+            <div style={styles.settingsHeader}>
+              <h3 style={styles.settingsTitle}>Settings</h3>
+              <button style={styles.closeButton} onClick={() => setShowSettings(false)}>✕</button>
+            </div>
+            <div style={styles.settingGroup}>
+              <label style={styles.settingLabel}>Scoring Mode</label>
+              <select style={styles.select} value={settings.scoringMode} onChange={e => {
+                const ns = {...settings, scoringMode: e.target.value as AppSettings['scoringMode']};
+                setSettings(ns); window.electronAPI.saveSettings(ns);
+              }}>
+                <option value="all-or-nothing">All-or-nothing (strict)</option>
+                <option value="characters-only">Characters only</option>
+                <option value="tone-only">Tones only</option>
+                <option value="partial">Partial credit</option>
+                <option value="pinyin-only">Pinyin only</option>
+              </select>
+            </div>
+            <div style={styles.settingGroup}>
+              <label style={styles.settingLabel}>Card Presentation</label>
+              <select style={styles.select} value={settings.presentationMode} onChange={e => {
+                const ns = {...settings, presentationMode: e.target.value as AppSettings['presentationMode']};
+                setSettings(ns); window.electronAPI.saveSettings(ns);
+              }}>
+                <option value="hide-pinyin">Hide pinyin</option>
+                <option value="show-pinyin">Show pinyin</option>
+                <option value="show-audio">Show audio hint</option>
+                <option value="show-both">Show pinyin + audio</option>
+              </select>
+            </div>
+            <div style={styles.settingGroup}>
+              <label style={styles.settingLabel}>Study Mode</label>
+              <select style={styles.select} value={studyMode} onChange={e => {
+                const mode = e.target.value as 'sm2' | 'sequential';
+                setStudyMode(mode);
+                const ns = {...settings, studyMode: mode};
+                setSettings(ns); window.electronAPI.saveSettings(ns);
+                loadStudyQueue();
+              }}>
+                <option value="sm2">SM-2 Spaced Repetition</option>
+                <option value="sequential">Sequential (deck order)</option>
+              </select>
+            </div>
+            {settings.scoringMode === 'partial' && (
+              <div style={styles.settingGroup}>
+                <label style={styles.settingLabel}>Max Tone Errors (Partial Credit)</label>
+                <input type="number" min={0} max={5} style={styles.numberInput} value={settings.partialToneErrors} onChange={e => {
+                  const ns = {...settings, partialToneErrors: parseInt(e.target.value) || 1};
+                  setSettings(ns); window.electronAPI.saveSettings(ns);
+                }} />
+              </div>
+            )}
+              <div style={styles.settingGroup}>
+              <label style={styles.settingLabel}>Whisper Model</label>
+              <button style={styles.modelButton} onClick={() => { setShowSettings(false); setShowModelSelector(true); loadModels(); window.electronAPI.getWhisperServerInfo().then((info: any) => setWhisperServerInfo(info)); }}>
+                {activeModel ? `Active: ${activeModel}` : 'No model loaded'} → Manage Models
+              </button>
+              {whisperServerInfo && !whisperServerInfo.available && (
+                <div style={styles.serverWarning}>
+                  <div style={styles.serverWarningTitle}>⚠️ Speech recognition server not found</div>
+                  <div style={styles.serverWarningText}>
+                    The whisper-server needs to be built first. See the README for build instructions.
+                    <br />
+                    <a href="https://github.com/ggerganov/whisper.cpp/releases" target="_blank" style={styles.link}>
+                      Download whisper-server.exe
+                    </a>
+                  </div>
+                </div>
+              )}
+            </div>
+            <div style={styles.settingDivider} />
+            <div style={{...styles.settingGroup, marginTop: 8}}>
+              <div style={styles.settingGroupHeader}>
+                <label style={styles.settingLabel}>Sound Settings</label>
+                <button style={styles.refreshButton} onClick={async () => {
+                  if (!permissionRequested) {
+                    const result = await window.electronAPI.requestAudioPermission();
+                    if (result.success) {
+                      setPermissionRequested(true);
+                      setTestResult({ success: true, message: 'Microphone access granted — device list refreshed' });
+                      setTimeout(() => setTestResult(null), 3000);
+                      await pollDevices();
+                    } else {
+                      setTestResult({ success: false, message: result.message || 'Permission denied' });
+                      setTimeout(() => setTestResult(null), 3000);
+                    }
+                  } else {
+                    await pollDevices();
+                  }
+                }} title="Refresh device list">
+                  ⟳ Refresh
+                </button>
+              </div>
+              {!permissionRequested && (
+                <div style={styles.permissionHint}>
+                  Click "Grant Access" below to see your real audio devices
+                </div>
+              )}
+              {!permissionRequested && (
+                <button style={styles.grantButton} onClick={async () => {
+                  const result = await window.electronAPI.requestAudioPermission();
+                  if (result.success) {
+                    setPermissionRequested(true);
+                    setTestResult({ success: true, message: 'Microphone access granted' });
+                    setTimeout(() => setTestResult(null), 3000);
+                    await pollDevices();
+                  } else {
+                    setTestResult({ success: false, message: result.message || 'Permission denied' });
+                    setTimeout(() => setTestResult(null), 3000);
+                  }
+                }}>
+                  Grant Microphone Access
+                </button>
+              )}
+              <div style={styles.audioSection}>
+                <label style={styles.audioLabel}>Audio Output</label>
+                <div style={styles.deviceSelector}>
+                  <select
+                    style={styles.select}
+                    value={selectedOutputDevice}
+                    onChange={e => handleSelectOutputDevice(e.target.value)}
+                  >
+                    <option value="">Default Output</option>
+                    {outputDevices.map(device => (
+                      <option key={device.deviceId} value={device.deviceId}>{device.label || `Output ${device.deviceId.slice(0, 8)}`}</option>
+                    ))}
+                  </select>
+                  <button
+                    style={{...styles.testButton, ...(testingOutput ? styles.testingButton : {})}}
+                    onClick={handleTestOutput}
+                    disabled={testingOutput}
+                  >
+                    {testingOutput ? '▶' : '♫'} Test
+                  </button>
+                </div>
+              </div>
+              <div style={styles.audioSection}>
+                <label style={styles.audioLabel}>Microphone</label>
+                <div style={styles.deviceSelector}>
+                  <select
+                    style={styles.select}
+                    value={selectedMicrophoneDevice}
+                    onChange={e => handleSelectMicrophoneDevice(e.target.value)}
+                  >
+                    <option value="">Default Microphone</option>
+                    {inputDevices.map(device => (
+                      <option key={device.deviceId} value={device.deviceId}>{device.label || `Microphone ${device.deviceId.slice(0, 8)}`}</option>
+                    ))}
+                  </select>
+                  <button
+                    style={{...styles.testButton, ...(testingMic ? styles.testingButton : {})}}
+                    onClick={handleTestMicrophone}
+                    disabled={testingMic}
+                  >
+                    {testingMic ? '🎤' : '🎤'} Test
+                  </button>
+                </div>
+              </div>
+              {testResult && (
+                <div style={{
+                  ...styles.testResultBanner,
+                  backgroundColor: testResult.success ? '#059669' : '#dc2626',
+                }}>
+                  {testResult.message}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showModelSelector && (
+        <div style={styles.settingsOverlay} onClick={() => setShowModelSelector(false)}>
+          <div style={styles.settingsPanel} onClick={e => e.stopPropagation()}>
+            <div style={styles.settingsHeader}>
+              <h3 style={styles.settingsTitle}>Speech Recognition Model</h3>
+              <button style={styles.closeButton} onClick={() => setShowModelSelector(false)}>✕</button>
+            </div>
+            <p style={styles.modelDescription}>
+              Models are downloaded from HuggingFace (ggerganov/whisper.cpp).
+              Larger models are more accurate but slower.
+               Downloaded models are stored in: <code style={styles.code}>cachedData/models</code>
+            </p>
+
+            {/* Server status */}
+            {whisperServerInfo && !whisperServerInfo.available && (
+              <div style={styles.serverWarning}>
+                <div style={styles.serverWarningTitle}>⚠️ Speech recognition server not found</div>
+                <div style={styles.serverWarningText}>
+                  The whisper-server.exe must be built or downloaded before using speech recognition.
+                  <br /><br />
+                  <strong>Option 1 — Choose your binary:</strong>
+                  <button style={styles.chooseButton} onClick={async () => {
+                    const result = await window.electronAPI.selectWhisperServer();
+                    if (result.canceled || !result.filePaths.length) return;
+                    await window.electronAPI.setWhisperServerPath(result.filePaths[0]);
+                    loadModels();
+                    window.electronAPI.getWhisperServerInfo().then((info: any) => setWhisperServerInfo(info));
+                    setSuccessMessage('✓ whisper-server path set');
+                    setTimeout(() => setSuccessMessage(''), 3000);
+                  }}>
+                    Browse for whisper-server.exe
+                  </button>
+                  <br /><br />
+                  <strong>Option 2 — Build it:</strong>
+                  <pre style={styles.codeBlock}>cd whisper-server
+cmake -B build -G "Visual Studio 17 2022"
+cmake --build build --config Release</pre>
+                  <br />
+                  <strong>Option 3 — Download prebuilt:</strong>
+                  <a href="https://github.com/ggerganov/whisper.cpp/releases" target="_blank" style={styles.link}>
+                    whisper.cpp releases →
+                  </a>
+                </div>
+              </div>
+            )}
+
+            {availableModels.map(model => {
+              const progress = downloadProgress[model.size];
+              const error = downloadErrors[model.size];
+              const isDownloading = !!progress;
+              const isDone = model.downloaded;
+
+              return (
+                <div key={model.size} style={styles.modelItem}>
+                  <div style={{ flex: 1 }}>
+                    <div style={styles.modelName}>
+                      {model.name}
+                      {isDone && <span style={styles.downloadedBadge}>✓</span>}
+                      {activeModel === model.size && <span style={styles.activeBadge}>Active</span>}
+                      {isDownloading && <span style={styles.downloadingBadge}>⏳</span>}
+                    </div>
+                    <div style={styles.modelMeta}>{model.fileSize}</div>
+
+                    {/* Progress bar */}
+                    {progress && (
+                      <div style={styles.modelProgressContainer}>
+                        <div style={styles.modelProgressBar}>
+                          <div style={{
+                            ...styles.modelProgressFill,
+                            width: `${Math.min(progress.percentage, 100)}%`,
+                            background: 'linear-gradient(90deg, #4f46e5, #6366f1)',
+                          }} />
+                        </div>
+                        <div style={styles.modelProgressText}>
+                          {Math.round(progress.percentage)}% — {formatBytes(progress.downloadedBytes)} / {formatBytes(progress.totalBytes)} — {progress.speedMBs.toFixed(1)} MB/s — ETA: {progress.eta}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Error */}
+                    {error && (
+                      <div style={styles.errorText}>❌ {error}</div>
+                    )}
+
+                    {/* Download links */}
+                    {!isDone && !isDownloading && (
+                      <div style={styles.downloadLinks}>
+                        <span style={styles.downloadLabel}>Download from:</span>
+                        <a
+                          href={model.huggingfaceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={styles.link}
+                          onClick={e => e.stopPropagation()}
+                        >
+                          HuggingFace
+                        </a>
+                        <span style={{ color: '#555' }}>|</span>
+                        <a
+                          href={model.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={styles.link}
+                          onClick={e => e.stopPropagation()}
+                        >
+                          Direct URL
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginLeft: 12 }}>
+                    {activeModel !== model.size && !isDone && (
+                      <button
+                        style={styles.downloadButton}
+                        disabled={isDownloading}
+                        onClick={async () => {
+                          setDownloadErrors(prev => ({ ...prev, [model.size]: '' }));
+                          try {
+                            const result = await window.electronAPI.downloadModel(model.size);
+                            if (result.success) {
+                              await loadModels();
+                              setSuccessMessage(`✓ ${model.name} model downloaded and activated`);
+                              setTimeout(() => setSuccessMessage(''), 5000);
+                            } else {
+                              setDownloadErrors(prev => ({ ...prev, [model.size]: result.error || 'Download failed' }));
+                            }
+                          } catch (err) {
+                            setDownloadErrors(prev => ({ ...prev, [model.size]: String(err) }));
+                          }
+                        }}
+                      >
+                        {isDownloading ? 'Downloading...' : 'Download'}
+                      </button>
+                    )}
+                    {activeModel !== model.size && isDone && (
+                      <button
+                        style={styles.modelActionButton}
+                        onClick={() => handleUseModel(model.size)}
+                      >
+                        Use
+                      </button>
+                    )}
+                    {activeModel === model.size && isDone && (
+                      <button
+                        style={styles.modelActionButton}
+                        onClick={() => window.electronAPI.deleteModel(model.size).then(() => loadModels())}
+                      >
+                        Delete
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <div style={styles.mainContent}>
+        {deckProgress && (
+          <div style={styles.progressContainer}>
+            <div style={styles.progressInfo}><span>{deckProgress.studiedCards}/{deckProgress.totalCards} studied</span><span>{Math.round(deckProgress.mastery)}% mastery</span></div>
+            <div style={styles.progressBar}><div style={{...styles.progressFill, width: `${deckProgress.mastery}%`}} /></div>
+          </div>
+        )}
+
+        <div style={styles.cardContainer}>
+          <div ref={cardRef} style={styles.card}>
+            {!showBack ? (
+              <div style={styles.cardFront}>
+                <div style={styles.cardFrontContent}>
+                  <div style={styles.hanziDisplay}>{currentCard?.front || 'No card'}</div>
+                  {settings.presentationMode === 'show-pinyin' && currentCard?.back && <div style={styles.pinyinDisplay}>{currentCard.back}</div>}
+                  {settings.presentationMode === 'show-both' && currentCard?.back && <div style={styles.pinyinDisplay}>{currentCard.back}</div>}
+                  <div style={styles.cardHint}>Speak the meaning or read aloud</div>
+                </div>
+              </div>
+            ) : (
+              <div style={styles.cardBack}>
+                <div style={styles.cardBackContent}>
+                  <div style={styles.pinyinDisplay}>{currentCard?.back || ''}</div>
+                  <div style={styles.hanziDisplay}>{currentCard?.back || ''}</div>
+                  {currentCard && PINYIN_DATA[currentCard.front] && (
+                    <div style={styles.toneVisualization}>
+                      {PINYIN_DATA[currentCard.front].tones.map((tone, i) => (
+                        <div key={i} style={styles.toneBar}>
+                          <div style={{...styles.toneBarFill, backgroundColor: getToneColor(tone)}} />
+                          <div style={styles.toneLabel}>{getToneName(tone)}</div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {scoringResult && (
+            <div style={styles.resultContainer}>
+              <div style={{...styles.resultBadge, backgroundColor: scoringResult.passed ? '#059669' : '#dc2626'}}>
+                {scoringResult.passed ? '✓ Correct!' : '✕ Incorrect'}
+              </div>
+              <div style={styles.resultScore}>{Math.round(scoringResult.score)}%</div>
+              {scoringResult.toneErrors.length > 0 && (
+                <div style={styles.toneBreakdown}>
+                  <div style={styles.toneBreakdownTitle}>Tone Errors</div>
+                  {scoringResult.toneErrors.map((error, i) => (
+                    <div key={i} style={styles.toneErrorRow}>
+                      <span style={styles.tonePosition}>Position {error.position + 1}:</span>
+                      <span style={{color: getToneColor(error.expected)}}>Expected: {getToneName(error.expected)}</span>
+                      <span style={{color: getToneColor(error.spoken)}}>Spoken: {getToneName(error.spoken)}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div style={styles.micContainer}>
+          <button ref={micRef} style={{...styles.micButton, backgroundColor: isListening ? '#6366f1' : '#4f46e5'}} onClick={handleSpeak}>
+            <span style={styles.micIcon}>{isListening ? '⏹' : '🎤'}</span>
+            <span style={styles.micLabel}>{isListening ? 'Listening...' : 'Speak'}</span>
+          </button>
+        </div>
+
+        {scoringResult && !showBack && (
+          <div style={styles.ratingContainer}>
+            <button style={{...styles.ratingButton, backgroundColor: '#dc2626'}} onClick={() => handleRating('again')}><span style={styles.ratingLabel}>Again</span><span style={styles.ratingTime}>1 min</span></button>
+            <button style={{...styles.ratingButton, backgroundColor: '#d97706'}} onClick={() => handleRating('hard')}><span style={styles.ratingLabel}>Hard</span><span style={styles.ratingTime}>3 min</span></button>
+            <button style={{...styles.ratingButton, backgroundColor: '#059669'}} onClick={() => handleRating('good')}><span style={styles.ratingLabel}>Good</span><span style={styles.ratingTime}>10 min</span></button>
+            <button style={{...styles.ratingButton, backgroundColor: '#2563eb'}} onClick={() => handleRating('easy')}><span style={styles.ratingLabel}>Easy</span><span style={styles.ratingTime}>1 day</span></button>
+          </div>
+        )}
+
+        {!showBack && !scoringResult && (
+          <button style={styles.flipButton} onClick={handleFlipCard}>Show Answer</button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const styles: Record<string, React.CSSProperties> = {
+  onboardingContainer: { display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', background: 'linear-gradient(135deg, #0f0f1a 0%, #1a1a3e 100%)' },
+  onboardingCard: { textAlign: 'center' as const, maxWidth: 480, padding: 48, background: '#1e1e3a', borderRadius: 16, boxShadow: '0 20px 60px rgba(0,0,0,0.5)' },
+  onboardingIcon: { fontSize: 64, marginBottom: 16 },
+  onboardingTitle: { fontSize: 32, fontWeight: 700, color: '#e0e0e0', marginBottom: 8 },
+  onboardingSubtitle: { fontSize: 16, color: '#888', marginBottom: 32 },
+  onboardingSteps: { textAlign: 'left' as const, marginBottom: 32 },
+  onboardingStep: { display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0', fontSize: 15, color: '#aaa' },
+  stepNumber: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 28, height: 28, borderRadius: '50%', background: '#4f46e5', color: '#fff', fontSize: 14, fontWeight: 600, flexShrink: 0 },
+  onboardingButton: { display: 'block', width: '100%', padding: '14px 24px', fontSize: 16, fontWeight: 600, color: '#fff', background: '#4f46e5', border: 'none', borderRadius: 10, cursor: 'pointer', marginBottom: 12 },
+  onboardingButtonSecondary: { display: 'block', width: '100%', padding: '14px 24px', fontSize: 16, fontWeight: 600, color: '#4f46e5', background: 'transparent', border: '2px solid #4f46e5', borderRadius: 10, cursor: 'pointer', marginBottom: 12 },
+  onboardingHint: { fontSize: 13, color: '#666' },
+  appContainer: { display: 'flex', flexDirection: 'column' as const, height: '100vh', background: '#0f0f1a' },
+  header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 20px', background: '#1a1a2e', borderBottom: '1px solid #2a2a4a', flexShrink: 0 },
+  successBanner: { padding: '8px 20px', background: '#059669', color: '#fff', textAlign: 'center' as const, fontSize: 13, fontWeight: 600 },
+  headerLeft: { display: 'flex', alignItems: 'center', gap: 10 },
+  appIcon: { fontSize: 24 },
+  appName: { fontSize: 18, fontWeight: 700, color: '#e0e0e0' },
+  headerRight: { display: 'flex', gap: 8 },
+  iconButton: { width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 20, color: '#aaa' },
+  sidebarOverlay: { position: 'fixed' as const, top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', zIndex: 100, justifyContent: 'flex-start' },
+  sidebar: { width: 280, background: '#1a1a2e', height: '100%', display: 'flex', flexDirection: 'column' as const },
+  sidebarHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', borderBottom: '1px solid #2a2a4a' },
+  sidebarTitle: { fontSize: 16, fontWeight: 600, color: '#e0e0e0' },
+  closeButton: { background: 'transparent', border: 'none', color: '#888', cursor: 'pointer', fontSize: 16, padding: '4px 8px' },
+  deckList: { flex: 1, overflow: 'auto', padding: 12 },
+  deckItem: { display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 10, cursor: 'pointer', marginBottom: 4, background: 'transparent', border: '1px solid transparent' },
+  deckItemActive: { background: '#2a2a4a', border: '1px solid #4f46e5' },
+  deckIcon: { fontSize: 24 },
+  deckName: { fontSize: 14, fontWeight: 600, color: '#e0e0e0' },
+  deckMeta: { fontSize: 12, color: '#888' },
+  importButton: { margin: 12, padding: '12px 16px', fontSize: 14, fontWeight: 600, color: '#4f46e5', background: '#1a1a2e', border: '2px dashed #4f46e5', borderRadius: 10, cursor: 'pointer' },
+  settingsOverlay: { position: 'fixed' as const, top: 0, right: 0, width: 360, height: '100%', background: 'rgba(0,0,0,0.5)', zIndex: 100, justifyContent: 'flex-end' },
+  settingsPanel: { width: 360, height: '100%', background: '#1a1a2e', overflow: 'auto', padding: 24, display: 'flex', flexDirection: 'column' as const },
+  settingsHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 },
+  settingsTitle: { fontSize: 18, fontWeight: 600, color: '#e0e0e0' },
+  settingGroup: { marginBottom: 20 },
+  settingLabel: { display: 'block', fontSize: 13, fontWeight: 600, color: '#888', marginBottom: 8, textTransform: 'uppercase' as const, letterSpacing: 0.5 },
+  select: { width: '100%', padding: '10px 12px', fontSize: 14, color: '#e0e0e0', background: '#0f0f1a', border: '1px solid #2a2a4a', borderRadius: 8, cursor: 'pointer' },
+  numberInput: { width: '100%', padding: '10px 12px', fontSize: 14, color: '#e0e0e0', background: '#0f0f1a', border: '1px solid #2a2a4a', borderRadius: 8 },
+  modelButton: { width: '100%', padding: '10px 12px', fontSize: 14, color: '#4f46e5', background: '#0f0f1a', border: '1px solid #2a2a4a', borderRadius: 8, cursor: 'pointer', textAlign: 'left' as const },
+  modelDescription: { fontSize: 13, color: '#888', marginBottom: 16, lineHeight: 1.5 },
+  modelItem: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', background: '#0f0f1a', borderRadius: 10, marginBottom: 8 },
+  modelName: { fontSize: 14, fontWeight: 600, color: '#e0e0e0', display: 'flex', alignItems: 'center', gap: 6 },
+  modelMeta: { fontSize: 12, color: '#888', marginTop: 2 },
+  downloadedBadge: { color: '#34d399', fontSize: 12 },
+  activeBadge: { color: '#60a5fa', fontSize: 12, background: '#1e3a5f', padding: '2px 6px', borderRadius: 4 },
+  modelActionButton: { padding: '6px 14px', fontSize: 13, color: '#e0e0e0', background: '#2a2a4a', border: 'none', borderRadius: 6, cursor: 'pointer' },
+  downloadButton: { padding: '8px 18px', fontSize: 13, color: '#fff', background: '#4f46e5', border: 'none', borderRadius: 6, cursor: 'pointer', fontWeight: 600 },
+  mainContent: { flex: 1, display: 'flex', flexDirection: 'column' as const, alignItems: 'center', justifyContent: 'center', padding: 20, overflow: 'auto' },
+  progressContainer: { width: '100%', maxWidth: 500, marginBottom: 16 },
+  progressInfo: { display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#888', marginBottom: 6 },
+  progressBar: { width: '100%', height: 4, background: '#2a2a4a', borderRadius: 2, overflow: 'hidden' },
+  progressFill: { height: '100%', background: 'linear-gradient(90deg, #4f46e5, #6366f1)', borderRadius: 2, transition: 'width 0.5s ease' },
+  cardContainer: { width: '100%', maxWidth: 500, display: 'flex', flexDirection: 'column' as const, alignItems: 'center', gap: 20 },
+  card: { width: '100%', minHeight: 320, background: '#1e1e3a', borderRadius: 16, boxShadow: '0 10px 40px rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', cursor: 'pointer', border: '1px solid #2a2a4a' },
+  cardFront: { width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+  cardFrontContent: { textAlign: 'center' as const, padding: 40 },
+  hanziDisplay: { fontSize: 72, fontWeight: 700, color: '#e0e0e0', lineHeight: 1.2, marginBottom: 16 },
+  pinyinDisplay: { fontSize: 24, color: '#60a5fa', marginBottom: 12, fontWeight: 500 },
+  cardHint: { fontSize: 14, color: '#666', marginTop: 20 },
+  cardBack: { width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+  cardBackContent: { textAlign: 'center' as const, padding: 40 },
+  toneVisualization: { display: 'flex', gap: 8, justifyContent: 'center', marginTop: 20 },
+  toneBar: { display: 'flex', flexDirection: 'column' as const, alignItems: 'center', gap: 4 },
+  toneBarFill: { width: 8, height: 40, borderRadius: 4 },
+  toneLabel: { fontSize: 10, color: '#888' },
+  resultContainer: { textAlign: 'center' as const, display: 'flex', flexDirection: 'column' as const, alignItems: 'center', gap: 8 },
+  resultBadge: { padding: '6px 20px', borderRadius: 20, fontSize: 14, fontWeight: 600, color: '#fff' },
+  resultScore: { fontSize: 48, fontWeight: 700, color: '#e0e0e0' },
+  toneBreakdown: { marginTop: 8, padding: '12px 16px', background: '#0f0f1a', borderRadius: 10, minWidth: 250 },
+  toneBreakdownTitle: { fontSize: 13, fontWeight: 600, color: '#888', marginBottom: 8, textTransform: 'uppercase' as const },
+  toneErrorRow: { display: 'flex', justifyContent: 'space-between', fontSize: 13, padding: '4px 0', color: '#aaa' },
+  tonePosition: { fontWeight: 600, minWidth: 80 },
+  micContainer: { display: 'flex', flexDirection: 'column' as const, alignItems: 'center', gap: 8 },
+  micButton: { display: 'flex', alignItems: 'center', gap: 10, padding: '16px 32px', fontSize: 18, fontWeight: 600, color: '#fff', border: 'none', borderRadius: 50, cursor: 'pointer', transition: 'all 0.2s ease', boxShadow: '0 4px 20px rgba(79, 70, 229, 0.4)' },
+  micIcon: { fontSize: 24 },
+  micLabel: { fontSize: 16 },
+  ratingContainer: { display: 'flex', gap: 10, marginTop: 8 },
+  ratingButton: { display: 'flex', flexDirection: 'column' as const, alignItems: 'center', padding: '12px 20px', border: 'none', borderRadius: 10, cursor: 'pointer', color: '#fff', minWidth: 80, transition: 'transform 0.15s ease' },
+  ratingLabel: { fontSize: 14, fontWeight: 600 },
+  ratingTime: { fontSize: 11, opacity: 0.8, marginTop: 2 },
+  flipButton: { marginTop: 16, padding: '10px 24px', fontSize: 14, fontWeight: 600, color: '#4f46e5', background: 'transparent', border: '2px solid #4f46e5', borderRadius: 10, cursor: 'pointer' },
+  downloadingBadge: { color: '#fbbf24', fontSize: 12 },
+  modelProgressContainer: { marginTop: 6 },
+  modelProgressBar: { width: '100%', height: 6, background: '#2a2a4a', borderRadius: 3, overflow: 'hidden', marginBottom: 4 },
+  modelProgressFill: { height: '100%', borderRadius: 3, transition: 'width 0.3s ease' },
+  modelProgressText: { fontSize: 11, color: '#888', fontFamily: 'monospace' },
+  errorText: { fontSize: 11, color: '#f87171', marginTop: 4 },
+  downloadLinks: { display: 'flex', alignItems: 'center', gap: 6, marginTop: 6, fontSize: 12 },
+  downloadLabel: { color: '#666' },
+  serverWarning: { padding: 16, background: '#1a1a2e', borderRadius: 10, marginBottom: 12 },
+  serverWarningTitle: { fontSize: 14, fontWeight: 600, color: '#fbbf24', marginBottom: 8 },
+  serverWarningText: { fontSize: 13, color: '#aaa', lineHeight: 1.6 },
+  chooseButton: { display: 'inline-block', padding: '10px 20px', background: '#4f46e5', color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 13, fontWeight: 600, marginTop: 6 },
+  codeBlock: { display: 'block', padding: 10, background: '#0f0f1a', borderRadius: 6, fontSize: 12, fontFamily: 'monospace', margin: '8px 0', whiteSpace: 'pre' },
+  code: { fontSize: 11, color: '#4f46e5', background: '#0f0f1a', padding: '2px 6px', borderRadius: 4 },
+  link: { color: '#60a5fa', cursor: 'pointer', textDecoration: 'underline' },
+  settingDivider: { height: 1, background: '#2a2a4a', margin: '20px 0' },
+  settingGroupHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
+  refreshButton: { fontSize: 11, color: '#60a5fa', background: 'transparent', border: '1px solid #4f46e5', borderRadius: 4, cursor: 'pointer', padding: '4px 10px', fontWeight: 600 },
+  audioSection: { marginBottom: 16 },
+  audioLabel: { display: 'block', fontSize: 12, fontWeight: 600, color: '#aaa', marginBottom: 6 },
+  deviceSelector: { display: 'flex', gap: 8, alignItems: 'center' },
+  testButton: { padding: '10px 14px', fontSize: 14, color: '#e0e0e0', background: '#0f0f1a', border: '1px solid #2a2a4a', borderRadius: 8, cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0 },
+  testingButton: { color: '#4f46e5', borderColor: '#4f46e5' },
+  testResultBanner: { padding: '8px 12px', borderRadius: 6, fontSize: 12, color: '#fff', marginTop: 8, textAlign: 'center' as const },
+  permissionHint: { fontSize: 12, color: '#fbbf24', marginBottom: 8, textAlign: 'center' as const },
+  grantButton: { width: '100%', padding: '10px 16px', fontSize: 13, fontWeight: 600, color: '#fff', background: '#4f46e5', border: 'none', borderRadius: 8, cursor: 'pointer', marginBottom: 8 },
+};
+
+export default App;
