@@ -1457,9 +1457,21 @@ cmake --build build --config Release</pre>
                   ))}
                 </div>
               )}
+              {!showBack && (
+                <div style={styles.ratingContainer}>
+                  <button style={{...styles.ratingButton, backgroundColor: '#dc2626'}} onClick={() => handleRating('again')}><span style={styles.ratingLabel}>Again</span><span style={styles.ratingTime}>1 min</span></button>
+                  <button style={{...styles.ratingButton, backgroundColor: '#d97706'}} onClick={() => handleRating('hard')}><span style={styles.ratingLabel}>Hard</span><span style={styles.ratingTime}>3 min</span></button>
+                  <button style={{...styles.ratingButton, backgroundColor: '#059669'}} onClick={() => handleRating('good')}><span style={styles.ratingLabel}>Good</span><span style={styles.ratingTime}>10 min</span></button>
+                  <button style={{...styles.ratingButton, backgroundColor: '#2563eb'}} onClick={() => handleRating('easy')}><span style={styles.ratingLabel}>Easy</span><span style={styles.ratingTime}>1 day</span></button>
+                </div>
+              )}
             </div>
           )}
         </div>
+
+        {!showBack && !scoringResult && (
+          <button style={styles.flipButton} onClick={handleFlipCard}>Show Answer</button>
+        )}
 
         <div style={styles.micContainer}>
           <button ref={micRef} style={{...styles.micButton, backgroundColor: isTranscribing ? '#6366f1' : (isListening ? '#6366f1' : '#4f46e5'), opacity: isTranscribing || isListening ? 1 : 0.9, cursor: isTranscribing ? 'wait' : 'pointer'}} onMouseDown={!isTranscribing ? handleMicDown : undefined} onMouseUp={!isTranscribing ? handleMicUp : undefined} onMouseLeave={() => { if (!isTranscribing && isListening) handleMicUp(); }} onTouchStart={!isTranscribing ? handleMicDown : undefined} onTouchEnd={!isTranscribing ? handleMicUp : undefined}>
@@ -1467,19 +1479,6 @@ cmake --build build --config Release</pre>
             <span style={styles.micLabel}>{isTranscribing ? 'Transcribing...' : (isListening ? 'Listening...' : 'Hold to Record')}</span>
           </button>
         </div>
-
-        {scoringResult && !showBack && (
-          <div style={styles.ratingContainer}>
-            <button style={{...styles.ratingButton, backgroundColor: '#dc2626'}} onClick={() => handleRating('again')}><span style={styles.ratingLabel}>Again</span><span style={styles.ratingTime}>1 min</span></button>
-            <button style={{...styles.ratingButton, backgroundColor: '#d97706'}} onClick={() => handleRating('hard')}><span style={styles.ratingLabel}>Hard</span><span style={styles.ratingTime}>3 min</span></button>
-            <button style={{...styles.ratingButton, backgroundColor: '#059669'}} onClick={() => handleRating('good')}><span style={styles.ratingLabel}>Good</span><span style={styles.ratingTime}>10 min</span></button>
-            <button style={{...styles.ratingButton, backgroundColor: '#2563eb'}} onClick={() => handleRating('easy')}><span style={styles.ratingLabel}>Easy</span><span style={styles.ratingTime}>1 day</span></button>
-          </div>
-        )}
-
-        {!showBack && !scoringResult && (
-          <button style={styles.flipButton} onClick={handleFlipCard}>Show Answer</button>
-        )}
       </div>
     </div>
   );
@@ -1534,12 +1533,12 @@ const styles: Record<string, React.CSSProperties> = {
   activeBadge: { color: '#60a5fa', fontSize: 12, background: '#1e3a5f', padding: '2px 6px', borderRadius: 4 },
   modelActionButton: { padding: '6px 14px', fontSize: 13, color: '#e0e0e0', background: '#2a2a4a', border: 'none', borderRadius: 6, cursor: 'pointer' },
   downloadButton: { padding: '8px 18px', fontSize: 13, color: '#fff', background: '#4f46e5', border: 'none', borderRadius: 6, cursor: 'pointer', fontWeight: 600 },
-  mainContent: { flex: 1, display: 'flex', flexDirection: 'column' as const, alignItems: 'center', justifyContent: 'center', padding: 20, overflow: 'auto' },
+  mainContent: { flex: 1, display: 'flex', flexDirection: 'column' as const, alignItems: 'center', justifyContent: 'center', padding: '20px 20px 120px 20px', overflow: 'auto' },
   progressContainer: { width: '100%', maxWidth: 500, marginBottom: 16 },
   progressInfo: { display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#888', marginBottom: 6 },
   progressBar: { width: '100%', height: 4, background: '#2a2a4a', borderRadius: 2, overflow: 'hidden' },
   progressFill: { height: '100%', background: 'linear-gradient(90deg, #4f46e5, #6366f1)', borderRadius: 2, transition: 'width 0.5s ease' },
-  cardContainer: { width: '100%', maxWidth: 500, display: 'flex', flexDirection: 'column' as const, alignItems: 'center', gap: 20 },
+  cardContainer: { width: '100%', maxWidth: 500, display: 'flex', flexDirection: 'column' as const, alignItems: 'center', gap: 12 },
   card: { width: '100%', minHeight: 320, background: '#1e1e3a', borderRadius: 16, boxShadow: '0 10px 40px rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', cursor: 'pointer', border: '1px solid #2a2a4a' },
   cardFront: { width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' },
   cardFrontContent: { textAlign: 'center' as const, padding: 40 },
@@ -1559,7 +1558,7 @@ const styles: Record<string, React.CSSProperties> = {
   toneBreakdownTitle: { fontSize: 13, fontWeight: 600, color: '#888', marginBottom: 8, textTransform: 'uppercase' as const },
   toneErrorRow: { display: 'flex', justifyContent: 'space-between', fontSize: 13, padding: '4px 0', color: '#aaa' },
   tonePosition: { fontWeight: 600, minWidth: 80 },
-  micContainer: { display: 'flex', flexDirection: 'column' as const, alignItems: 'center', gap: 8 },
+  micContainer: { position: 'fixed' as const, bottom: 32, left: 0, right: 0, display: 'flex', flexDirection: 'column' as const, alignItems: 'center', justifyContent: 'center', zIndex: 10 },
   micButton: { display: 'flex', alignItems: 'center', gap: 10, padding: '16px 32px', fontSize: 18, fontWeight: 600, color: '#fff', border: 'none', borderRadius: 50, cursor: 'pointer', transition: 'all 0.2s ease', boxShadow: '0 4px 20px rgba(79, 70, 229, 0.4)' },
   micIcon: { fontSize: 24 },
   micLabel: { fontSize: 16 },
