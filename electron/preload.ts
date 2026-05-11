@@ -34,7 +34,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
     safeInvoke('record-rating', deckId, cardId, rating),
   getDueCards: (deckId: string) => safeInvoke('get-due-cards', deckId),
   getSeqCards: (deckId: string) => safeInvoke('get-seq-cards', deckId),
-  transcribe: (audioPath: string) => safeInvoke('transcribe', audioPath),
   getAvailableModels: () => safeInvoke('get-available-models'),
   getDownloadedModels: () => safeInvoke('get-downloaded-models'),
   downloadModel: (modelSize: string) => safeInvoke('download-model', modelSize),
@@ -119,5 +118,14 @@ contextBridge.exposeInMainWorld('electronAPI', {
     const handler = () => cb();
     safeOn('test-output-tone', handler);
     return () => safeRemoveListener('test-output-tone', handler);
+  },
+  runWhisperCli: async (wavBuffer: any) => {
+    return safeInvoke('run-whisper-cli', wavBuffer);
+  },
+  getUserConfig: async () => {
+    return safeInvoke('get-user-config');
+  },
+  saveUserConfig: async (key: string, value: string) => {
+    return safeInvoke('save-user-config', key, value);
   },
 });

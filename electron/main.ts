@@ -5,12 +5,14 @@ import { WhisperIPC } from './whisper-ipc';
 import { DeckParser } from './deck-parser';
 import { ProgressDB } from './sqlite';
 import { ModelDownloader } from './model-downloader';
+import { UserConfig } from './user-config';
 
 let mainWindow: BrowserWindow | null = null;
 let whisperIPC: WhisperIPC | null = null;
 let deckParser: DeckParser | null = null;
 let progressDB: ProgressDB | null = null;
 let modelDownloader: ModelDownloader | null = null;
+let userConfig: UserConfig | null = null;
 
 function getCacheDir(): string {
   // In dev mode, use project root
@@ -43,12 +45,6 @@ function createWindow() {
   });
 }
 
-function initWhisper() {
-  const cacheDir = getCacheDir();
-  whisperIPC = new WhisperIPC(cacheDir);
-  whisperIPC.start();
-}
-
 function initDeckParser() {
   const cacheDir = getCacheDir();
   deckParser = new DeckParser(cacheDir);
@@ -64,6 +60,30 @@ function initModelDownloader() {
   const cacheDir = getCacheDir();
   modelDownloader = new ModelDownloader(cacheDir);
   modelDownloader.setMainWindow(mainWindow);
+}
+
+function initUserConfig() {
+  const cacheDir = getCacheDir();
+  userConfig = new UserConfig(cacheDir);
+}
+
+function initWhisper() {
+  const cacheDir = getCacheDir();
+  whisperIPC = new WhisperIPC(cacheDir);
+
+  // Load active model from user config
+  if (userConfig) {
+    const activeModel = userConfig.get('activeModel');
+    if (activeModel) {
+      whisperIPC.setActiveModel(activeModel);
+    }
+  }
+
+  console.log('=== WHISPER STATUS ===');
+  console.log('Model available:', whisperIPC.checkAvailable());
+  console.log('Model path:', whisperIPC.getCachedModelPath() || 'default');
+  console.log('Default model:', whisperIPC.getDefaultModelPath());
+  console.log('======================');
 }
 
 // IPC Handlers
@@ -102,9 +122,25 @@ ipcMain.handle('get-seq-cards', async (_event: any, deckId: string) => {
   return deckParser.getDeckCards(deckId);
 });
 
-ipcMain.handle('transcribe', async (_event: any, audioPath: string) => {
-  if (!whisperIPC) throw new Error('Whisper not initialized');
-  return whisperIPC.transcribe(audioPath);
+ipcMain.handle('run-whisper-cli', async (_event: any, wavBuffer: any) => {
+  console.error('>>> [IPC] run-whisper-cli called');
+  if (!whisperIPC) { console.error('>>> [IPC] Whisper not initialized'); throw new Error('Whisper not initialized'); }
+  const cacheDir = getCacheDir();
+  const tempPath = path.join(cacheDir, 'temp-recording.wav');
+  const buffer = Buffer.from(wavBuffer);
+  fs.writeFileSync(tempPath, buffer);
+  console.error('>>> [IPC] WAV written:', tempPath, buffer.length, 'bytes');
+
+  try {
+    const result = await whisperIPC.runWhisperCli(tempPath);
+    console.error('>>> [IPC] Transcription result:', JSON.stringify(result));
+    return result;
+  } catch (e: any) {
+    console.error('>>> [IPC] Whisper error:', e.message);
+    throw e;
+  } finally {
+    try { fs.unlinkSync(tempPath); } catch {}
+  }
 });
 
 ipcMain.handle('get-available-models', async () => {
@@ -134,17 +170,35 @@ ipcMain.handle('get-download-progress', async (_event: any, modelSize: string) =
 
 ipcMain.handle('get-active-model', async () => {
   if (!whisperIPC) return null;
-  return whisperIPC.getActiveModel();
+  const modelPath = whisperIPC.getCachedModelPath();
+  if (!modelPath) return null;
+  const match = modelPath.match(/ggml-model-whisper-(\w+)\.bin$/);
+  return match ? match[1] : null;
 });
 
 ipcMain.handle('set-active-model', async (_event: any, modelSize: string) => {
   if (!whisperIPC) throw new Error('Whisper not initialized');
-  return whisperIPC.setActiveModel(modelSize);
+  const result = whisperIPC.setActiveModel(modelSize);
+  if (result.success && userConfig) {
+    userConfig.set('activeModel', modelSize);
+  }
+  return result.success;
 });
 
 ipcMain.handle('get-whisper-server-info', async () => {
   if (!modelDownloader) throw new Error('Model downloader not initialized');
   return modelDownloader.getWhisperServerInfo();
+});
+
+ipcMain.handle('get-user-config', async () => {
+  if (!userConfig) return {};
+  return Object.fromEntries(userConfig.getAll());
+});
+
+ipcMain.handle('save-user-config', async (_event: any, key: string, value: string) => {
+  if (!userConfig) return false;
+  userConfig.set(key, value);
+  return true;
 });
 
 ipcMain.handle('get-settings', async () => {
@@ -159,13 +213,42 @@ ipcMain.handle('get-settings', async () => {
   if (!fs.existsSync(settingsPath)) {
     fs.writeFileSync(settingsPath, JSON.stringify(defaultSettings, null, 2));
   }
-  return JSON.parse(fs.readFileSync(settingsPath, 'utf-8'));
+  const settings = JSON.parse(fs.readFileSync(settingsPath, 'utf-8'));
+
+  // Load from userConfig if available
+  if (userConfig) {
+    const scoringMode = userConfig.get('scoringMode');
+    if (scoringMode) settings.scoringMode = scoringMode;
+    const presentationMode = userConfig.get('presentationMode');
+    if (presentationMode) settings.presentationMode = presentationMode;
+    const studyMode = userConfig.get('studyMode');
+    if (studyMode) settings.studyMode = studyMode;
+    const partialToneErrors = userConfig.getNumber('partialToneErrors', 1);
+    settings.partialToneErrors = partialToneErrors;
+    const outputDeviceId = userConfig.get('outputDeviceId');
+    if (outputDeviceId) settings.outputDeviceId = outputDeviceId;
+    const microphoneDeviceId = userConfig.get('microphoneDeviceId');
+    if (microphoneDeviceId) settings.microphoneDeviceId = microphoneDeviceId;
+  }
+
+  return settings;
 });
 
 ipcMain.handle('save-settings', async (_event: any, settings: any) => {
   const cacheDir = getCacheDir();
   const settingsPath = path.join(cacheDir, 'settings.json');
   fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
+
+  // Also persist to userConfig
+  if (userConfig) {
+    userConfig.set('scoringMode', settings.scoringMode);
+    userConfig.set('presentationMode', settings.presentationMode);
+    userConfig.set('studyMode', settings.studyMode);
+    userConfig.set('partialToneErrors', String(settings.partialToneErrors));
+    userConfig.set('outputDeviceId', settings.outputDeviceId || '');
+    userConfig.set('microphoneDeviceId', settings.microphoneDeviceId || '');
+  }
+
   return settings;
 });
 
@@ -185,7 +268,7 @@ ipcMain.handle('show-in-folder', async (_event: any, filePath: string) => {
 
 ipcMain.handle('select-whisper-server', async () => {
   const result = await dialog.showOpenDialog(mainWindow!, {
-    title: 'Select whisper-server.exe',
+    title: 'Select whisper-cli.exe',
     filters: [{ name: 'Executable', extensions: ['exe'] }],
     properties: ['openFile'],
   });
@@ -276,6 +359,7 @@ ipcMain.handle('test-output-device-real', async () => {
 // App lifecycle
 app.whenReady().then(() => {
   createWindow();
+  initUserConfig();
   initWhisper();
   initDeckParser();
   initProgressDB();
@@ -283,8 +367,6 @@ app.whenReady().then(() => {
 });
 
 app.on('window-all-closed', () => {
-  if (whisperIPC) whisperIPC.stop();
-  if (progressDB) progressDB.close();
   app.quit();
 });
 

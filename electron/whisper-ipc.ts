@@ -1,164 +1,141 @@
-import { ChildProcess, spawn } from 'child_process';
+import { spawn } from 'child_process';
 import * as path from 'path';
 import * as fs from 'fs';
+import { extractTones, textToPinyin } from './pinyin-detector';
 
 export interface TranscriptionResult {
   text: string;
   pinyin: string;
   confidence: number;
-  tones?: string;
+  tones: number[];
 }
 
 export class WhisperIPC {
-  private process: ChildProcess | null = null;
   private cacheDir: string;
-  private activeModel: string = 'base';
-  private isReady: boolean = false;
-  private buffer: string = '';
-  private resolveTranscribe: ((value: TranscriptionResult) => void) | null = null;
-  private rejectTranscribe: ((err: Error) => void) | null = null;
+  private cachedModelPath: string = '';
 
   constructor(cacheDir: string) {
     this.cacheDir = cacheDir;
   }
 
-  start() {
-    const serverPath = this.getServerPath();
-    const modelPath = this.getModelPath();
+  getWhisperCliPath(): string {
+    const projectRoot = path.join(__dirname, '..', '..');
+    return path.join(projectRoot, 'whisper-bin-x64', 'Release', 'whisper-cli.exe');
+  }
 
-    if (!fs.existsSync(serverPath)) {
-      console.warn('whisper-server.exe not found, speech recognition disabled');
-      return;
+  checkAvailable(): boolean {
+    const cliPath = this.getWhisperCliPath();
+    return fs.existsSync(cliPath);
+  }
+
+  async runWhisperCli(audioPath: string): Promise<TranscriptionResult> {
+    const cliPath = this.getWhisperCliPath();
+    const modelPath = this.cachedModelPath || this.getDefaultModelPath();
+
+    if (!fs.existsSync(cliPath)) {
+      throw new Error('whisper-cli.exe not found');
     }
 
     if (!fs.existsSync(modelPath)) {
-      console.warn(`Whisper model not found: ${modelPath}`);
-      return;
+      throw new Error(`Model not found: ${modelPath}`);
     }
 
-    this.process = spawn(serverPath, ['-m', modelPath, '-l', 'zh', '--output-json'], {
-      stdio: ['pipe', 'pipe', 'pipe'],
-    });
+    this.cachedModelPath = modelPath;
 
-    this.process.stdout?.on('data', (data: Buffer) => {
-      const chunk = data.toString();
-      this.buffer += chunk;
-
-      const lines = this.buffer.split('\n');
-      this.buffer = lines.pop() || '';
-
-      for (const line of lines) {
-        if (!line.trim()) continue;
-        try {
-          const result = JSON.parse(line);
-          if (result.text) {
-            if (this.isReady) {
-              const parsed = this.parseResult(result);
-              this.resolveTranscribe?.(parsed);
-              this.isReady = false;
-              this.resolveTranscribe = null;
-              this.rejectTranscribe = null;
-            }
-          }
-        } catch (e) {
-          // Ignore parse errors for non-JSON output
-        }
-      }
-    });
-
-    this.process.stderr?.on('data', (data: Buffer) => {
-      const msg = data.toString().trim();
-      if (msg.includes('model loaded') || msg.includes('success')) {
-        this.isReady = true;
-      }
-    });
-
-    this.process.on('error', (err) => {
-      console.error('Whisper IPC error:', err);
-    });
-
-    this.process.on('exit', (code) => {
-      console.log(`Whisper server exited with code ${code}`);
-    });
-  }
-
-  stop() {
-    if (this.process) {
-      this.process.kill('SIGTERM');
-      this.process = null;
-    }
-  }
-
-  async transcribe(audioPath: string): Promise<TranscriptionResult> {
-    if (!this.process || !this.isReady) {
-      throw new Error('Whisper server not ready');
-    }
+    const cliDir = path.dirname(cliPath);
+    const env = { ...process.env, PATH: `${cliDir};${process.env.PATH}` };
 
     return new Promise((resolve, reject) => {
-      this.resolveTranscribe = resolve;
-      this.rejectTranscribe = reject;
-      this.isReady = false;
+      const jsonPath = audioPath + '.json';
+      const proc = spawn(cliPath, ['-m', modelPath, '-l', 'zh', '-ojf', '-f', audioPath], {
+        stdio: ['pipe', 'pipe', 'pipe'],
+        cwd: cliDir,
+        env: env,
+      });
 
-      const stdin = this.process.stdin;
-      if (stdin) {
-        stdin.write(audioPath + '\n');
-      }
+      let stderr = '';
+      proc.stderr?.on('data', (data: Buffer) => {
+        stderr += data.toString();
+      });
+
+      proc.on('exit', (code) => {
+        if (code !== 0) {
+          reject(new Error(`whisper-cli exited with code ${code}: ${stderr}`));
+          return;
+        }
+
+        if (!fs.existsSync(jsonPath)) {
+          reject(new Error('whisper-cli did not produce JSON output'));
+          return;
+        }
+
+        try {
+          const rawJson = fs.readFileSync(jsonPath, 'utf-8');
+          console.log('=== WHISPER JSON OUTPUT ===');
+          console.log('Raw JSON:', rawJson.substring(0, 2000));
+          console.log('==========================');
+
+          const json = JSON.parse(rawJson);
+          let text = '';
+          let confidence = 0;
+
+          // Try multiple possible JSON structures
+          if (json.transcription && json.transcription.length > 0) {
+            text = json.transcription[0].text || '';
+          } else if (json.segments && json.segments.length > 0) {
+            text = json.segments[0].text || '';
+          } else if (json.text) {
+            text = typeof json.text === 'string' ? json.text : (json.text[0] || '');
+          } else if (json.result && json.result.text) {
+            text = json.result.text;
+          }
+
+          if (json.transcription && json.transcription[0]) {
+            confidence = json.transcription[0].confidence || 0;
+          } else if (json.confidence) {
+            confidence = json.confidence;
+          }
+
+          console.log('Extracted text:', text);
+          console.log('Extracted confidence:', confidence);
+
+          // Strip punctuation — keep only letters, numbers, and tone marks
+          text = text.replace(/[^\p{L}\p{N}\p{Mn}\p{Mc}\p{Me}]/gu, '').trim();
+          console.log('Stripped text:', text);
+
+          const tones = extractTones(text);
+          const pinyinStr = textToPinyin(text);
+
+          console.log('Extracted tones:', tones);
+          console.log('Extracted pinyin:', pinyinStr);
+
+          // Clean up JSON file
+          try { fs.unlinkSync(jsonPath); } catch {}
+
+          resolve({ text, pinyin: pinyinStr, confidence, tones });
+        } catch (err) {
+          console.error('Failed to parse whisper output:', err);
+          reject(new Error(`Failed to parse whisper output: ${(err as Error).message}`));
+        }
+      });
     });
   }
 
-  getActiveModel(): string | null {
-    return this.activeModel;
+  getDefaultModelPath(): string {
+    const modelDir = path.join(this.cacheDir, 'models');
+    return path.join(modelDir, 'ggml-model-whisper-base.bin');
   }
 
-  async setActiveModel(modelSize: string): Promise<boolean> {
+  setActiveModel(modelSize: string): { success: boolean; error?: string } {
     const modelPath = path.join(this.cacheDir, 'models', `ggml-model-whisper-${modelSize}.bin`);
     if (!fs.existsSync(modelPath)) {
-      console.error(`Cannot activate model: file not found at ${modelPath}`);
-      return false;
+      return { success: false, error: `Model not found: ${modelPath}` };
     }
-    this.activeModel = modelSize;
-    this.stop();
-    this.start();
-    return true;
+    this.cachedModelPath = modelPath;
+    return { success: true };
   }
 
-  private getServerPath(): string {
-    // Check settings for custom path first
-    const settingsPath = path.join(this.cacheDir, 'settings.json');
-    if (fs.existsSync(settingsPath)) {
-      try {
-        const settings = JSON.parse(fs.readFileSync(settingsPath, 'utf-8'));
-        if (settings.whisperServerPath && fs.existsSync(settings.whisperServerPath)) {
-          return settings.whisperServerPath;
-        }
-      } catch (e) { /* ignore */ }
-    }
-
-    // dist/electron -> project root is two levels up
-    const projectRoot = path.join(__dirname, '..', '..');
-    const candidates = [
-      path.join(projectRoot, 'whisper-server', 'whisper-server.exe'),
-      path.join(projectRoot, 'whisper-server', 'build', 'Release', 'whisper-server.exe'),
-      path.join(projectRoot, 'whisper-bin-x64', 'Release', 'whisper-server.exe'),
-      path.join(process.resourcesPath || '', 'whisper-server', 'whisper-server.exe'),
-    ];
-    for (const candidate of candidates) {
-      if (candidate && fs.existsSync(candidate)) return candidate;
-    }
-    return candidates[0];
-  }
-
-  private getModelPath(): string {
-    const modelDir = path.join(this.cacheDir, 'models');
-    return path.join(modelDir, `ggml-model-whisper-${this.activeModel}.bin`);
-  }
-
-  private parseResult(result: any): TranscriptionResult {
-    return {
-      text: result.text || '',
-      pinyin: result.pinyin || '',
-      confidence: result.confidence || 0,
-      tones: result.tones || '',
-    };
+  getCachedModelPath(): string {
+    return this.cachedModelPath;
   }
 }

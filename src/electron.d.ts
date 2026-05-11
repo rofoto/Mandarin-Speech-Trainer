@@ -14,6 +14,13 @@ interface TestResult {
   message: string;
 }
 
+interface TranscriptionResult {
+  text: string;
+  pinyin: string;
+  confidence: number;
+  tones: number[];
+}
+
 interface ElectronAPI {
   importDeck: (filePath: string) => Promise<any>;
   getDecks: () => Promise<any[]>;
@@ -22,7 +29,6 @@ interface ElectronAPI {
   recordRating: (deckId: string, cardId: string, rating: string) => Promise<void>;
   getDueCards: (deckId: string) => Promise<string[]>;
   getSeqCards: (deckId: string) => Promise<any[]>;
-  transcribe: (audioPath: string) => Promise<any>;
   getAvailableModels: () => Promise<any[]>;
   getDownloadedModels: () => Promise<any[]>;
   downloadModel: (modelSize: string) => Promise<{ success: boolean; error?: string }>;
@@ -50,6 +56,9 @@ interface ElectronAPI {
   pollAudioDevices: () => Promise<AudioDeviceList>;
   requestAudioPermission: () => Promise<{ success: boolean; message?: string }>;
   enumerateAudioDevices: () => Promise<AudioDeviceList>;
+  runWhisperCli: (wavBuffer: any) => Promise<TranscriptionResult>;
+  getUserConfig: () => Promise<Record<string, string>>;
+  saveUserConfig: (key: string, value: string) => Promise<boolean>;
   onTestOutputTone: (cb: () => void) => (() => void) | void;
 }
 

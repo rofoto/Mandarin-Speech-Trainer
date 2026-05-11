@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import gsap from 'gsap';
+import { pinyin } from 'pinyin-pro';
 
 interface Card {
   id: string;
@@ -57,6 +58,13 @@ interface AudioDevice {
   type: 'input' | 'output';
 }
 
+interface TranscriptionResult {
+  text: string;
+  pinyin: string;
+  confidence: number;
+  tones: number[];
+}
+
 const TONE_MAP: Record<string, number> = {
   '妈': 1, '麻': 2, '马': 3, '骂': 4,
   '八': 1, '拔': 2, '把': 3, '爸': 4,
@@ -78,6 +86,16 @@ const TONE_MAP: Record<string, number> = {
   '面': 4, '子': 3, '头': 2, '成': 2,
   '要': 3, '出': 1, '下': 4, '给': 3,
   '那': 4, '西': 1, '又': 4, '多': 1,
+};
+
+const TONE_MARK_MAP: Record<string, number> = {
+  'ā': 1, 'á': 2, 'ǎ': 3, 'à': 4,
+  'ē': 1, 'é': 2, 'ě': 3, 'è': 4,
+  'ī': 1, 'í': 2, 'ǐ': 3, 'ì': 4,
+  'ō': 1, 'ó': 2, 'ǒ': 3, 'ò': 4,
+  'ū': 1, 'ú': 2, 'ǔ': 3, 'ù': 4,
+  'ǖ': 1, 'ǘ': 2, 'ǚ': 3, 'ǜ': 4,
+  'ń': 2, 'ň': 3,
 };
 
 const PINYIN_DATA: Record<string, { pinyin: string; tones: number[] }> = {
@@ -137,6 +155,48 @@ const DEMO_DECK: Deck = {
 const TONE_COLORS = ['#60a5fa', '#34d399', '#fbbf24', '#f87171'];
 const TONE_NAMES = ['1st (flat)', '2nd (rising)', '3rd (dipping)', '4th (falling)'];
 
+function extractTonesFromText(text: string): number[] {
+  const tones: number[] = [];
+  // If input has no Hanzi characters, it's already pinyin — extract tones directly
+  let hasHanzi = false;
+  for (const char of text) {
+    const code = char.charCodeAt(0);
+    if (code >= 0x4E00 && code <= 0x9FFF) {
+      hasHanzi = true;
+      break;
+    }
+  }
+  let pinyins: string;
+  if (hasHanzi) {
+    pinyins = pinyin(text, { toneType: 'symbol', v: true, toneSandhi: false });
+  } else {
+    pinyins = text;
+  }
+  for (const p of pinyins) {
+    for (const char of p) {
+      const tone = TONE_MARK_MAP[char];
+      if (tone) tones.push(tone);
+    }
+  }
+  return tones;
+}
+
+function stripPunctuation(text: string): string {
+  return text.replace(/[^\p{L}\p{N}\p{Mn}\p{Mc}\p{Me}]/gu, '').trim();
+}
+
+function textToPinyinStr(text: string): string {
+  // If input has no Hanzi characters, it's already pinyin — return as-is
+  for (const char of text) {
+    const code = char.charCodeAt(0);
+    if (code >= 0x4E00 && code <= 0x9FFF) {
+      // Contains Hanzi — convert and strip spaces
+      return pinyin(text, { toneType: 'symbol', v: true, toneSandhi: false }).replace(/\s/g, '');
+    }
+  }
+  return text; // Already pinyin
+}
+
 function scoreAnswer(expected: string, spoken: string, settings: AppSettings): ScoringResult {
   const result: ScoringResult = {
     passed: false,
@@ -152,18 +212,16 @@ function scoreAnswer(expected: string, spoken: string, settings: AppSettings): S
 
   if (!spoken.trim()) return result;
 
-  result.characterMatch = expected.trim() === spoken.trim();
+  const expectedClean = stripPunctuation(expected);
+  const spokenClean = stripPunctuation(spoken);
 
-  const expectedTones: number[] = [];
-  const spokenTones: number[] = [];
+  const expectedPinyin = textToPinyinStr(expectedClean);
+  const spokenPinyin = textToPinyinStr(spokenClean);
 
-  for (const char of expected) {
-    if (TONE_MAP[char] !== undefined) expectedTones.push(TONE_MAP[char]);
-  }
+  result.characterMatch = expectedPinyin === spokenPinyin;
 
-  for (const char of spoken) {
-    if (TONE_MAP[char] !== undefined) spokenTones.push(TONE_MAP[char]);
-  }
+  const expectedTones = extractTonesFromText(expectedPinyin);
+  const spokenTones = extractTonesFromText(spokenPinyin);
 
   const maxLen = Math.max(expectedTones.length, spokenTones.length);
   let toneErrorCount = 0;
@@ -201,7 +259,7 @@ function scoreAnswer(expected: string, spoken: string, settings: AppSettings): S
         : Math.max(0, 50 - (toneErrorCount * 15));
       break;
     case 'pinyin-only':
-      result.passed = expected.toLowerCase() === spoken.toLowerCase();
+      result.passed = expectedPinyin === spokenPinyin;
       result.score = result.passed ? 100 : 0;
       break;
   }
@@ -250,14 +308,46 @@ function App() {
   const [testingMic, setTestingMic] = useState(false);
   const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);
   const [permissionRequested, setPermissionRequested] = useState(false);
+  const [whisperAvailable, setWhisperAvailable] = useState<boolean | null>(null);
+  const [whisperCliAvailable, setWhisperCliAvailable] = useState<boolean>(false);
+  const [isTranscribing, setIsTranscribing] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
   const micRef = useRef<HTMLButtonElement>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+  const scriptNodeRef = useRef<ScriptProcessorNode | null>(null);
+  const pcmSamplesRef = useRef<Float32Array>(new Float32Array(0));
+  const recordingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     loadSettings();
     loadDecks();
     loadModels();
+    loadUserConfig();
+    checkWhisperCliAvailability();
   }, []);
+
+  async function loadUserConfig() {
+    try {
+      const config = await window.electronAPI.getUserConfig();
+      if (config?.activeModel) {
+        setActiveModelState(config.activeModel);
+      }
+    } catch (e) {
+      console.error('Failed to load user config:', e);
+    }
+  }
+
+  async function checkWhisperCliAvailability() {
+    try {
+      const info = await window.electronAPI.getWhisperServerInfo();
+      setWhisperAvailable(info?.available ?? false);
+      setWhisperCliAvailable(info?.available ?? false);
+    } catch {
+      setWhisperAvailable(false);
+      setWhisperCliAvailable(false);
+    }
+  }
 
   useEffect(() => {
     if (showOnboarding) return;
@@ -419,10 +509,12 @@ function App() {
       const active = await window.electronAPI.getActiveModel();
       setActiveModelState(active);
 
-      // Check whisper server status
+      // Check whisper-cli availability
       try {
         const serverInfo = await window.electronAPI.getWhisperServerInfo();
         setWhisperServerInfo(serverInfo);
+        setWhisperAvailable(serverInfo?.available ?? false);
+        setWhisperCliAvailable(serverInfo?.available ?? false);
       } catch (e) { /* ignore */ }
     } catch (e) { console.error('Failed to load models:', e); }
   }
@@ -577,6 +669,255 @@ function App() {
     }, 1500);
   }
 
+  function buildWavBuffer(samples: Float32Array, sampleRate: number): ArrayBuffer {
+    const numSamples = samples.length;
+    const dataSize = numSamples * 2; // PCM16
+    const buffer = new ArrayBuffer(44 + dataSize);
+    const view = new DataView(buffer);
+
+    // RIFF header
+    writeString(view, 0, 'RIFF');
+    view.setUint32(4, 36 + dataSize, true);
+    writeString(view, 8, 'WAVE');
+
+    // fmt chunk
+    writeString(view, 12, 'fmt ');
+    view.setUint32(16, 16, true); // chunk size
+    view.setUint16(20, 1, true); // PCM
+    view.setUint16(22, 1, true); // mono
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true); // byte rate
+    view.setUint16(32, 2, true); // block align
+    view.setUint16(34, 16, true); // bits per sample
+
+    // data chunk
+    writeString(view, 36, 'data');
+    view.setUint32(40, dataSize, true);
+
+    for (let i = 0; i < numSamples; i++) {
+      const s = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+    }
+
+    return buffer;
+  }
+
+  function writeString(view: DataView, offset: number, str: string) {
+    for (let i = 0; i < str.length; i++) {
+      view.setUint8(offset + i, str.charCodeAt(i));
+    }
+  }
+
+  async function startRecording() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, sampleRate: 48000 } });
+      mediaStreamRef.current = stream;
+
+      const audioCtx = new AudioContext({ sampleRate: 16000 });
+      audioContextRef.current = audioCtx;
+
+      const source = audioCtx.createMediaStreamSource(stream);
+      const scriptNode = audioCtx.createScriptProcessor(4096, 1, 1);
+
+      audioContextRef.current.onstatechange = () => {
+        if (audioContextRef.current?.state === 'closed') {
+          audioContextRef.current = null;
+        }
+      };
+
+      scriptNode.onaudioprocess = (e: AudioProcessingEvent) => {
+        const input = e.inputBuffer.getChannelData(0);
+        const current = pcmSamplesRef.current;
+        const combined = new Float32Array(current.length + input.length);
+        combined.set(current);
+        combined.set(input, current.length);
+        pcmSamplesRef.current = combined;
+      };
+
+      source.connect(scriptNode);
+      scriptNode.connect(audioCtx.destination);
+      scriptNodeRef.current = scriptNode;
+    } catch (err: any) {
+      console.error('Failed to start recording:', err);
+    }
+  }
+
+  async function stopRecording(): Promise<TranscriptionResult | null> {
+    const audioCtx = audioContextRef.current;
+    const stream = mediaStreamRef.current;
+    const scriptNode = scriptNodeRef.current;
+    const samples = pcmSamplesRef.current;
+
+    // Stop recording
+    if (scriptNode) scriptNode.disconnect();
+    if (stream) {
+      stream.getTracks().forEach(t => t.stop());
+    }
+    if (audioCtx) {
+      await audioCtx.close();
+    }
+
+    audioContextRef.current = null;
+    mediaStreamRef.current = null;
+    scriptNodeRef.current = null;
+    pcmSamplesRef.current = new Float32Array(0);
+
+    if (samples.length < 4800) { // Less than 0.3 seconds of audio
+      return null;
+    }
+
+    // Build WAV and send to whisper-cli
+    const wavBuffer = buildWavBuffer(samples, 16000);
+    try {
+      const result = await window.electronAPI.runWhisperCli(wavBuffer);
+      return result;
+    } catch (err: any) {
+      console.error('Transcription failed:', err);
+      return null;
+    }
+  }
+
+  async function handleMicDown() {
+    if (isListening) return;
+    setIsListening(true);
+    setShowBack(false);
+    setScoringResult(null);
+    pcmSamplesRef.current = new Float32Array(0);
+    recordingTimerRef.current = setTimeout(() => {
+      handleMicUp();
+    }, 30000); // 30s safety timeout
+    await startRecording();
+  }
+
+  async function handleMicUp() {
+    if (recordingTimerRef.current) {
+      clearTimeout(recordingTimerRef.current);
+      recordingTimerRef.current = null;
+    }
+    setIsListening(false);
+
+    if (!whisperCliAvailable) {
+      console.error('>>> [RENDERER] Using Web Speech API fallback');
+      // Fallback to Web Speech API
+      await handleWebSpeechRecognition();
+      return;
+    }
+
+    console.error('>>> [RENDERER] Using whisper-cli.exe');
+    setIsTranscribing(true);
+    const result = await stopRecording();
+    setIsTranscribing(false);
+    if (!result) {
+      console.error('>>> [RENDERER] stopRecording returned null');
+      return;
+    }
+
+    const currentCard = cardsQueue[currentIndex] || cards[currentIndex];
+    if (!currentCard) return;
+
+    // Debug logging
+    console.error('=== SPEECH RECOGNITION DEBUG ===');
+    console.error('1. MODEL & AUDIO STATUS:');
+    console.error('   - Whisper CLI available:', whisperCliAvailable);
+    console.error('   - Active model:', activeModel);
+    console.error('   - Audio devices polled:', inputDevices.length, 'inputs,', outputDevices.length, 'outputs');
+    console.error('   - Selected mic:', selectedMicrophoneDevice || 'default');
+    console.error('   - Selected output:', selectedOutputDevice || 'default');
+    console.error('');
+    console.error('2. RAW TRANSCRIPTION:');
+    const spokenClean = stripPunctuation(result.text.trim());
+    const spokenPinyin = textToPinyinStr(spokenClean);
+    console.error('   - Raw text:', result.text);
+    console.error('   - Stripped:', spokenClean);
+    console.error('   - Pinyin:', spokenPinyin);
+    console.error('   - Tones:', JSON.stringify(result.tones));
+    console.error('   - Confidence:', result.confidence);
+    console.error('');
+    console.error('3. EXPECTED ANSWER:');
+    console.error('   - Card back (raw):', currentCard.back);
+    console.error('   - Card front:', currentCard.front);
+    const expectedClean = stripPunctuation(currentCard.back);
+    const expectedPinyin = textToPinyinStr(expectedClean);
+    console.error('   - Stripped:', expectedClean);
+    console.error('   - Pinyin:', expectedPinyin);
+    console.error('');
+    console.error('4. SCORING (pinyin comparison):');
+    console.error('   - Expected pinyin:', expectedPinyin);
+    console.error('   - Spoken pinyin:  ', spokenPinyin);
+    console.error('   - Pinyin match:  ', expectedPinyin === spokenPinyin);
+    const expTones = extractTonesFromText(expectedPinyin);
+    const spkTones = extractTonesFromText(spokenPinyin);
+    console.error('   - Expected tones:', expTones.join(' '));
+    console.error('   - Spoken tones:  ', spkTones.join(' '));
+    const scored = scoreAnswer(currentCard.back, result.text.trim(), settings);
+    console.error('   - Scored result:', JSON.stringify(scored, null, 2));
+    console.error('   - Passed:', scored.passed);
+    console.error('   - Score:', scored.score);
+    console.error('   - Character match:', scored.characterMatch);
+    console.error('   - Tone match:', scored.toneMatch);
+    console.error('   - Tone errors:', JSON.stringify(scored.toneErrors));
+    console.error('==============================');
+    console.error('');
+
+    if (result.text && result.text.trim()) {
+      setScoringResult(scored);
+    } else {
+      setScoringResult(null);
+      setSuccessMessage('No speech detected — try speaking more clearly');
+      setTimeout(() => setSuccessMessage(''), 3000);
+    }
+  }
+
+  function isWhisperReady(): boolean {
+    return whisperCliAvailable === true;
+  }
+
+  async function handleWebSpeechRecognition() {
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setSuccessMessage('Speech recognition not supported in this browser');
+      setTimeout(() => setSuccessMessage(''), 3000);
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'zh-CN';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 3;
+
+    const currentCard = cardsQueue[currentIndex] || cards[currentIndex];
+    if (!currentCard) return;
+
+    return new Promise<void>((resolve) => {
+      recognition.onresult = (event: any) => {
+        const alternatives = event.results[0];
+        const text = alternatives[0].transcript.trim();
+        const allAlts = Array.from(alternatives).map((a: any) => a.transcript.trim());
+        console.log('=== WEB SPEECH FALLBACK DEBUG ===');
+        console.log('Transcription:', text);
+        console.log('All alternatives:', allAlts);
+        console.log('Card back (expected):', currentCard.back);
+        const scored = scoreAnswer(currentCard.back, text, settings);
+        console.log('Scored:', JSON.stringify(scored, null, 2));
+        console.log('===============================');
+        if (text) {
+          setScoringResult(scored);
+        } else {
+          setSuccessMessage('No speech detected');
+          setTimeout(() => setSuccessMessage(''), 3000);
+        }
+        resolve();
+      };
+      recognition.onerror = () => {
+        setSuccessMessage('Speech recognition error — try again');
+        setTimeout(() => setSuccessMessage(''), 3000);
+        resolve();
+      };
+      recognition.onend = () => resolve();
+      recognition.start();
+    });
+  }
+
   function handleRating(rating: string) {
     if (!activeDeck || !cardsQueue[currentIndex]) return;
     window.electronAPI.recordRating(activeDeck.id, cardsQueue[currentIndex].id, rating);
@@ -692,6 +1033,34 @@ function getCacheDir(): string {
               <h3 style={styles.settingsTitle}>Settings</h3>
               <button style={styles.closeButton} onClick={() => setShowSettings(false)}>✕</button>
             </div>
+            {whisperAvailable === false && (
+              <div style={styles.serverWarning}>
+                <div style={styles.serverWarningTitle}>⚠️ Speech recognition unavailable</div>
+                <div style={styles.serverWarningText}>
+                  Whisper-server.exe is required for accurate Mandarin speech recognition.
+                  <br /><br />
+                  <strong>Option 1 — Build it:</strong>
+                  <pre style={styles.codeBlock}>cd whisper-server
+cmake -B build -G "Visual Studio 17 2022"
+cmake --build build --config Release</pre>
+                  <br />
+                  <strong>Option 2 — Download prebuilt:</strong>
+                  <a href="https://github.com/ggerganov/whisper.cpp/releases" target="_blank" style={styles.link}>
+                    whisper.cpp releases →
+                  </a>
+                  <br /><br />
+                  <em>Speech recognition will fall back to browser API (less accurate for single characters).</em>
+                </div>
+              </div>
+            )}
+            {whisperAvailable === true && (
+              <div style={{...styles.serverWarning, backgroundColor: '#052e16', borderColor: '#059669'}}>
+                <div style={{...styles.serverWarningTitle, color: '#34d399'}}>✓ Speech recognition ready</div>
+                <div style={styles.serverWarningText}>
+                  Whisper-server is running with the <strong>{activeModel || 'base'}</strong> model.
+                </div>
+              </div>
+            )}
             <div style={styles.settingGroup}>
               <label style={styles.settingLabel}>Scoring Mode</label>
               <select style={styles.select} value={settings.scoringMode} onChange={e => {
@@ -1017,6 +1386,21 @@ cmake --build build --config Release</pre>
       )}
 
       <div style={styles.mainContent}>
+        {whisperCliAvailable === false && whisperAvailable === false && !showSettings && (
+          <div style={{...styles.fallbackBanner, marginBottom: 16}}>
+            ⚠️ whisper-cli.exe not found. Speech recognition unavailable. <a onClick={() => setShowSettings(true)} style={{...styles.link, marginLeft: 4}}>Check settings →</a>
+          </div>
+        )}
+        {whisperCliAvailable === true && whisperAvailable === false && !showSettings && (
+          <div style={{...styles.fallbackBanner, marginBottom: 16, background: '#052e16', color: '#34d399', border: '1px solid #059669'}}>
+            ✓ whisper-cli.exe found — speech recognition ready
+          </div>
+        )}
+        {whisperAvailable === true && whisperCliAvailable === false && !showSettings && (
+          <div style={{...styles.fallbackBanner, marginBottom: 16}}>
+            ⚠️ Using legacy whisper-server (less accurate). <a onClick={() => setShowSettings(true)} style={{...styles.link, marginLeft: 4}}>Migrate to whisper-cli →</a>
+          </div>
+        )}
         {deckProgress && (
           <div style={styles.progressContainer}>
             <div style={styles.progressInfo}><span>{deckProgress.studiedCards}/{deckProgress.totalCards} studied</span><span>{Math.round(deckProgress.mastery)}% mastery</span></div>
@@ -1078,9 +1462,9 @@ cmake --build build --config Release</pre>
         </div>
 
         <div style={styles.micContainer}>
-          <button ref={micRef} style={{...styles.micButton, backgroundColor: isListening ? '#6366f1' : '#4f46e5'}} onClick={handleSpeak}>
-            <span style={styles.micIcon}>{isListening ? '⏹' : '🎤'}</span>
-            <span style={styles.micLabel}>{isListening ? 'Listening...' : 'Speak'}</span>
+          <button ref={micRef} style={{...styles.micButton, backgroundColor: isTranscribing ? '#6366f1' : (isListening ? '#6366f1' : '#4f46e5'), opacity: isTranscribing || isListening ? 1 : 0.9, cursor: isTranscribing ? 'wait' : 'pointer'}} onMouseDown={!isTranscribing ? handleMicDown : undefined} onMouseUp={!isTranscribing ? handleMicUp : undefined} onMouseLeave={() => { if (!isTranscribing && isListening) handleMicUp(); }} onTouchStart={!isTranscribing ? handleMicDown : undefined} onTouchEnd={!isTranscribing ? handleMicUp : undefined}>
+            <span style={styles.micIcon}>{isTranscribing ? '⏳' : (isListening ? '⏺' : '🎤')}</span>
+            <span style={styles.micLabel}>{isTranscribing ? 'Transcribing...' : (isListening ? 'Listening...' : 'Hold to Record')}</span>
           </button>
         </div>
 
@@ -1199,6 +1583,7 @@ const styles: Record<string, React.CSSProperties> = {
   codeBlock: { display: 'block', padding: 10, background: '#0f0f1a', borderRadius: 6, fontSize: 12, fontFamily: 'monospace', margin: '8px 0', whiteSpace: 'pre' },
   code: { fontSize: 11, color: '#4f46e5', background: '#0f0f1a', padding: '2px 6px', borderRadius: 4 },
   link: { color: '#60a5fa', cursor: 'pointer', textDecoration: 'underline' },
+  fallbackBanner: { padding: '10px 16px', background: '#1a1a2e', borderRadius: 8, fontSize: 13, color: '#fbbf24', textAlign: 'center' as const, maxWidth: 500, width: '100%' },
   settingDivider: { height: 1, background: '#2a2a4a', margin: '20px 0' },
   settingGroupHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
   refreshButton: { fontSize: 11, color: '#60a5fa', background: 'transparent', border: '1px solid #4f46e5', borderRadius: 4, cursor: 'pointer', padding: '4px 10px', fontWeight: 600 },
@@ -1210,6 +1595,14 @@ const styles: Record<string, React.CSSProperties> = {
   testResultBanner: { padding: '8px 12px', borderRadius: 6, fontSize: 12, color: '#fff', marginTop: 8, textAlign: 'center' as const },
   permissionHint: { fontSize: 12, color: '#fbbf24', marginBottom: 8, textAlign: 'center' as const },
   grantButton: { width: '100%', padding: '10px 16px', fontSize: 13, fontWeight: 600, color: '#fff', background: '#4f46e5', border: 'none', borderRadius: 8, cursor: 'pointer', marginBottom: 8 },
+  loadingBanner: { width: '100%', maxWidth: 500, marginBottom: 20, padding: 24, background: '#1e1e3a', borderRadius: 12, boxShadow: '0 8px 32px rgba(0,0,0,0.3)', border: '1px solid #2a2a4a' },
+  loadingText: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, marginBottom: 12, fontSize: 15, color: '#e0e0e0' },
+  loadingIcon: { fontSize: 20 },
+  loadingMessage: { fontWeight: 600 },
+  loadingPercent: { color: '#60a5fa', fontWeight: 700, minWidth: 40 },
+  loadingProgressBar: { width: '100%', height: 8, background: '#0f0f1a', borderRadius: 4, overflow: 'hidden', marginBottom: 12 },
+  loadingProgressFill: { height: '100%', background: 'linear-gradient(90deg, #4f46e5, #6366f1)', borderRadius: 4, transition: 'width 0.3s ease' },
+  retryButton: { display: 'block', margin: '0 auto', padding: '8px 24px', fontSize: 13, fontWeight: 600, color: '#fff', background: '#4f46e5', border: 'none', borderRadius: 8, cursor: 'pointer' },
 };
 
 export default App;

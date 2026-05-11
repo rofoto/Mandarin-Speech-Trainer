@@ -91,6 +91,13 @@ export class ModelDownloader {
   }
 
   getWhisperServerInfo(): WhisperServerInfo {
+    // Check for whisper-cli.exe first
+    const projectRoot = path.join(__dirname, '..', '..');
+    const cliPath = path.join(projectRoot, 'whisper-bin-x64', 'Release', 'whisper-cli.exe');
+    if (fs.existsSync(cliPath)) {
+      return { available: true, path: cliPath, needsBuild: false };
+    }
+
     // First check settings for custom path
     const settingsPath = path.join(this.cacheDir, 'settings.json');
     if (fs.existsSync(settingsPath)) {
@@ -103,7 +110,6 @@ export class ModelDownloader {
     }
 
     // dist/electron -> project root is two levels up
-    const projectRoot = path.join(__dirname, '..', '..');
     const candidates = [
       path.join(projectRoot, 'whisper-server', 'whisper-server.exe'),
       path.join(projectRoot, 'whisper-server', 'build', 'Release', 'whisper-server.exe'),
