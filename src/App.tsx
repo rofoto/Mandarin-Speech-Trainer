@@ -436,7 +436,7 @@ function App() {
   useEffect(() => {
     if (!activeDeck || showOnboarding) return;
     loadStudyQueue();
-  }, [activeDeck, studyMode]);
+  }, [studyMode]);
 
   useEffect(() => {
     if (cardRef.current) {
@@ -604,17 +604,17 @@ function App() {
     }
   }
 
-  async function loadStudyQueue() {
+  async function loadStudyQueue(overrideCards?: Card[]) {
     if (!activeDeck) return;
     try {
       let loadedCards: Card[];
       if (studyMode === 'sm2') {
         const dueIds = await window.electronAPI.getDueCards(activeDeck.id);
-        loadedCards = cards.filter(c => dueIds.includes(c.id));
-        if (loadedCards.length === 0) loadedCards = cards;
+        loadedCards = (overrideCards || cards).filter(c => dueIds.includes(c.id));
+        if (loadedCards.length === 0) loadedCards = overrideCards || cards;
       } else {
         loadedCards = await window.electronAPI.getSeqCards(activeDeck.id);
-        if (!loadedCards.length) loadedCards = cards;
+        if (!loadedCards.length) loadedCards = overrideCards || cards;
       }
       setCardsQueue(loadedCards);
       setCurrentIndex(0);
@@ -639,12 +639,12 @@ function App() {
     try {
       const loadedCards = await window.electronAPI.getDeckCards(deck.id);
       setCards(loadedCards);
-      setCardsQueue(loadedCards);
       setCurrentIndex(0);
       setShowBack(false);
       setScoringResult(null);
       const progress = await window.electronAPI.getDeckProgress(deck.id);
       setDeckProgress(progress);
+      loadStudyQueue(loadedCards);
     } catch (e) { console.error('Failed to load deck:', e); }
   }
 
