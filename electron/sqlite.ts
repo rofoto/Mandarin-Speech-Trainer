@@ -123,6 +123,10 @@ export class ProgressDB {
     this.db.close();
   }
 
+  getDb(): any {
+    return this.db;
+  }
+
   private sm2Rating(progress: CardProgress, rating: string): CardProgress {
     const p = { ...progress };
 

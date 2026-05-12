@@ -4,7 +4,7 @@ const safeInvoke = (channel: string, ...args: any[]) => {
   try {
     return ipcRenderer.invoke(channel, ...args);
   } catch (err) {
-    console.error(`IPC invoke failed for '${channel}':`, err);
+    console.error(`>>> [PRELOAD] IPC invoke failed for '${channel}':`, err);
     return null;
   }
 };
@@ -59,7 +59,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   getWhisperServerInfo: () => safeInvoke('get-whisper-server-info'),
   getSettings: () => safeInvoke('get-settings'),
   saveSettings: (settings: any) => safeInvoke('save-settings', settings),
-  selectDemoDeck: () => safeInvoke('select-demo-deck'),
+  selectCSVDeck: () => safeInvoke('select-csv-deck'),
   showInFolder: (filePath: string) => safeInvoke('show-in-folder', filePath),
   selectWhisperServer: () => safeInvoke('select-whisper-server'),
   setWhisperServerPath: (filePath: string) => safeInvoke('set-whisper-server-path', filePath),
@@ -128,4 +128,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
   saveUserConfig: async (key: string, value: string) => {
     return safeInvoke('save-user-config', key, value);
   },
+  deleteDeck: async (deckId: string) => safeInvoke('delete-deck', deckId),
+  importCSV: (filePath: string) => safeInvoke('import-csv', filePath),
 });

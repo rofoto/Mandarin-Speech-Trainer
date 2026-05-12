@@ -133,4 +133,144 @@ export class DeckParser {
       }
     }
   }
+
+  deleteDeck(deckId: string): boolean {
+    const deckDir = path.join(this.decksDir, deckId);
+    const mediaDir = path.join(this.cacheDir, 'media', deckId);
+
+    if (fs.existsSync(deckDir)) {
+      fs.rmSync(deckDir, { recursive: true, force: true });
+    }
+    if (fs.existsSync(mediaDir)) {
+      fs.rmSync(mediaDir, { recursive: true, force: true });
+    }
+
+    this.decks.delete(deckId);
+    this.saveDeckList();
+    return true;
+  }
+
+  importCSV(filePath: string): Deck {
+    const deckId = this.generateDeckId(filePath);
+    const deckDir = path.join(this.decksDir, deckId);
+    const mediaDir = path.join(this.cacheDir, 'media', deckId);
+
+    if (!fs.existsSync(deckDir)) fs.mkdirSync(deckDir, { recursive: true });
+    if (!fs.existsSync(mediaDir)) fs.mkdirSync(mediaDir, { recursive: true });
+
+    const csvText = fs.readFileSync(filePath, 'utf-8');
+    const cards = this.parseCSV(csvText);
+
+    const deck: Deck = {
+      id: deckId,
+      name: path.basename(filePath, '.csv'),
+      cardCount: cards.length,
+      importDate: new Date().toISOString(),
+      mediaPath: mediaDir,
+    };
+
+    this.decks.set(deckId, deck);
+    this.saveDeckList();
+
+    const cardsPath = path.join(deckDir, 'cards.json');
+    fs.writeFileSync(cardsPath, JSON.stringify(cards, null, 2));
+
+    return deck;
+  }
+
+  private parseCSV(text: string): Card[] {
+    const rows: string[][] = [];
+    let currentRow: string[] = [];
+    let currentField = '';
+    let inQuotes = false;
+    let i = 0;
+
+    while (i < text.length) {
+      const char = text[i];
+
+      if (inQuotes) {
+        if (char === '"') {
+          if (i + 1 < text.length && text[i + 1] === '"') {
+            currentField += '"';
+            i += 2;
+          } else {
+            inQuotes = false;
+            i++;
+          }
+        } else {
+          currentField += char;
+          i++;
+        }
+      } else {
+        if (char === '"') {
+          inQuotes = true;
+          i++;
+        } else if (char === ',') {
+          currentRow.push(currentField);
+          currentField = '';
+          i++;
+        } else if (char === '\r' || char === '\n') {
+          if (char === '\r' && i + 1 < text.length && text[i + 1] === '\n') {
+            i++;
+          }
+          currentRow.push(currentField);
+          currentField = '';
+          if (currentRow.length > 0) {
+            rows.push(currentRow);
+          }
+          currentRow = [];
+          i++;
+        } else {
+          currentField += char;
+          i++;
+        }
+      }
+    }
+
+    if (currentField.length > 0 || currentRow.length > 0) {
+      currentRow.push(currentField);
+      if (currentRow.length > 0) {
+        rows.push(currentRow);
+      }
+    }
+
+    if (rows.length < 2) return [];
+
+    const header = rows[0].map(h => h.trim().toLowerCase());
+    const frontIdx = header.indexOf('front');
+    const backIdx = header.indexOf('back');
+    const extraIdx = header.indexOf('extra');
+
+    if (frontIdx === -1 || backIdx === -1) return [];
+
+    const cards: Card[] = [];
+    for (let r = 1; r < rows.length; r++) {
+      const row = rows[r];
+      if (row.length < 2) continue;
+
+      const front = (row[frontIdx] || '').trim();
+      const back = (row[backIdx] || '').trim();
+      const extra = extraIdx !== -1 ? (row[extraIdx] || '').trim() : '';
+
+      if (!front && !back) continue;
+
+      const tags: string[] = [];
+      if (extra) {
+        const commaParts = extra.split(';').map(s => s.trim()).filter(s => s.length > 0);
+        tags.push(...commaParts);
+      }
+
+      cards.push({
+        id: `csv-${r}-${crypto.randomBytes(4).toString('hex')}`,
+        deckId: '',
+        front,
+        back,
+        backExtra: extra || undefined,
+        tags,
+        mediaFiles: [],
+      });
+    }
+
+    return cards;
+  }
 }

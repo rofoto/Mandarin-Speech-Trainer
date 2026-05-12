@@ -252,10 +252,10 @@ ipcMain.handle('save-settings', async (_event: any, settings: any) => {
   return settings;
 });
 
-ipcMain.handle('select-demo-deck', async () => {
+ipcMain.handle('select-csv-deck', async () => {
   const result = await dialog.showOpenDialog(mainWindow!, {
-    title: 'Select Demo Deck',
-    filters: [{ name: 'Anki Deck', extensions: ['apkg'] }],
+    title: 'Select CSV Deck',
+    filters: [{ name: 'CSV File', extensions: ['csv'] }],
     properties: ['openFile'],
   });
   return result;
@@ -273,6 +273,43 @@ ipcMain.handle('select-whisper-server', async () => {
     properties: ['openFile'],
   });
   return result;
+});
+
+ipcMain.handle('delete-deck', async (_event: any, deckId: string) => {
+  console.log('>>> [MAIN] delete-deck called for:', deckId);
+  if (!deckParser) {
+    console.error('>>> [MAIN] deckParser is null!');
+    return { success: false };
+  }
+
+  const success = deckParser.deleteDeck(deckId);
+  console.log('>>> [MAIN] deleteDeck result:', success);
+  return { success };
+});
+
+ipcMain.handle('import-csv', async (_event: any, filePath: string) => {
+  if (!deckParser) throw new Error('Deck parser not initialized');
+  if (!progressDB) throw new Error('Progress DB not initialized');
+
+  const deck = deckParser.importCSV(filePath);
+
+  const cardsPath = path.join(deckParser['decksDir'], deck.id, 'cards.json');
+  const cardsData = JSON.parse(fs.readFileSync(cardsPath, 'utf-8')) as any[];
+
+  for (const card of cardsData) {
+    const existing = progressDB.getDb().prepare(
+      'SELECT * FROM card_progress WHERE card_id = ? AND deck_id = ?'
+    ).get(card.id, deck.id) as any;
+
+    if (!existing) {
+      progressDB.getDb().prepare(`
+        INSERT INTO card_progress (card_id, deck_id, ease_factor, interval, repetitions, last_rating, next_review, due_date)
+        VALUES (?, ?, 2.5, 0, 0, NULL, 0, NULL)
+      `).run(card.id, deck.id);
+    }
+  }
+
+  return deck;
 });
 
 ipcMain.handle('set-whisper-server-path', async (_event: any, filePath: string) => {

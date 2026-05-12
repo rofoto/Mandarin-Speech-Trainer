@@ -42,7 +42,8 @@ interface ElectronAPI {
   getWhisperServerInfo: () => Promise<any>;
   getSettings: () => Promise<any>;
   saveSettings: (settings: any) => Promise<any>;
-  selectDemoDeck: () => Promise<any>;
+  selectCSVDeck: () => Promise<any>;
+  selectCSVDeck: () => Promise<any>;
   showInFolder: (filePath: string) => Promise<void>;
   selectWhisperServer: () => Promise<any>;
   setWhisperServerPath: (filePath: string) => Promise<any>;
@@ -59,6 +60,8 @@ interface ElectronAPI {
   runWhisperCli: (wavBuffer: any) => Promise<TranscriptionResult>;
   getUserConfig: () => Promise<Record<string, string>>;
   saveUserConfig: (key: string, value: string) => Promise<boolean>;
+  deleteDeck: (deckId: string) => Promise<{ success: boolean }>;
+  importCSV: (filePath: string) => Promise<any>;
   onTestOutputTone: (cb: () => void) => (() => void) | void;
 }
 

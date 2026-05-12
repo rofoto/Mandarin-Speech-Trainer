@@ -311,6 +311,7 @@ function App() {
   const [whisperAvailable, setWhisperAvailable] = useState<boolean | null>(null);
   const [whisperCliAvailable, setWhisperCliAvailable] = useState<boolean>(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
+  const [openMenuDeckId, setOpenMenuDeckId] = useState<string | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const micRef = useRef<HTMLButtonElement>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -624,12 +625,12 @@ function App() {
 
   async function handleImportDeck() {
     try {
-      const result = await window.electronAPI.selectDemoDeck();
-      if (result.canceled || !result.filePaths.length) return;
-      const deck = await window.electronAPI.importDeck(result.filePaths[0]);
+      const result = await window.electronAPI.selectCSVDeck();
+      if (result?.canceled || !result?.filePaths?.length) return;
+      const deck = await window.electronAPI.importCSV(result.filePaths[0]);
       await loadDecks();
       loadStudyQueue();
-    } catch (e) { console.error('Failed to import deck:', e); }
+    } catch (e) { console.error('Failed to import CSV:', e); }
   }
 
   async function handleSelectDeck(deck: Deck) {
@@ -956,6 +957,24 @@ function App() {
     setTimeout(() => setSuccessMessage(''), 1500);
   }
 
+  async function handleDeleteDeck(deckId: string) {
+    console.error('>>> [RENDERER] handleDeleteDeck called for:', deckId);
+    const result = await window.electronAPI.deleteDeck(deckId);
+    console.error('>>> [RENDERER] deleteDeck result:', result);
+    if (result?.success) {
+      setOpenMenuDeckId(null);
+      await loadDecks();
+      if (activeDeck?.id === deckId) {
+        setActiveDeck(null);
+        setCards(DEMO_DECK_CARDS);
+        setCardsQueue([]);
+        setCurrentIndex(0);
+        setShowBack(false);
+        setDeckProgress(null);
+      }
+    }
+  }
+
   function getToneColor(tone: number): string {
     return TONE_COLORS[tone - 1] || '#888';
   }
@@ -986,12 +1005,12 @@ function getCacheDir(): string {
           <h1 style={styles.onboardingTitle}>Mandarin Flash</h1>
           <p style={styles.onboardingSubtitle}>Practice Mandarin tones with speech recognition</p>
           <div style={styles.onboardingSteps}>
-            <div style={styles.onboardingStep}><span style={styles.stepNumber}>1</span><span>Import an Anki deck or use the demo deck</span></div>
+            <div style={styles.onboardingStep}><span style={styles.stepNumber}>1</span><span>Import a CSV deck or use the demo deck</span></div>
             <div style={styles.onboardingStep}><span style={styles.stepNumber}>2</span><span>Read the card aloud and speak your answer</span></div>
             <div style={styles.onboardingStep}><span style={styles.stepNumber}>3</span><span>Get instant tone feedback</span></div>
           </div>
           <button style={styles.onboardingButton} onClick={() => setShowOnboarding(false)}>Get Started</button>
-          <button style={styles.onboardingButtonSecondary} onClick={handleImportDeck}>Import Your Deck</button>
+          <button style={styles.onboardingButtonSecondary} onClick={handleImportDeck}>Import CSV Deck</button>
           <p style={styles.onboardingHint}>Or use the built-in demo deck to try it out</p>
         </div>
       </div>
@@ -1016,7 +1035,7 @@ function getCacheDir(): string {
 
       {showDeckSidebar && (
         <div style={styles.sidebarOverlay} onClick={() => setShowDeckSidebar(false)}>
-          <div style={styles.sidebar} onClick={e => e.stopPropagation()}>
+          <div style={styles.sidebar}>
             <div style={styles.sidebarHeader}>
               <h3 style={styles.sidebarTitle}>Your Decks</h3>
               <button style={styles.closeButton} onClick={() => setShowDeckSidebar(false)}>✕</button>
@@ -1027,13 +1046,37 @@ function getCacheDir(): string {
                 <div><div style={styles.deckName}>{DEMO_DECK.name}</div><div style={styles.deckMeta}>{DEMO_DECK.cardCount} cards</div></div>
               </div>
               {decks.map(deck => (
-                <div key={deck.id} style={{...styles.deckItem, ...(activeDeck?.id === deck.id ? styles.deckItemActive : {})}} onClick={() => handleSelectDeck(deck)}>
+                <div key={deck.id} data-deck-item style={{...styles.deckItem, ...(activeDeck?.id === deck.id ? styles.deckItemActive : {}), position: 'relative'}} onClick={() => handleSelectDeck(deck)}>
                   <span style={styles.deckIcon}>📕</span>
                   <div><div style={styles.deckName}>{deck.name}</div><div style={styles.deckMeta}>{deck.cardCount} cards</div></div>
+                  <button
+                    style={{...styles.ellipsisButton, background: '#2a2a4a'}}
+                    onMouseEnter={e => { (e.target as HTMLElement).style.background = '#3a3a5a'; }}
+                    onMouseLeave={e => { (e.target as HTMLElement).style.background = '#2a2a4a'; }}
+                    onClick={e => {
+                      e.stopPropagation();
+                      setOpenMenuDeckId(openMenuDeckId === deck.id ? null : deck.id);
+                    }}
+                  >⋮</button>
+                  {openMenuDeckId === deck.id && (
+                    <div data-deck-menu style={styles.deckMenu}>
+                      <button
+                        style={styles.deleteButton}
+                        onMouseEnter={e => { (e.target as HTMLElement).style.background = '#1a1a2e'; }}
+                        onMouseLeave={e => { (e.target as HTMLElement).style.background = 'transparent'; }}
+                        onClick={e => {
+                          e.stopPropagation();
+                          handleDeleteDeck(deck.id).catch(err => {
+                            console.error('>>> Delete error:', err);
+                          });
+                        }}
+                      >Delete</button>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
-            <button style={styles.importButton} onClick={handleImportDeck}>+ Import Deck</button>
+            <button style={styles.importButton} onClick={handleImportDeck}>+ Import CSV</button>
           </div>
         </div>
       )}
@@ -1536,6 +1579,9 @@ const styles: Record<string, React.CSSProperties> = {
   deckIcon: { fontSize: 24 },
   deckName: { fontSize: 14, fontWeight: 600, color: '#e0e0e0' },
   deckMeta: { fontSize: 12, color: '#888' },
+  ellipsisButton: { position: 'absolute' as const, right: 8, top: '50%', transform: 'translateY(-50%)', background: 'transparent', border: 'none', color: '#666', cursor: 'pointer', fontSize: 18, padding: '4px 8px', borderRadius: 4, lineHeight: 1 },
+  deckMenu: { position: 'absolute' as const, right: 8, top: 'calc(100% + 4px)', background: '#1a1a2e', border: '1px solid #2a2a4a', borderRadius: 8, boxShadow: '0 8px 24px rgba(0,0,0,0.4)', zIndex: 10, overflow: 'hidden' },
+  deleteButton: { width: '100%', padding: '10px 20px', fontSize: 14, color: '#f87171', background: 'transparent', border: 'none', cursor: 'pointer', textAlign: 'left' as const, fontWeight: 500 },
   importButton: { margin: 12, padding: '12px 16px', fontSize: 14, fontWeight: 600, color: '#4f46e5', background: '#1a1a2e', border: '2px dashed #4f46e5', borderRadius: 10, cursor: 'pointer' },
   settingsOverlay: { position: 'fixed' as const, top: 0, right: 0, width: 360, height: '100%', background: 'rgba(0,0,0,0.5)', zIndex: 100, justifyContent: 'flex-end' },
   settingsPanel: { width: 360, height: '100%', background: '#1a1a2e', overflow: 'auto', padding: 24, display: 'flex', flexDirection: 'column' as const },
