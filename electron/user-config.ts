@@ -29,7 +29,7 @@ export class UserConfig {
     }
   }
 
-  private save() {
+  save() {
     if (!this.dirty) return;
     const lines: string[] = [];
     for (const [key, value] of this.cache) {

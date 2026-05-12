@@ -24,9 +24,16 @@ function getCacheDir(): string {
 }
 
 function createWindow() {
+  const savedWidth = userConfig?.getNumber('windowWidth', 900) ?? 900;
+  const savedHeight = userConfig?.getNumber('windowHeight', 700) ?? 700;
+  const savedX = userConfig?.get('windowX');
+  const savedY = userConfig?.get('windowY');
+
   mainWindow = new BrowserWindow({
-    width: 900,
-    height: 700,
+    width: savedWidth,
+    height: savedHeight,
+    x: savedX ? parseInt(savedX, 10) : undefined,
+    y: savedY ? parseInt(savedY, 10) : undefined,
     minWidth: 700,
     minHeight: 550,
     webPreferences: {
@@ -39,6 +46,17 @@ function createWindow() {
   });
 
   mainWindow.loadFile(path.join(__dirname, '..', 'index.html'));
+
+  mainWindow.on('close', () => {
+    if (mainWindow && userConfig) {
+      const bounds = mainWindow.getBounds();
+      userConfig.set('windowWidth', String(bounds.width));
+      userConfig.set('windowHeight', String(bounds.height));
+      userConfig.set('windowX', String(bounds.x));
+      userConfig.set('windowY', String(bounds.y));
+      userConfig.save();
+    }
+  });
 
   mainWindow.on('closed', () => {
     mainWindow = null;
@@ -395,8 +413,8 @@ ipcMain.handle('test-output-device-real', async () => {
 
 // App lifecycle
 app.whenReady().then(() => {
-  createWindow();
   initUserConfig();
+  createWindow();
   initWhisper();
   initDeckParser();
   initProgressDB();
