@@ -229,6 +229,7 @@ ipcMain.handle('get-settings', async () => {
     scoringMode: 'all-or-nothing' as const,
     presentationMode: 'hide-pinyin' as const,
     studyMode: 'sm2' as const,
+    cardAnimation: 'flip' as const,
     partialToneErrors: 1,
   };
   if (!fs.existsSync(settingsPath)) {
@@ -244,6 +245,8 @@ ipcMain.handle('get-settings', async () => {
     if (presentationMode) settings.presentationMode = presentationMode;
     const studyMode = userConfig.get('studyMode');
     if (studyMode) settings.studyMode = studyMode;
+    const cardAnimation = userConfig.get('cardAnimation');
+    if (cardAnimation) settings.cardAnimation = cardAnimation;
     const partialToneErrors = userConfig.getNumber('partialToneErrors', 1);
     settings.partialToneErrors = partialToneErrors;
     const outputDeviceId = userConfig.get('outputDeviceId');
@@ -265,6 +268,7 @@ ipcMain.handle('save-settings', async (_event: any, settings: any) => {
     userConfig.set('scoringMode', settings.scoringMode);
     userConfig.set('presentationMode', settings.presentationMode);
     userConfig.set('studyMode', settings.studyMode);
+    userConfig.set('cardAnimation', settings.cardAnimation);
     userConfig.set('partialToneErrors', String(settings.partialToneErrors));
     userConfig.set('outputDeviceId', settings.outputDeviceId || '');
     userConfig.set('microphoneDeviceId', settings.microphoneDeviceId || '');

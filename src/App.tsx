@@ -60,6 +60,7 @@ interface AppSettings {
   scoringMode: 'all-or-nothing' | 'characters-only' | 'tone-only' | 'partial' | 'pinyin-only';
   presentationMode: 'hide-pinyin' | 'show-pinyin' | 'show-audio' | 'show-both';
   studyMode: 'sm2' | 'sequential';
+  cardAnimation: 'flip' | 'slide-right' | 'slide-up' | 'none';
   partialToneErrors: number;
   outputDeviceId?: string;
   microphoneDeviceId?: string;
@@ -293,6 +294,7 @@ function App() {
     scoringMode: 'all-or-nothing',
     presentationMode: 'hide-pinyin',
     studyMode: 'sm2',
+    cardAnimation: 'flip',
     partialToneErrors: 1,
   });
   const [showSettings, setShowSettings] = useState(false);
@@ -492,28 +494,58 @@ function App() {
   }, [studyMode]);
 
   useEffect(() => {
+    if (settings.cardAnimation === 'none') {
+      if (cardRef.current) {
+        gsap.set(cardRef.current, { opacity: 1, scale: 1, clearProps: 'transform' });
+      }
+      return;
+    }
+
     if (cardRef.current) {
       const ctx = gsap.context(() => {
-        gsap.fromTo(cardRef.current, {
-          opacity: 0,
-          scale: 0.95,
-          rotationY: showBack ? 0 : 180,
-        }, {
-          opacity: 1,
-          scale: 1,
-          rotationY: showBack ? 180 : 0,
-          duration: 0.6,
-          ease: 'power2.inOut',
+        const card = cardRef.current;
+        if (!card) return;
+
+        const tl = gsap.timeline({
           onComplete: () => {
-            if (cardRef.current) {
-              gsap.set(cardRef.current, { rotationY: showBack ? 180 : 0 });
+            switch (settings.cardAnimation) {
+              case 'flip':
+                gsap.set(card, { rotationY: 0 });
+                break;
+              case 'slide-right':
+                gsap.set(card, { x: 0 });
+                break;
+              case 'slide-up':
+                gsap.set(card, { y: 0 });
+                break;
             }
           },
         });
+
+        switch (settings.cardAnimation) {
+          case 'flip':
+            tl.fromTo(card,
+              { opacity: 0, scale: 0.95, rotationY: 90 },
+              { opacity: 1, scale: 1, rotationY: 0, duration: 0.45, ease: 'power2.inOut' }
+            );
+            break;
+          case 'slide-right':
+            tl.fromTo(card,
+              { x: 100, opacity: 0 },
+              { x: 0, opacity: 1, duration: 0.45, ease: 'power2.inOut' }
+            );
+            break;
+          case 'slide-up':
+            tl.fromTo(card,
+              { y: 100, opacity: 0 },
+              { y: 0, opacity: 1, duration: 0.45, ease: 'power2.inOut' }
+            );
+            break;
+        }
       }, cardRef);
       return () => ctx.revert();
     }
-  }, [currentIndex, showBack]);
+  }, [currentIndex, showBack, settings.cardAnimation]);
 
   useEffect(() => {
     if (isListening && micRef.current) {
@@ -1250,6 +1282,35 @@ function ColorPickerRow({ label, value, onChange }: { label: string; value: stri
                 }} />
               </div>
             )}
+            <div style={styles.settingDivider} />
+            <label style={styles.settingLabel}>Card Animation</label>
+            <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 4}}>
+              {([
+                { mode: 'flip' as const, icon: '🔄', label: 'Flip' },
+                { mode: 'slide-right' as const, icon: '→', label: 'Slide Right' },
+                { mode: 'slide-up' as const, icon: '↑', label: 'Slide Up' },
+                { mode: 'none' as const, icon: '✕', label: 'None' },
+              ]).map(({ mode, icon, label }) => (
+                <button
+                  key={mode}
+                  style={{
+                    ...styles.animationOptionButton,
+                    border: settings.cardAnimation === mode ? '1px solid var(--border-accent)' : '1px solid var(--border-subtle)',
+                    background: settings.cardAnimation === mode ? 'var(--bg-surface-hover)' : 'var(--bg-input)',
+                    color: settings.cardAnimation === mode ? 'var(--text-accent)' : 'var(--text-secondary)',
+                  }}
+                  onClick={() => {
+                    const ns = {...settings, cardAnimation: mode};
+                    setSettings(ns);
+                    window.electronAPI.saveSettings(ns);
+                  }}
+                >
+                  <span style={{fontSize: 20}}>{icon}</span>
+                  <span style={{fontSize: 12, fontWeight: 600}}>{label}</span>
+                </button>
+              ))}
+            </div>
+            <div style={styles.settingDivider} />
               <div style={styles.settingGroup}>
               <label style={styles.settingLabel}>Whisper Model</label>
               <button style={styles.modelButton} onClick={() => { setShowSettings(false); setShowModelSelector(true); loadModels(); window.electronAPI.getWhisperCliInfo().then((info: any) => setWhisperCliInfo(info)); }}>
@@ -1817,7 +1878,8 @@ function ColorPickerRow({ label, value, onChange }: { label: string; value: stri
         )}
 
         <div style={styles.cardContainer}>
-          <div ref={cardRef} style={{...styles.card, perspective: 1000}}>
+          <div style={{position: 'relative', width: '100%', overflow: 'hidden', perspective: 1000}}>
+            <div ref={cardRef} style={styles.card}>
             <div style={{
               ...styles.cardFront,
               position: 'absolute',
@@ -1837,7 +1899,7 @@ function ColorPickerRow({ label, value, onChange }: { label: string; value: stri
               position: 'absolute',
               opacity: showBack ? 1 : 0,
               pointerEvents: showBack ? 'auto' : 'none',
-              transform: 'rotateY(180deg)',
+              transform: 'rotateY(0deg)',
               transition: 'opacity 0.3s ease',
             }}>
               <div style={styles.cardBackContent}>
@@ -1854,6 +1916,7 @@ function ColorPickerRow({ label, value, onChange }: { label: string; value: stri
                   </div>
                 )}
               </div>
+            </div>
             </div>
           </div>
 
@@ -1974,6 +2037,7 @@ const styles: Record<string, React.CSSProperties> = {
   toneErrorRow: { display: 'flex', justifyContent: 'space-between', fontSize: 13, padding: '4px 0', color: 'var(--text-secondary)' },
   micButton: { display: 'flex', alignItems: 'center', gap: 10, padding: '16px 32px', fontSize: 18, fontWeight: 600, color: '#fff', border: 'none', borderRadius: 50, cursor: 'pointer', transition: 'all 0.2s ease', boxShadow: '0 4px 20px rgba(79, 70, 229, 0.4)' },
   ratingButton: { display: 'flex', flexDirection: 'column' as const, alignItems: 'center', padding: '12px 20px', border: 'none', borderRadius: 10, cursor: 'pointer', color: '#fff', minWidth: 80, transition: 'transform 0.15s ease' },
+  animationOptionButton: { display: 'flex', flexDirection: 'column' as const, alignItems: 'center', gap: 4, padding: '14px 12px', borderRadius: 10, cursor: 'pointer', background: 'var(--bg-input)', transition: 'all 0.15s ease' },
   flipButton: { marginTop: 16, padding: '10px 24px', fontSize: 14, fontWeight: 600, color: 'var(--accent-primary)', background: 'transparent', border: '2px solid var(--accent-primary)', borderRadius: 10, cursor: 'pointer' },
   skipButton: { marginTop: 16, padding: '10px 24px', fontSize: 14, fontWeight: 600, color: 'var(--text-secondary)', background: 'transparent', border: '2px solid var(--border-subtle)', borderRadius: 10, cursor: 'pointer' },
   skipButtonSmall: { padding: '6px 16px', fontSize: 13, color: 'var(--text-secondary)', background: 'var(--bg-input)', border: '1px solid var(--border-subtle)', borderRadius: 8, cursor: 'pointer' },
