@@ -1066,7 +1066,7 @@ function createEmptyTheme(): Theme {
 function ColorPickerRow({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
     <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
-      <label style={{fontSize: 12, color: 'var(--text-secondary)', width: 70, flexShrink: 0}}>{label}</label>
+      <label style={{fontSize: 12, color: 'var(--text-secondary)', width: 55, flexShrink: 0}}>{label}</label>
       <input
         type="color"
         value={value}
@@ -1077,7 +1077,7 @@ function ColorPickerRow({ label, value, onChange }: { label: string; value: stri
         type="text"
         value={value}
         onChange={e => onChange(e.target.value)}
-        style={{...styles.numberInput, flex: 1, fontSize: 12, fontFamily: 'monospace'}}
+        style={{...styles.numberInput, flex: 1, fontSize: 12, fontFamily: 'monospace', minWidth: 0}}
       />
     </div>
   );
@@ -1372,8 +1372,8 @@ cmake --build build --config Release</pre>
       )}
 
       {themeState.showThemeEditor && (
-        <div style={styles.settingsOverlay} onClick={() => setThemeState(prev => ({ ...prev, showThemeEditor: false }))}>
-          <div style={{...styles.settingsPanel, width: 400}} onClick={e => e.stopPropagation()}>
+        <div style={{...styles.settingsOverlay, width: 'calc(100% - 40px)', maxWidth: '440px', margin: '0 auto'}} onClick={() => setThemeState(prev => ({ ...prev, showThemeEditor: false }))}>
+          <div style={{...styles.settingsPanel, width: '100%'}} onClick={e => e.stopPropagation()}>
             <div style={styles.settingsHeader}>
               <h3 style={styles.settingsTitle}>Themes</h3>
               <button style={styles.closeButton} onClick={() => setThemeState(prev => ({ ...prev, showThemeEditor: false, customThemeEditor: null, editingTheme: null }))}>✕</button>
@@ -1399,7 +1399,7 @@ cmake --build build --config Release</pre>
                             background: `linear-gradient(135deg, ${preview.colors.bgPrimary}, ${preview.colors.bgSurface})`,
                             border: `1px solid ${preview.colors.borderSubtle}`,
                           }} />
-                          <span style={{fontSize: 14, fontWeight: 600, color: 'var(--text-primary)'}}>{theme.name}</span>
+                          <span style={{fontSize: 14, fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}>{theme.name}</span>
                           {themeState.activeThemeId === theme.id && (
                             <span style={{marginLeft: 'auto', fontSize: 12, color: 'var(--text-accent)'}}>✓ Active</span>
                           )}
@@ -1458,7 +1458,7 @@ cmake --build build --config Release</pre>
                                 border: `1px solid ${preview.colors.borderSubtle}`,
                               }} />
                             )}
-                            <span style={{fontSize: 13, color: 'var(--text-secondary)', flex: 1}}>{theme.name}</span>
+                            <span style={{fontSize: 13, color: 'var(--text-secondary)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}>{theme.name}</span>
                             <button style={{...styles.themeActionButton, flex: 'none', padding: '6px 12px', fontSize: 12}} onClick={() => {
                               const full = themeState.themePreviews[theme.id];
                               if (full) {
@@ -1957,7 +1957,7 @@ const styles: Record<string, React.CSSProperties> = {
   deleteButton: { width: '100%', padding: '10px 20px', fontSize: 14, color: 'var(--text-danger)', background: 'transparent', border: 'none', cursor: 'pointer', textAlign: 'left' as const, fontWeight: 500 },
   importButton: { margin: 12, padding: '12px 16px', fontSize: 14, fontWeight: 600, color: 'var(--accent-primary)', background: 'var(--bg-surface)', border: '2px dashed var(--accent-primary)', borderRadius: 10, cursor: 'pointer' },
   settingsOverlay: { position: 'fixed' as const, top: 0, right: 0, width: 360, height: '100%', background: 'var(--bg-overlay)', zIndex: 100, justifyContent: 'flex-end' },
-  settingsPanel: { width: 360, height: '100%', background: 'var(--bg-surface)', overflow: 'auto', padding: 24, display: 'flex', flexDirection: 'column' as const },
+  settingsPanel: { width: '100%', height: '100%', background: 'var(--bg-surface)', overflow: 'auto', padding: 24, display: 'flex', flexDirection: 'column' as const },
   settingsTitle: { fontSize: 18, fontWeight: 600, color: 'var(--text-primary)' },
   settingLabel: { display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 8, textTransform: 'uppercase' as const, letterSpacing: 0.5 },
   select: { width: '100%', padding: '10px 12px', fontSize: 14, color: 'var(--text-primary)', background: 'var(--bg-input)', border: '1px solid var(--border-subtle)', borderRadius: 8, cursor: 'pointer' },
