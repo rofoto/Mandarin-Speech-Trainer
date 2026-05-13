@@ -497,16 +497,16 @@ function App() {
         gsap.fromTo(cardRef.current, {
           opacity: 0,
           scale: 0.95,
-          rotationY: showBack ? -90 : 0,
+          rotationY: showBack ? 0 : 180,
         }, {
           opacity: 1,
           scale: 1,
-          rotationY: showBack ? 90 : 0,
+          rotationY: showBack ? 180 : 0,
           duration: 0.6,
           ease: 'power2.inOut',
           onComplete: () => {
             if (cardRef.current) {
-              gsap.set(cardRef.current, { rotationY: showBack ? 90 : 0 });
+              gsap.set(cardRef.current, { rotationY: showBack ? 180 : 0 });
             }
           },
         });
@@ -972,24 +972,29 @@ function App() {
     });
   }
 
-  function handleRating(rating: string) {
-    if (!activeDeck || !cardsQueue[currentIndex]) return;
-    window.electronAPI.recordRating(activeDeck.id, cardsQueue[currentIndex].id, rating);
+  function advanceToNextCard(rating?: string) {
+    const card = cardsQueue[currentIndex] || cards[currentIndex];
+    if (!card) return;
 
-    if (deckProgress) {
-      const newStudied = deckProgress.studiedCards + 1;
-      const newMastered = rating === 'easy' || rating === 'good'
-        ? deckProgress.masteredCards + 1
-        : deckProgress.masteredCards;
-      setDeckProgress({
-        ...deckProgress,
-        studiedCards: newStudied,
-        masteredCards: newMastered,
-        mastery: (newMastered / deckProgress.totalCards) * 100,
-      });
+    if (rating && activeDeck) {
+      window.electronAPI.recordRating(activeDeck.id, card.id, rating);
+
+      if (deckProgress) {
+        const newStudied = deckProgress.studiedCards + 1;
+        const newMastered = rating === 'easy' || rating === 'good'
+          ? deckProgress.masteredCards + 1
+          : deckProgress.masteredCards;
+        setDeckProgress({
+          ...deckProgress,
+          studiedCards: newStudied,
+          masteredCards: newMastered,
+          mastery: (newMastered / deckProgress.totalCards) * 100,
+        });
+      }
     }
 
-    if (currentIndex < cardsQueue.length - 1) {
+    const totalCards = cardsQueue.length > 0 ? cardsQueue.length : cards.length;
+    if (currentIndex < totalCards - 1) {
       setCurrentIndex(prev => prev + 1);
     } else {
       setCurrentIndex(0);
@@ -998,16 +1003,14 @@ function App() {
     setScoringResult(null);
   }
 
+  function handleRating(rating: string) {
+    advanceToNextCard(rating);
+  }
+
   function handleSkip() {
-    if (currentIndex < cardsQueue.length - 1) {
-      setCurrentIndex(prev => prev + 1);
-    } else {
-      setCurrentIndex(0);
-    }
-    setShowBack(false);
-    setScoringResult(null);
     setSuccessMessage('Skipped');
     setTimeout(() => setSuccessMessage(''), 1500);
+    advanceToNextCard();
   }
 
   async function handleDeleteDeck(deckId: string) {
@@ -1814,62 +1817,74 @@ function ColorPickerRow({ label, value, onChange }: { label: string; value: stri
         )}
 
         <div style={styles.cardContainer}>
-          <div ref={cardRef} style={styles.card}>
-            {!showBack ? (
-              <div style={styles.cardFront}>
-                <div style={styles.cardFrontContent}>
-                  <div style={styles.hanziDisplay}>{currentCard?.front || 'No card'}</div>
-                  {settings.presentationMode === 'show-pinyin' && currentCard?.back && <div style={styles.pinyinDisplay}>{currentCard.back}</div>}
-                  {settings.presentationMode === 'show-both' && currentCard?.back && <div style={styles.pinyinDisplay}>{currentCard.back}</div>}
-                  <div style={styles.cardHint}>Speak the meaning or read aloud</div>
-                </div>
+          <div ref={cardRef} style={{...styles.card, perspective: 1000}}>
+            <div style={{
+              ...styles.cardFront,
+              position: 'absolute',
+              opacity: showBack ? 0 : 1,
+              pointerEvents: showBack ? 'none' : 'auto',
+              transition: 'opacity 0.3s ease',
+            }}>
+              <div style={styles.cardFrontContent}>
+                <div style={styles.hanziDisplay}>{currentCard?.front || 'No card'}</div>
+                {settings.presentationMode === 'show-pinyin' && currentCard?.back && <div style={styles.pinyinDisplay}>{currentCard.back}</div>}
+                {settings.presentationMode === 'show-both' && currentCard?.back && <div style={styles.pinyinDisplay}>{currentCard.back}</div>}
+                <div style={styles.cardHint}>Speak the meaning or read aloud</div>
               </div>
-            ) : (
-              <div style={styles.cardBack}>
-                <div style={styles.cardBackContent}>
-                  <div style={styles.pinyinDisplay}>{currentCard?.back || ''}</div>
-                  <div style={styles.hanziDisplay}>{currentCard?.back || ''}</div>
-                  {currentCard && PINYIN_DATA[currentCard.front] && (
-                    <div style={styles.toneVisualization}>
-                      {PINYIN_DATA[currentCard.front].tones.map((tone, i) => (
-                        <div key={i} style={styles.toneBar}>
-                          <div style={{...styles.toneBarFill, backgroundColor: getToneColor(tone)}} />
-                          <div style={styles.toneLabel}>{getToneName(tone)}</div>
+            </div>
+            <div style={{
+              ...styles.cardBack,
+              position: 'absolute',
+              opacity: showBack ? 1 : 0,
+              pointerEvents: showBack ? 'auto' : 'none',
+              transform: 'rotateY(180deg)',
+              transition: 'opacity 0.3s ease',
+            }}>
+              <div style={styles.cardBackContent}>
+                <div style={styles.pinyinDisplay}>{currentCard?.back || ''}</div>
+                <div style={styles.hanziDisplay}>{currentCard?.back || ''}</div>
+                {currentCard && PINYIN_DATA[currentCard.front] && (
+                  <div style={styles.toneVisualization}>
+                    {PINYIN_DATA[currentCard.front].tones.map((tone, i) => (
+                      <div key={i} style={styles.toneBar}>
+                        <div style={{...styles.toneBarFill, backgroundColor: getToneColor(tone)}} />
+                        <div style={styles.toneLabel}>{getToneName(tone)}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {(scoringResult || showBack) && (
+            <div style={styles.resultContainer}>
+              {scoringResult && (
+                <>
+                  <div style={{...styles.resultBadge, backgroundColor: scoringResult.passed ? 'var(--rating-good)' : 'var(--rating-again)'}}>
+                    {scoringResult.passed ? '✓ Correct!' : '✕ Incorrect'}
+                  </div>
+                  <div style={styles.resultScore}>{Math.round(scoringResult.score)}%</div>
+                  {scoringResult.toneErrors.length > 0 && (
+                    <div style={styles.toneBreakdown}>
+                      <div style={styles.toneBreakdownTitle}>Tone Errors</div>
+                      {scoringResult.toneErrors.map((error, i) => (
+                        <div key={i} style={styles.toneErrorRow}>
+                          <span style={styles.tonePosition}>Position {error.position + 1}:</span>
+                          <span style={{color: getToneColor(error.expected)}}>Expected: {getToneName(error.expected)}</span>
+                          <span style={{color: getToneColor(error.spoken)}}>Spoken: {getToneName(error.spoken)}</span>
                         </div>
                       ))}
                     </div>
                   )}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {scoringResult && (
-            <div style={styles.resultContainer}>
-              <div style={{...styles.resultBadge, backgroundColor: scoringResult.passed ? 'var(--rating-good)' : 'var(--rating-again)'}}>
-                {scoringResult.passed ? '✓ Correct!' : '✕ Incorrect'}
-              </div>
-              <div style={styles.resultScore}>{Math.round(scoringResult.score)}%</div>
-              {scoringResult.toneErrors.length > 0 && (
-                <div style={styles.toneBreakdown}>
-                  <div style={styles.toneBreakdownTitle}>Tone Errors</div>
-                  {scoringResult.toneErrors.map((error, i) => (
-                    <div key={i} style={styles.toneErrorRow}>
-                      <span style={styles.tonePosition}>Position {error.position + 1}:</span>
-                      <span style={{color: getToneColor(error.expected)}}>Expected: {getToneName(error.expected)}</span>
-                      <span style={{color: getToneColor(error.spoken)}}>Spoken: {getToneName(error.spoken)}</span>
-                    </div>
-                  ))}
-                </div>
+                </>
               )}
-              {!showBack && (
-                <div style={styles.ratingContainer}>
-                  <button style={{...styles.ratingButton, backgroundColor: 'var(--rating-again)'}} onClick={() => handleRating('again')}><span style={styles.ratingLabel}>Again</span><span style={styles.ratingTime}>1 min</span></button>
-                  <button style={{...styles.ratingButton, backgroundColor: 'var(--rating-hard)'}} onClick={() => handleRating('hard')}><span style={styles.ratingLabel}>Hard</span><span style={styles.ratingTime}>3 min</span></button>
-                  <button style={{...styles.ratingButton, backgroundColor: 'var(--rating-good)'}} onClick={() => handleRating('good')}><span style={styles.ratingLabel}>Good</span><span style={styles.ratingTime}>10 min</span></button>
-                  <button style={{...styles.ratingButton, backgroundColor: 'var(--rating-easy)'}} onClick={() => handleRating('easy')}><span style={styles.ratingLabel}>Easy</span><span style={styles.ratingTime}>1 day</span></button>
-                </div>
-              )}
+              <div style={styles.ratingContainer}>
+                <button style={{...styles.ratingButton, backgroundColor: 'var(--rating-again)'}} onClick={() => handleRating('again')}><span style={styles.ratingLabel}>Again</span><span style={styles.ratingTime}>1 min</span></button>
+                <button style={{...styles.ratingButton, backgroundColor: 'var(--rating-hard)'}} onClick={() => handleRating('hard')}><span style={styles.ratingLabel}>Hard</span><span style={styles.ratingTime}>3 min</span></button>
+                <button style={{...styles.ratingButton, backgroundColor: 'var(--rating-good)'}} onClick={() => handleRating('good')}><span style={styles.ratingLabel}>Good</span><span style={styles.ratingTime}>10 min</span></button>
+                <button style={{...styles.ratingButton, backgroundColor: 'var(--rating-easy)'}} onClick={() => handleRating('easy')}><span style={styles.ratingLabel}>Easy</span><span style={styles.ratingTime}>1 day</span></button>
+              </div>
             </div>
           )}
         </div>
