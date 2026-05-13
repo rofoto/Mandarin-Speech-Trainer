@@ -62,6 +62,12 @@ interface ElectronAPI {
   saveUserConfig: (key: string, value: string) => Promise<boolean>;
   deleteDeck: (deckId: string) => Promise<{ success: boolean }>;
   importCSV: (filePath: string) => Promise<any>;
+  exportTheme: (theme: any) => Promise<string>;
+  importTheme: (json: string) => Promise<{ success: boolean; error?: string }>;
+  deleteCustomTheme: (id: string) => Promise<boolean>;
+  getAllThemes: () => Promise<any[]>;
+  setActiveTheme: (id: string) => Promise<boolean>;
+  getThemeById: (id: string) => Promise<any>;
   onTestOutputTone: (cb: () => void) => (() => void) | void;
 }
 

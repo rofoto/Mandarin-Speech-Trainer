@@ -2,6 +2,19 @@ import * as React from 'react';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import gsap from 'gsap';
 import { pinyin } from 'pinyin-pro';
+import { Theme, BUILTIN_THEMES, SYSTEM_FONTS, DEFAULT_DARK_COLORS, DEFAULT_DARK_FONTS, ThemeColors, ThemeFonts } from './themes';
+import { themeManager } from './theme-manager';
+
+interface ThemeState {
+  activeThemeId: string;
+  allThemes: Theme[];
+  themePreviews: Record<string, Theme>;
+  customThemeEditor: Theme | null;
+  showThemeEditor: boolean;
+  editingTheme: Theme | null;
+  themeImportText: string;
+  showImportEditor: boolean;
+}
 
 interface Card {
   id: string;
@@ -312,6 +325,16 @@ function App() {
   const [whisperCliAvailable, setWhisperCliAvailable] = useState<boolean>(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [openMenuDeckId, setOpenMenuDeckId] = useState<string | null>(null);
+  const [themeState, setThemeState] = useState<ThemeState>({
+    activeThemeId: 'dark',
+    allThemes: BUILTIN_THEMES,
+    themePreviews: {},
+    customThemeEditor: null,
+    showThemeEditor: false,
+    editingTheme: null,
+    themeImportText: '',
+    showImportEditor: false,
+  });
   const cardRef = useRef<HTMLDivElement>(null);
   const micRef = useRef<HTMLButtonElement>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -326,7 +349,37 @@ function App() {
     loadModels();
     loadUserConfig();
     checkWhisperCliAvailability();
+    loadTheme();
   }, []);
+
+  async function loadTheme() {
+    try {
+      const activeId = await themeManager.getActiveThemeId();
+      const allThemes = await themeManager.getAllThemes();
+      const previews: Record<string, Theme> = {};
+      for (const theme of allThemes) {
+        const full = await themeManager.getThemeById(theme.id);
+        if (full) previews[theme.id] = full;
+      }
+      setThemeState(prev => ({ ...prev, activeThemeId: activeId, allThemes, themePreviews: previews }));
+      const theme = await themeManager.getActiveTheme();
+      if (theme) {
+        await themeManager.applyToDocument(theme);
+      }
+    } catch (e) {
+      console.error('Failed to load theme:', e);
+    }
+  }
+
+  async function applyThemeById(id: string) {
+    const theme = await themeManager.getThemeById(id);
+    if (theme) {
+      await themeManager.applyToDocument(theme);
+      setThemeState(prev => ({ ...prev, activeThemeId: id }));
+      await themeManager.setActiveThemeId(id);
+      await loadTheme();
+    }
+  }
 
   async function loadUserConfig() {
     try {
@@ -975,8 +1028,12 @@ function App() {
     }
   }
 
+  function handleThemeClick() {
+    setThemeState(prev => ({ ...prev, showThemeEditor: true }));
+  }
+
   function getToneColor(tone: number): string {
-    return TONE_COLORS[tone - 1] || '#888';
+    return `var(--tone-${tone})`;
   }
 
 function getToneName(tone: number): string {
@@ -993,6 +1050,37 @@ function formatBytes(bytes: number): string {
 
 function getCacheDir(): string {
   return 'cachedData/models';
+}
+
+function createEmptyTheme(): Theme {
+  return {
+    id: `custom-${Date.now()}`,
+    name: 'My Theme',
+    colors: { ...DEFAULT_DARK_COLORS },
+    fonts: { ...DEFAULT_DARK_FONTS },
+    isDark: true,
+    isCustom: true,
+  };
+}
+
+function ColorPickerRow({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
+      <label style={{fontSize: 12, color: 'var(--text-secondary)', width: 70, flexShrink: 0}}>{label}</label>
+      <input
+        type="color"
+        value={value}
+        onChange={e => onChange(e.target.value)}
+        style={{width: 36, height: 28, border: '1px solid var(--border-subtle)', borderRadius: 4, cursor: 'pointer', background: 'transparent', padding: 1}}
+      />
+      <input
+        type="text"
+        value={value}
+        onChange={e => onChange(e.target.value)}
+        style={{...styles.numberInput, flex: 1, fontSize: 12, fontFamily: 'monospace'}}
+      />
+    </div>
+  );
 }
 
   const currentCard = cardsQueue[currentIndex] || cards[currentIndex];
@@ -1029,6 +1117,7 @@ function getCacheDir(): string {
         </div>
         <div style={styles.headerRight}>
           <button style={styles.iconButton} onClick={() => setShowDeckSidebar(!showDeckSidebar)} title="Decks">📖</button>
+          <button style={styles.iconButton} onClick={() => handleThemeClick()} title="Theme">🎨</button>
           <button style={styles.iconButton} onClick={() => setShowSettings(!showSettings)} title="Settings">⚙️</button>
         </div>
       </div>
@@ -1050,9 +1139,9 @@ function getCacheDir(): string {
                   <span style={styles.deckIcon}>📕</span>
                   <div><div style={styles.deckName}>{deck.name}</div><div style={styles.deckMeta}>{deck.cardCount} cards</div></div>
                   <button
-                    style={{...styles.ellipsisButton, background: '#2a2a4a'}}
-                    onMouseEnter={e => { (e.target as HTMLElement).style.background = '#3a3a5a'; }}
-                    onMouseLeave={e => { (e.target as HTMLElement).style.background = '#2a2a4a'; }}
+                    style={{...styles.ellipsisButton, background: 'var(--bg-surface-hover)'}}
+                    onMouseEnter={e => { (e.target as HTMLElement).style.background = 'var(--bg-surface-hover)'; }}
+                    onMouseLeave={e => { (e.target as HTMLElement).style.background = 'transparent'; }}
                     onClick={e => {
                       e.stopPropagation();
                       setOpenMenuDeckId(openMenuDeckId === deck.id ? null : deck.id);
@@ -1062,7 +1151,7 @@ function getCacheDir(): string {
                     <div data-deck-menu style={styles.deckMenu}>
                       <button
                         style={styles.deleteButton}
-                        onMouseEnter={e => { (e.target as HTMLElement).style.background = '#1a1a2e'; }}
+                        onMouseEnter={e => { (e.target as HTMLElement).style.background = 'var(--bg-surface-hover)'; }}
                         onMouseLeave={e => { (e.target as HTMLElement).style.background = 'transparent'; }}
                         onClick={e => {
                           e.stopPropagation();
@@ -1109,8 +1198,8 @@ cmake --build build --config Release</pre>
               </div>
             )}
             {whisperAvailable === true && (
-              <div style={{...styles.serverWarning, backgroundColor: '#052e16', borderColor: '#059669'}}>
-                <div style={{...styles.serverWarningTitle, color: '#34d399'}}>✓ Speech recognition ready</div>
+              <div style={{...styles.serverWarning, backgroundColor: 'var(--bg-success)', borderColor: 'var(--rating-good)'}}>
+                <div style={{...styles.serverWarningTitle, color: 'var(--text-success)'}}>✓ Speech recognition ready</div>
                 <div style={styles.serverWarningText}>
                   Whisper-server is running with the <strong>{activeModel || 'base'}</strong> model.
                 </div>
@@ -1272,12 +1361,301 @@ cmake --build build --config Release</pre>
               {testResult && (
                 <div style={{
                   ...styles.testResultBanner,
-                  backgroundColor: testResult.success ? '#059669' : '#dc2626',
+                  backgroundColor: testResult.success ? 'var(--rating-good)' : 'var(--rating-again)',
                 }}>
                   {testResult.message}
                 </div>
               )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {themeState.showThemeEditor && (
+        <div style={styles.settingsOverlay} onClick={() => setThemeState(prev => ({ ...prev, showThemeEditor: false }))}>
+          <div style={{...styles.settingsPanel, width: 400}} onClick={e => e.stopPropagation()}>
+            <div style={styles.settingsHeader}>
+              <h3 style={styles.settingsTitle}>Themes</h3>
+              <button style={styles.closeButton} onClick={() => setThemeState(prev => ({ ...prev, showThemeEditor: false, customThemeEditor: null, editingTheme: null }))}>✕</button>
+            </div>
+
+            {!themeState.customThemeEditor ? (
+              <>
+                <div style={{marginBottom: 16}}>
+                  <label style={styles.settingLabel}>Active Theme</label>
+                  <div style={{display: 'flex', flexDirection: 'column', gap: 8}}>
+                    {themeState.allThemes.map(theme => {
+                      const preview = themeState.themePreviews[theme.id];
+                      if (!preview) return null;
+                      return (
+                        <div key={theme.id} style={{
+                          display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px',
+                          borderRadius: 10, cursor: 'pointer',
+                          background: themeState.activeThemeId === theme.id ? 'var(--bg-surface-hover)' : 'var(--bg-input)',
+                          border: themeState.activeThemeId === theme.id ? '1px solid var(--border-accent)' : '1px solid transparent',
+                        }} onClick={() => applyThemeById(theme.id)}>
+                          <div style={{
+                            width: 32, height: 32, borderRadius: 8,
+                            background: `linear-gradient(135deg, ${preview.colors.bgPrimary}, ${preview.colors.bgSurface})`,
+                            border: `1px solid ${preview.colors.borderSubtle}`,
+                          }} />
+                          <span style={{fontSize: 14, fontWeight: 600, color: 'var(--text-primary)'}}>{theme.name}</span>
+                          {themeState.activeThemeId === theme.id && (
+                            <span style={{marginLeft: 'auto', fontSize: 12, color: 'var(--text-accent)'}}>✓ Active</span>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div style={styles.settingDivider} />
+
+                <div style={{marginBottom: 16}}>
+                  <label style={styles.settingLabel}>Dark / Light</label>
+                  <div style={{display: 'flex', gap: 8}}>
+                    <button style={{
+                      ...styles.themeModeButton,
+                      background: !themeState.themePreviews[themeState.activeThemeId]?.isDark ? 'var(--bg-input)' : 'var(--bg-surface-hover)',
+                      color: !themeState.themePreviews[themeState.activeThemeId]?.isDark ? 'var(--text-primary)' : 'var(--text-muted)',
+                    }} onClick={() => {
+                      const current = themeState.themePreviews[themeState.activeThemeId];
+                      if (!current?.isDark) {
+                        applyThemeById('dark');
+                      } else {
+                        applyThemeById('light');
+                      }
+                    }}>
+                      {!themeState.themePreviews[themeState.activeThemeId]?.isDark ? '☀️ Light' : '🌙 Dark'}
+                    </button>
+                  </div>
+                </div>
+
+                <div style={styles.settingDivider} />
+
+                <div style={{display: 'flex', gap: 8, marginBottom: 16}}>
+                  <button style={styles.themeActionButton} onClick={() => setThemeState(prev => ({ ...prev, customThemeEditor: createEmptyTheme() }))}>
+                    + Create Theme
+                  </button>
+                  <button style={styles.themeActionButton} onClick={() => setThemeState(prev => ({ ...prev, showThemeEditor: false, showImportEditor: true }))}>
+                    📥 Import
+                  </button>
+                </div>
+
+                {themeState.allThemes.some(t => t.isCustom) && (
+                  <>
+                    <div style={styles.settingDivider} />
+                    <label style={styles.settingLabel}>Export Custom Themes</label>
+                    <div style={{display: 'flex', flexDirection: 'column', gap: 8}}>
+                      {themeState.allThemes.filter(t => t.isCustom).map(theme => {
+                        const preview = themeState.themePreviews[theme.id];
+                        return (
+                          <div key={theme.id} style={{display: 'flex', gap: 8, alignItems: 'center'}}>
+                            {preview && (
+                              <div style={{
+                                width: 24, height: 24, borderRadius: 4, flexShrink: 0,
+                                background: `linear-gradient(135deg, ${preview.colors.bgPrimary}, ${preview.colors.bgSurface})`,
+                                border: `1px solid ${preview.colors.borderSubtle}`,
+                              }} />
+                            )}
+                            <span style={{fontSize: 13, color: 'var(--text-secondary)', flex: 1}}>{theme.name}</span>
+                            <button style={{...styles.themeActionButton, flex: 'none', padding: '6px 12px', fontSize: 12}} onClick={() => {
+                              const full = themeState.themePreviews[theme.id];
+                              if (full) {
+                                const json = JSON.stringify(full, null, 2);
+                                const blob = new Blob([json], { type: 'application/json' });
+                                const url = URL.createObjectURL(blob);
+                                const a = document.createElement('a');
+                                a.href = url;
+                                a.download = `${theme.name.replace(/\s+/g, '-').toLowerCase()}-theme.json`;
+                                document.body.appendChild(a);
+                                a.click();
+                                document.body.removeChild(a);
+                                URL.revokeObjectURL(url);
+                              }
+                            }}>Export</button>
+                            <button style={{...styles.themeActionButton, flex: 'none', padding: '6px 12px', fontSize: 12, color: 'var(--text-danger)'}} onClick={async () => {
+                              await themeManager.deleteCustomTheme(theme.id);
+                              await loadTheme();
+                            }}>Delete</button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+              </>
+            ) : themeState.showImportEditor ? (
+              <>
+                <div style={{marginBottom: 16}}>
+                  <label style={styles.settingLabel}>Paste Theme JSON</label>
+                  <textarea
+                    style={{...styles.numberInput, minHeight: 200, fontFamily: 'monospace', fontSize: 12, resize: 'vertical'}}
+                    value={themeState.themeImportText}
+                    onChange={e => setThemeState(prev => ({ ...prev, themeImportText: e.target.value }))}
+                    placeholder='{"id":"my-theme","name":"My Theme","colors":{...},"fonts":{...},"isDark":true,"isCustom":false}'
+                  />
+                </div>
+                <div style={{display: 'flex', gap: 8}}>
+                  <button style={styles.themeActionButton} onClick={async () => {
+                    const result = await themeManager.importTheme(themeState.themeImportText);
+                    if (result.success) {
+                      await loadTheme();
+                      setThemeState(prev => ({ ...prev, showThemeEditor: false, showImportEditor: false, themeImportText: '' }));
+                    } else {
+                      alert('Import failed: ' + result.error);
+                    }
+                  }}>Import</button>
+                  <button style={styles.themeActionButton} onClick={() => setThemeState(prev => ({ ...prev, showImportEditor: false, themeImportText: '' }))}>Cancel</button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div style={{marginBottom: 16}}>
+                  <label style={styles.settingLabel}>Theme Name</label>
+                  <input
+                    style={styles.numberInput}
+                    value={themeState.customThemeEditor.name}
+                    onChange={e => setThemeState(prev => ({
+                      ...prev,
+                      customThemeEditor: { ...prev.customThemeEditor!, name: e.target.value },
+                    }))}
+                  />
+                </div>
+
+                <div style={{marginBottom: 16}}>
+                  <label style={styles.settingLabel}>Background</label>
+                  <div style={{display: 'flex', flexDirection: 'column', gap: 8}}>
+                    <ColorPickerRow label="Primary" value={themeState.customThemeEditor.colors.bgPrimary} onChange={v => setThemeState(prev => ({
+                      ...prev, customThemeEditor: { ...prev.customThemeEditor!, colors: { ...prev.customThemeEditor!.colors, bgPrimary: v } },
+                    }))} />
+                    <ColorPickerRow label="Surface" value={themeState.customThemeEditor.colors.bgSurface} onChange={v => setThemeState(prev => ({
+                      ...prev, customThemeEditor: { ...prev.customThemeEditor!, colors: { ...prev.customThemeEditor!.colors, bgSurface: v } },
+                    }))} />
+                    <ColorPickerRow label="Card" value={themeState.customThemeEditor.colors.bgCard} onChange={v => setThemeState(prev => ({
+                      ...prev, customThemeEditor: { ...prev.customThemeEditor!, colors: { ...prev.customThemeEditor!.colors, bgCard: v } },
+                    }))} />
+                    <ColorPickerRow label="Input" value={themeState.customThemeEditor.colors.bgInput} onChange={v => setThemeState(prev => ({
+                      ...prev, customThemeEditor: { ...prev.customThemeEditor!, colors: { ...prev.customThemeEditor!.colors, bgInput: v } },
+                    }))} />
+                  </div>
+                </div>
+
+                <div style={styles.settingDivider} />
+
+                <div style={{marginBottom: 16}}>
+                  <label style={styles.settingLabel}>Text</label>
+                  <div style={{display: 'flex', flexDirection: 'column', gap: 8}}>
+                    <ColorPickerRow label="Primary" value={themeState.customThemeEditor.colors.textPrimary} onChange={v => setThemeState(prev => ({
+                      ...prev, customThemeEditor: { ...prev.customThemeEditor!, colors: { ...prev.customThemeEditor!.colors, textPrimary: v } },
+                    }))} />
+                    <ColorPickerRow label="Secondary" value={themeState.customThemeEditor.colors.textSecondary} onChange={v => setThemeState(prev => ({
+                      ...prev, customThemeEditor: { ...prev.customThemeEditor!, colors: { ...prev.customThemeEditor!.colors, textSecondary: v } },
+                    }))} />
+                    <ColorPickerRow label="Muted" value={themeState.customThemeEditor.colors.textMuted} onChange={v => setThemeState(prev => ({
+                      ...prev, customThemeEditor: { ...prev.customThemeEditor!, colors: { ...prev.customThemeEditor!.colors, textMuted: v } },
+                    }))} />
+                  </div>
+                </div>
+
+                <div style={styles.settingDivider} />
+
+                <div style={{marginBottom: 16}}>
+                  <label style={styles.settingLabel}>Accent</label>
+                  <div style={{display: 'flex', flexDirection: 'column', gap: 8}}>
+                    <ColorPickerRow label="Primary" value={themeState.customThemeEditor.colors.accentPrimary} onChange={v => setThemeState(prev => ({
+                      ...prev, customThemeEditor: { ...prev.customThemeEditor!, colors: { ...prev.customThemeEditor!.colors, accentPrimary: v } },
+                    }))} />
+                    <ColorPickerRow label="Hover" value={themeState.customThemeEditor.colors.accentPrimaryHover} onChange={v => setThemeState(prev => ({
+                      ...prev, customThemeEditor: { ...prev.customThemeEditor!, colors: { ...prev.customThemeEditor!.colors, accentPrimaryHover: v } },
+                    }))} />
+                    <ColorPickerRow label="Border" value={themeState.customThemeEditor.colors.borderAccent} onChange={v => setThemeState(prev => ({
+                      ...prev, customThemeEditor: { ...prev.customThemeEditor!, colors: { ...prev.customThemeEditor!.colors, borderAccent: v } },
+                    }))} />
+                  </div>
+                </div>
+
+                <div style={styles.settingDivider} />
+
+                <div style={{marginBottom: 16}}>
+                  <label style={styles.settingLabel}>Tone Colors</label>
+                  <div style={{display: 'flex', flexDirection: 'column', gap: 8}}>
+                    <ColorPickerRow label="1st Tone" value={themeState.customThemeEditor.colors.toneColors[0]} onChange={v => {
+                      const newTones = [...themeState.customThemeEditor!.colors.toneColors];
+                      newTones[0] = v;
+                      setThemeState(prev => ({
+                        ...prev, customThemeEditor: { ...prev.customThemeEditor!, colors: { ...prev.customThemeEditor!.colors, toneColors: newTones } },
+                      }));
+                    }} />
+                    <ColorPickerRow label="2nd Tone" value={themeState.customThemeEditor.colors.toneColors[1]} onChange={v => {
+                      const newTones = [...themeState.customThemeEditor!.colors.toneColors];
+                      newTones[1] = v;
+                      setThemeState(prev => ({
+                        ...prev, customThemeEditor: { ...prev.customThemeEditor!, colors: { ...prev.customThemeEditor!.colors, toneColors: newTones } },
+                      }));
+                    }} />
+                    <ColorPickerRow label="3rd Tone" value={themeState.customThemeEditor.colors.toneColors[2]} onChange={v => {
+                      const newTones = [...themeState.customThemeEditor!.colors.toneColors];
+                      newTones[2] = v;
+                      setThemeState(prev => ({
+                        ...prev, customThemeEditor: { ...prev.customThemeEditor!, colors: { ...prev.customThemeEditor!.colors, toneColors: newTones } },
+                      }));
+                    }} />
+                    <ColorPickerRow label="4th Tone" value={themeState.customThemeEditor.colors.toneColors[3]} onChange={v => {
+                      const newTones = [...themeState.customThemeEditor!.colors.toneColors];
+                      newTones[3] = v;
+                      setThemeState(prev => ({
+                        ...prev, customThemeEditor: { ...prev.customThemeEditor!, colors: { ...prev.customThemeEditor!.colors, toneColors: newTones } },
+                      }));
+                    }} />
+                  </div>
+                </div>
+
+                <div style={styles.settingDivider} />
+
+                <div style={{marginBottom: 16}}>
+                  <label style={styles.settingLabel}>Fonts</label>
+                  <div style={{display: 'flex', flexDirection: 'column', gap: 12}}>
+                    <div>
+                      <label style={{fontSize: 11, color: 'var(--text-secondary)', display: 'block', marginBottom: 4}}>English</label>
+                      <select style={styles.select} value={themeState.customThemeEditor.fonts.english} onChange={e => setThemeState(prev => ({
+                        ...prev, customThemeEditor: { ...prev.customThemeEditor!, fonts: { ...prev.customThemeEditor!.fonts, english: e.target.value } },
+                      }))}>
+                        {SYSTEM_FONTS.map(f => <option key={f} value={f}>{f}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label style={{fontSize: 11, color: 'var(--text-secondary)', display: 'block', marginBottom: 4}}>Pinyin</label>
+                      <select style={styles.select} value={themeState.customThemeEditor.fonts.pinyin} onChange={e => setThemeState(prev => ({
+                        ...prev, customThemeEditor: { ...prev.customThemeEditor!, fonts: { ...prev.customThemeEditor!.fonts, pinyin: e.target.value } },
+                      }))}>
+                        {SYSTEM_FONTS.map(f => <option key={f} value={f}>{f}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label style={{fontSize: 11, color: 'var(--text-secondary)', display: 'block', marginBottom: 4}}>Mandarin (Hanzi)</label>
+                      <select style={styles.select} value={themeState.customThemeEditor.fonts.mandarin} onChange={e => setThemeState(prev => ({
+                        ...prev, customThemeEditor: { ...prev.customThemeEditor!, fonts: { ...prev.customThemeEditor!.fonts, mandarin: e.target.value } },
+                      }))}>
+                        {SYSTEM_FONTS.map(f => <option key={f} value={f}>{f}</option>)}
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div style={styles.settingDivider} />
+
+                <div style={{display: 'flex', gap: 8}}>
+                  <button style={{...styles.themeActionButton, flex: 1}} onClick={async () => {
+                    if (!themeState.customThemeEditor) return;
+                    await themeManager.saveCustomTheme(themeState.customThemeEditor);
+                    await loadTheme();
+                    setThemeState(prev => ({ ...prev, activeThemeId: themeState.customThemeEditor!.id, showThemeEditor: false, customThemeEditor: null }));
+                  }}>Save & Apply</button>
+                  <button style={styles.themeActionButton} onClick={() => setThemeState(prev => ({ ...prev, customThemeEditor: null }))}>Cancel</button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}
@@ -1447,7 +1825,7 @@ cmake --build build --config Release</pre>
           </div>
         )}
         {whisperCliAvailable === true && whisperAvailable === false && !showSettings && (
-          <div style={{...styles.fallbackBanner, marginBottom: 16, background: '#052e16', color: '#34d399', border: '1px solid #059669'}}>
+          <div style={{...styles.fallbackBanner, marginBottom: 16, background: 'var(--bg-success)', color: 'var(--text-success)', border: '1px solid var(--rating-good)'}}>
             ✓ whisper-cli.exe found — speech recognition ready
           </div>
         )}
@@ -1496,7 +1874,7 @@ cmake --build build --config Release</pre>
 
           {scoringResult && (
             <div style={styles.resultContainer}>
-              <div style={{...styles.resultBadge, backgroundColor: scoringResult.passed ? '#059669' : '#dc2626'}}>
+              <div style={{...styles.resultBadge, backgroundColor: scoringResult.passed ? 'var(--rating-good)' : 'var(--rating-again)'}}>
                 {scoringResult.passed ? '✓ Correct!' : '✕ Incorrect'}
               </div>
               <div style={styles.resultScore}>{Math.round(scoringResult.score)}%</div>
@@ -1514,10 +1892,10 @@ cmake --build build --config Release</pre>
               )}
               {!showBack && (
                 <div style={styles.ratingContainer}>
-                  <button style={{...styles.ratingButton, backgroundColor: '#dc2626'}} onClick={() => handleRating('again')}><span style={styles.ratingLabel}>Again</span><span style={styles.ratingTime}>1 min</span></button>
-                  <button style={{...styles.ratingButton, backgroundColor: '#d97706'}} onClick={() => handleRating('hard')}><span style={styles.ratingLabel}>Hard</span><span style={styles.ratingTime}>3 min</span></button>
-                  <button style={{...styles.ratingButton, backgroundColor: '#059669'}} onClick={() => handleRating('good')}><span style={styles.ratingLabel}>Good</span><span style={styles.ratingTime}>10 min</span></button>
-                  <button style={{...styles.ratingButton, backgroundColor: '#2563eb'}} onClick={() => handleRating('easy')}><span style={styles.ratingLabel}>Easy</span><span style={styles.ratingTime}>1 day</span></button>
+                  <button style={{...styles.ratingButton, backgroundColor: 'var(--rating-again)'}} onClick={() => handleRating('again')}><span style={styles.ratingLabel}>Again</span><span style={styles.ratingTime}>1 min</span></button>
+                  <button style={{...styles.ratingButton, backgroundColor: 'var(--rating-hard)'}} onClick={() => handleRating('hard')}><span style={styles.ratingLabel}>Hard</span><span style={styles.ratingTime}>3 min</span></button>
+                  <button style={{...styles.ratingButton, backgroundColor: 'var(--rating-good)'}} onClick={() => handleRating('good')}><span style={styles.ratingLabel}>Good</span><span style={styles.ratingTime}>10 min</span></button>
+                  <button style={{...styles.ratingButton, backgroundColor: 'var(--rating-easy)'}} onClick={() => handleRating('easy')}><span style={styles.ratingLabel}>Easy</span><span style={styles.ratingTime}>1 day</span></button>
                 </div>
               )}
             </div>
@@ -1538,7 +1916,7 @@ cmake --build build --config Release</pre>
         )}
 
         <div style={styles.micContainer}>
-          <button ref={micRef} style={{...styles.micButton, backgroundColor: isTranscribing ? '#6366f1' : (isListening ? '#6366f1' : '#4f46e5'), opacity: isTranscribing || isListening ? 1 : 0.9, cursor: isTranscribing ? 'wait' : 'pointer'}} onMouseDown={!isTranscribing ? handleMicDown : undefined} onMouseUp={!isTranscribing ? handleMicUp : undefined} onMouseLeave={() => { if (!isTranscribing && isListening) handleMicUp(); }} onTouchStart={!isTranscribing ? handleMicDown : undefined} onTouchEnd={!isTranscribing ? handleMicUp : undefined}>
+          <button ref={micRef} style={{...styles.micButton, backgroundColor: isTranscribing ? 'var(--mic-bg-active)' : (isListening ? 'var(--mic-bg-active)' : 'var(--mic-bg)'), opacity: isTranscribing || isListening ? 1 : 0.9, cursor: isTranscribing ? 'wait' : 'pointer'}} onMouseDown={!isTranscribing ? handleMicDown : undefined} onMouseUp={!isTranscribing ? handleMicUp : undefined} onMouseLeave={() => { if (!isTranscribing && isListening) handleMicUp(); }} onTouchStart={!isTranscribing ? handleMicDown : undefined} onTouchEnd={!isTranscribing ? handleMicUp : undefined}>
             <span style={styles.micIcon}>{isTranscribing ? '⏳' : (isListening ? '⏺' : '🎤')}</span>
             <span style={styles.micLabel}>{isTranscribing ? 'Transcribing...' : (isListening ? 'Listening...' : 'Hold to Record')}</span>
           </button>
@@ -1549,128 +1927,128 @@ cmake --build build --config Release</pre>
 }
 
 const styles: Record<string, React.CSSProperties> = {
-  onboardingContainer: { display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', background: 'linear-gradient(135deg, #0f0f1a 0%, #1a1a3e 100%)' },
-  onboardingCard: { textAlign: 'center' as const, maxWidth: 480, padding: 48, background: '#1e1e3a', borderRadius: 16, boxShadow: '0 20px 60px rgba(0,0,0,0.5)' },
+  onboardingContainer: { display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', background: 'linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%)' },
+  onboardingCard: { textAlign: 'center' as const, maxWidth: 480, padding: 48, background: 'var(--bg-card)', borderRadius: 16, boxShadow: '0 20px 60px rgba(0,0,0,0.5)' },
   onboardingIcon: { fontSize: 64, marginBottom: 16 },
-  onboardingTitle: { fontSize: 32, fontWeight: 700, color: '#e0e0e0', marginBottom: 8 },
-  onboardingSubtitle: { fontSize: 16, color: '#888', marginBottom: 32 },
+  onboardingTitle: { fontSize: 32, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 8 },
+  onboardingSubtitle: { fontSize: 16, color: 'var(--text-secondary)', marginBottom: 32 },
   onboardingSteps: { textAlign: 'left' as const, marginBottom: 32 },
-  onboardingStep: { display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0', fontSize: 15, color: '#aaa' },
-  stepNumber: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 28, height: 28, borderRadius: '50%', background: '#4f46e5', color: '#fff', fontSize: 14, fontWeight: 600, flexShrink: 0 },
-  onboardingButton: { display: 'block', width: '100%', padding: '14px 24px', fontSize: 16, fontWeight: 600, color: '#fff', background: '#4f46e5', border: 'none', borderRadius: 10, cursor: 'pointer', marginBottom: 12 },
-  onboardingButtonSecondary: { display: 'block', width: '100%', padding: '14px 24px', fontSize: 16, fontWeight: 600, color: '#4f46e5', background: 'transparent', border: '2px solid #4f46e5', borderRadius: 10, cursor: 'pointer', marginBottom: 12 },
-  onboardingHint: { fontSize: 13, color: '#666' },
-  appContainer: { display: 'flex', flexDirection: 'column' as const, height: '100vh', background: '#0f0f1a' },
-  header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 20px', background: '#1a1a2e', borderBottom: '1px solid #2a2a4a', flexShrink: 0 },
-  successBanner: { padding: '8px 20px', background: '#059669', color: '#fff', textAlign: 'center' as const, fontSize: 13, fontWeight: 600 },
-  headerLeft: { display: 'flex', alignItems: 'center', gap: 10 },
-  appIcon: { fontSize: 24 },
-  appName: { fontSize: 18, fontWeight: 700, color: '#e0e0e0' },
-  headerRight: { display: 'flex', gap: 8 },
-  iconButton: { width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 20, color: '#aaa' },
-  sidebarOverlay: { position: 'fixed' as const, top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', zIndex: 100, justifyContent: 'flex-start' },
-  sidebar: { width: 280, background: '#1a1a2e', height: '100%', display: 'flex', flexDirection: 'column' as const },
-  sidebarHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', borderBottom: '1px solid #2a2a4a' },
-  sidebarTitle: { fontSize: 16, fontWeight: 600, color: '#e0e0e0' },
-  closeButton: { background: 'transparent', border: 'none', color: '#888', cursor: 'pointer', fontSize: 16, padding: '4px 8px' },
-  deckList: { flex: 1, overflow: 'auto', padding: 12 },
+  onboardingStep: { display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0', fontSize: 15, color: 'var(--text-secondary)' },
+  stepNumber: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 28, height: 28, borderRadius: '50%', background: 'var(--accent-primary)', color: 'var(--text-primary)', fontSize: 14, fontWeight: 600, flexShrink: 0 },
+  onboardingButton: { display: 'block', width: '100%', padding: '14px 24px', fontSize: 16, fontWeight: 600, color: 'var(--text-primary)', background: 'var(--accent-primary)', border: 'none', borderRadius: 10, cursor: 'pointer', marginBottom: 12 },
+  onboardingButtonSecondary: { display: 'block', width: '100%', padding: '14px 24px', fontSize: 16, fontWeight: 600, color: 'var(--accent-primary)', background: 'transparent', border: '2px solid var(--accent-primary)', borderRadius: 10, cursor: 'pointer', marginBottom: 12 },
+  onboardingHint: { fontSize: 13, color: 'var(--text-muted)' },
+  appContainer: { display: 'flex', flexDirection: 'column' as const, height: '100vh', background: 'var(--bg-primary)' },
+  header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 20px', background: 'var(--bg-surface)', borderBottom: '1px solid var(--border-subtle)', flexShrink: 0 },
+  successBanner: { padding: '8px 20px', background: 'var(--rating-good)', color: '#fff', textAlign: 'center' as const, fontSize: 13, fontWeight: 600 },
+  appName: { fontSize: 18, fontWeight: 700, color: 'var(--text-primary)' },
+  iconButton: { width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 20, color: 'var(--text-secondary)' },
+  sidebarOverlay: { position: 'fixed' as const, top: 0, left: 0, right: 0, bottom: 0, background: 'var(--bg-overlay)', zIndex: 100, justifyContent: 'flex-start' },
+  sidebar: { width: 280, background: 'var(--bg-surface)', height: '100%', display: 'flex', flexDirection: 'column' as const },
+  sidebarHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', borderBottom: '1px solid var(--border-subtle)' },
+  sidebarTitle: { fontSize: 16, fontWeight: 600, color: 'var(--text-primary)' },
+  closeButton: { background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: 16, padding: '4px 8px' },
   deckItem: { display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 10, cursor: 'pointer', marginBottom: 4, background: 'transparent', border: '1px solid transparent' },
-  deckItemActive: { background: '#2a2a4a', border: '1px solid #4f46e5' },
-  deckIcon: { fontSize: 24 },
-  deckName: { fontSize: 14, fontWeight: 600, color: '#e0e0e0' },
-  deckMeta: { fontSize: 12, color: '#888' },
-  ellipsisButton: { position: 'absolute' as const, right: 8, top: '50%', transform: 'translateY(-50%)', background: 'transparent', border: 'none', color: '#666', cursor: 'pointer', fontSize: 18, padding: '4px 8px', borderRadius: 4, lineHeight: 1 },
-  deckMenu: { position: 'absolute' as const, right: 8, top: 'calc(100% + 4px)', background: '#1a1a2e', border: '1px solid #2a2a4a', borderRadius: 8, boxShadow: '0 8px 24px rgba(0,0,0,0.4)', zIndex: 10, overflow: 'hidden' },
-  deleteButton: { width: '100%', padding: '10px 20px', fontSize: 14, color: '#f87171', background: 'transparent', border: 'none', cursor: 'pointer', textAlign: 'left' as const, fontWeight: 500 },
-  importButton: { margin: 12, padding: '12px 16px', fontSize: 14, fontWeight: 600, color: '#4f46e5', background: '#1a1a2e', border: '2px dashed #4f46e5', borderRadius: 10, cursor: 'pointer' },
-  settingsOverlay: { position: 'fixed' as const, top: 0, right: 0, width: 360, height: '100%', background: 'rgba(0,0,0,0.5)', zIndex: 100, justifyContent: 'flex-end' },
-  settingsPanel: { width: 360, height: '100%', background: '#1a1a2e', overflow: 'auto', padding: 24, display: 'flex', flexDirection: 'column' as const },
-  settingsHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 },
-  settingsTitle: { fontSize: 18, fontWeight: 600, color: '#e0e0e0' },
-  settingGroup: { marginBottom: 20 },
-  settingLabel: { display: 'block', fontSize: 13, fontWeight: 600, color: '#888', marginBottom: 8, textTransform: 'uppercase' as const, letterSpacing: 0.5 },
-  select: { width: '100%', padding: '10px 12px', fontSize: 14, color: '#e0e0e0', background: '#0f0f1a', border: '1px solid #2a2a4a', borderRadius: 8, cursor: 'pointer' },
-  numberInput: { width: '100%', padding: '10px 12px', fontSize: 14, color: '#e0e0e0', background: '#0f0f1a', border: '1px solid #2a2a4a', borderRadius: 8 },
-  modelButton: { width: '100%', padding: '10px 12px', fontSize: 14, color: '#4f46e5', background: '#0f0f1a', border: '1px solid #2a2a4a', borderRadius: 8, cursor: 'pointer', textAlign: 'left' as const },
-  modelDescription: { fontSize: 13, color: '#888', marginBottom: 16, lineHeight: 1.5 },
-  modelItem: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', background: '#0f0f1a', borderRadius: 10, marginBottom: 8 },
-  modelName: { fontSize: 14, fontWeight: 600, color: '#e0e0e0', display: 'flex', alignItems: 'center', gap: 6 },
-  modelMeta: { fontSize: 12, color: '#888', marginTop: 2 },
-  downloadedBadge: { color: '#34d399', fontSize: 12 },
-  activeBadge: { color: '#60a5fa', fontSize: 12, background: '#1e3a5f', padding: '2px 6px', borderRadius: 4 },
-  modelActionButton: { padding: '6px 14px', fontSize: 13, color: '#e0e0e0', background: '#2a2a4a', border: 'none', borderRadius: 6, cursor: 'pointer' },
-  downloadButton: { padding: '8px 18px', fontSize: 13, color: '#fff', background: '#4f46e5', border: 'none', borderRadius: 6, cursor: 'pointer', fontWeight: 600 },
+  deckItemActive: { background: 'var(--bg-surface-hover)', border: '1px solid var(--accent-primary)' },
+  deckName: { fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' },
+  deckMeta: { fontSize: 12, color: 'var(--text-secondary)' },
+  ellipsisButton: { position: 'absolute' as const, right: 8, top: '50%', transform: 'translateY(-50%)', background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 18, padding: '4px 8px', borderRadius: 4, lineHeight: 1 },
+  deckMenu: { position: 'absolute' as const, right: 8, top: 'calc(100% + 4px)', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: 8, boxShadow: '0 8px 24px rgba(0,0,0,0.4)', zIndex: 10, overflow: 'hidden' },
+  deleteButton: { width: '100%', padding: '10px 20px', fontSize: 14, color: 'var(--text-danger)', background: 'transparent', border: 'none', cursor: 'pointer', textAlign: 'left' as const, fontWeight: 500 },
+  importButton: { margin: 12, padding: '12px 16px', fontSize: 14, fontWeight: 600, color: 'var(--accent-primary)', background: 'var(--bg-surface)', border: '2px dashed var(--accent-primary)', borderRadius: 10, cursor: 'pointer' },
+  settingsOverlay: { position: 'fixed' as const, top: 0, right: 0, width: 360, height: '100%', background: 'var(--bg-overlay)', zIndex: 100, justifyContent: 'flex-end' },
+  settingsPanel: { width: 360, height: '100%', background: 'var(--bg-surface)', overflow: 'auto', padding: 24, display: 'flex', flexDirection: 'column' as const },
+  settingsTitle: { fontSize: 18, fontWeight: 600, color: 'var(--text-primary)' },
+  settingLabel: { display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 8, textTransform: 'uppercase' as const, letterSpacing: 0.5 },
+  select: { width: '100%', padding: '10px 12px', fontSize: 14, color: 'var(--text-primary)', background: 'var(--bg-input)', border: '1px solid var(--border-subtle)', borderRadius: 8, cursor: 'pointer' },
+  numberInput: { width: '100%', padding: '10px 12px', fontSize: 14, color: 'var(--text-primary)', background: 'var(--bg-input)', border: '1px solid var(--border-subtle)', borderRadius: 8 },
+  modelButton: { width: '100%', padding: '10px 12px', fontSize: 14, color: 'var(--accent-primary)', background: 'var(--bg-input)', border: '1px solid var(--border-subtle)', borderRadius: 8, cursor: 'pointer', textAlign: 'left' as const },
+  modelDescription: { fontSize: 13, color: 'var(--text-secondary)', marginBottom: 16, lineHeight: 1.5 },
+  modelItem: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', background: 'var(--bg-input)', borderRadius: 10, marginBottom: 8 },
+  modelName: { fontSize: 14, fontWeight: 600, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 6 },
+  modelMeta: { fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 },
+  downloadedBadge: { color: 'var(--text-success)', fontSize: 12 },
+  activeBadge: { color: 'var(--text-accent)', fontSize: 12, background: 'var(--bg-surface-hover)', padding: '2px 6px', borderRadius: 4 },
+  modelActionButton: { padding: '6px 14px', fontSize: 13, color: 'var(--text-primary)', background: 'var(--bg-surface-hover)', border: 'none', borderRadius: 6, cursor: 'pointer' },
+  downloadButton: { padding: '8px 18px', fontSize: 13, color: '#fff', background: 'var(--accent-primary)', border: 'none', borderRadius: 6, cursor: 'pointer', fontWeight: 600 },
+  progressInfo: { display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text-secondary)', marginBottom: 6 },
+  progressBar: { width: '100%', height: 4, background: 'var(--bg-surface-hover)', borderRadius: 2, overflow: 'hidden' },
+  progressFill: { height: '100%', background: 'linear-gradient(90deg, var(--accent-primary), var(--accent-primary-hover))', borderRadius: 2, transition: 'width 0.5s ease' },
+  card: { width: '100%', minHeight: 320, background: 'var(--bg-card)', borderRadius: 16, boxShadow: '0 10px 40px rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', cursor: 'pointer', border: '1px solid var(--border-subtle)' },
+  hanziDisplay: { fontSize: 72, fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.2, marginBottom: 16 },
+  pinyinDisplay: { fontSize: 24, color: 'var(--text-accent)', marginBottom: 12, fontWeight: 500 },
+  cardHint: { fontSize: 14, color: 'var(--text-muted)', marginTop: 20 },
+  toneLabel: { fontSize: 10, color: 'var(--text-secondary)' },
+  resultBadge: { padding: '6px 20px', borderRadius: 20, fontSize: 14, fontWeight: 600, color: '#fff' },
+  resultScore: { fontSize: 48, fontWeight: 700, color: 'var(--text-primary)' },
+  toneBreakdown: { marginTop: 8, padding: '12px 16px', background: 'var(--bg-input)', borderRadius: 10, minWidth: 250 },
+  toneBreakdownTitle: { fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 8, textTransform: 'uppercase' as const },
+  toneErrorRow: { display: 'flex', justifyContent: 'space-between', fontSize: 13, padding: '4px 0', color: 'var(--text-secondary)' },
+  micButton: { display: 'flex', alignItems: 'center', gap: 10, padding: '16px 32px', fontSize: 18, fontWeight: 600, color: '#fff', border: 'none', borderRadius: 50, cursor: 'pointer', transition: 'all 0.2s ease', boxShadow: '0 4px 20px rgba(79, 70, 229, 0.4)' },
+  ratingButton: { display: 'flex', flexDirection: 'column' as const, alignItems: 'center', padding: '12px 20px', border: 'none', borderRadius: 10, cursor: 'pointer', color: '#fff', minWidth: 80, transition: 'transform 0.15s ease' },
+  flipButton: { marginTop: 16, padding: '10px 24px', fontSize: 14, fontWeight: 600, color: 'var(--accent-primary)', background: 'transparent', border: '2px solid var(--accent-primary)', borderRadius: 10, cursor: 'pointer' },
+  skipButton: { marginTop: 16, padding: '10px 24px', fontSize: 14, fontWeight: 600, color: 'var(--text-secondary)', background: 'transparent', border: '2px solid var(--border-subtle)', borderRadius: 10, cursor: 'pointer' },
+  skipButtonSmall: { padding: '6px 16px', fontSize: 13, color: 'var(--text-secondary)', background: 'var(--bg-input)', border: '1px solid var(--border-subtle)', borderRadius: 8, cursor: 'pointer' },
+  downloadingBadge: { color: 'var(--text-warning)', fontSize: 12 },
+  modelProgressContainer: { marginTop: 6 },
+  modelProgressBar: { width: '100%', height: 6, background: 'var(--bg-surface-hover)', borderRadius: 3, overflow: 'hidden', marginBottom: 4 },
+  modelProgressText: { fontSize: 11, color: 'var(--text-secondary)', fontFamily: 'monospace' },
+  errorText: { fontSize: 11, color: 'var(--text-danger)', marginTop: 4 },
+  downloadLinks: { display: 'flex', alignItems: 'center', gap: 6, marginTop: 6, fontSize: 12 },
+  downloadLabel: { color: 'var(--text-muted)' },
+  serverWarning: { padding: 16, background: 'var(--bg-surface)', borderRadius: 10, marginBottom: 12 },
+  serverWarningTitle: { fontSize: 14, fontWeight: 600, color: 'var(--text-warning)', marginBottom: 8 },
+  serverWarningText: { fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 },
+  chooseButton: { display: 'inline-block', padding: '10px 20px', background: 'var(--accent-primary)', color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 13, fontWeight: 600, marginTop: 6 },
+  codeBlock: { display: 'block', padding: 10, background: 'var(--bg-input)', borderRadius: 6, fontSize: 12, fontFamily: 'monospace', margin: '8px 0', whiteSpace: 'pre' },
+  code: { fontSize: 11, color: 'var(--accent-primary)', background: 'var(--bg-input)', padding: '2px 6px', borderRadius: 4 },
+  link: { color: 'var(--text-accent)', cursor: 'pointer', textDecoration: 'underline' },
+  fallbackBanner: { padding: '10px 16px', background: 'var(--bg-surface)', borderRadius: 8, fontSize: 13, color: 'var(--text-warning)', textAlign: 'center' as const, maxWidth: 500, width: '100%' },
+  settingDivider: { height: 1, background: 'var(--bg-surface-hover)', margin: '20px 0' },
+  refreshButton: { fontSize: 11, color: 'var(--text-accent)', background: 'transparent', border: '1px solid var(--accent-primary)', borderRadius: 4, cursor: 'pointer', padding: '4px 10px', fontWeight: 600 },
+  audioLabel: { display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6 },
+  testButton: { padding: '10px 14px', fontSize: 14, color: 'var(--text-primary)', background: 'var(--bg-input)', border: '1px solid var(--border-subtle)', borderRadius: 8, cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0 },
+  grantButton: { width: '100%', padding: '10px 16px', fontSize: 13, fontWeight: 600, color: '#fff', background: 'var(--accent-primary)', border: 'none', borderRadius: 8, cursor: 'pointer', marginBottom: 8 },
+  loadingBanner: { width: '100%', maxWidth: 500, marginBottom: 20, padding: 24, background: 'var(--bg-card)', borderRadius: 12, boxShadow: '0 8px 32px rgba(0,0,0,0.3)', border: '1px solid var(--border-subtle)' },
+  loadingText: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, marginBottom: 12, fontSize: 15, color: 'var(--text-primary)' },
+  loadingProgressBar: { width: '100%', height: 8, background: 'var(--bg-input)', borderRadius: 4, overflow: 'hidden', marginBottom: 12 },
+  loadingProgressFill: { height: '100%', background: 'linear-gradient(90deg, var(--accent-primary), var(--accent-primary-hover))', borderRadius: 4, transition: 'width 0.3s ease' },
+  retryButton: { display: 'block', margin: '0 auto', padding: '8px 24px', fontSize: 13, fontWeight: 600, color: '#fff', background: 'var(--accent-primary)', border: 'none', borderRadius: 8, cursor: 'pointer' },
+  themeModeButton: { flex: 1, padding: '10px 16px', fontSize: 13, fontWeight: 600, border: 'none', borderRadius: 8, cursor: 'pointer' },
+  themeActionButton: { flex: 1, padding: '10px 16px', fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', background: 'var(--bg-surface-hover)', border: '1px solid var(--border-subtle)', borderRadius: 8, cursor: 'pointer', textAlign: 'center' as const },
+  themePreview: { width: 32, height: 32, borderRadius: 8, border: '1px solid var(--border-subtle)' },
   mainContent: { flex: 1, display: 'flex', flexDirection: 'column' as const, alignItems: 'center', justifyContent: 'center', padding: '20px 20px 120px 20px', overflow: 'auto' },
   progressContainer: { width: '100%', maxWidth: 500, marginBottom: 16 },
-  progressInfo: { display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#888', marginBottom: 6 },
-  progressBar: { width: '100%', height: 4, background: '#2a2a4a', borderRadius: 2, overflow: 'hidden' },
-  progressFill: { height: '100%', background: 'linear-gradient(90deg, #4f46e5, #6366f1)', borderRadius: 2, transition: 'width 0.5s ease' },
   cardContainer: { width: '100%', maxWidth: 500, display: 'flex', flexDirection: 'column' as const, alignItems: 'center', gap: 12 },
-  card: { width: '100%', minHeight: 320, background: '#1e1e3a', borderRadius: 16, boxShadow: '0 10px 40px rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', cursor: 'pointer', border: '1px solid #2a2a4a' },
   cardFront: { width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' },
   cardFrontContent: { textAlign: 'center' as const, padding: 40 },
-  hanziDisplay: { fontSize: 72, fontWeight: 700, color: '#e0e0e0', lineHeight: 1.2, marginBottom: 16 },
-  pinyinDisplay: { fontSize: 24, color: '#60a5fa', marginBottom: 12, fontWeight: 500 },
-  cardHint: { fontSize: 14, color: '#666', marginTop: 20 },
   cardBack: { width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' },
   cardBackContent: { textAlign: 'center' as const, padding: 40 },
   toneVisualization: { display: 'flex', gap: 8, justifyContent: 'center', marginTop: 20 },
   toneBar: { display: 'flex', flexDirection: 'column' as const, alignItems: 'center', gap: 4 },
   toneBarFill: { width: 8, height: 40, borderRadius: 4 },
-  toneLabel: { fontSize: 10, color: '#888' },
   resultContainer: { textAlign: 'center' as const, display: 'flex', flexDirection: 'column' as const, alignItems: 'center', gap: 8 },
-  resultBadge: { padding: '6px 20px', borderRadius: 20, fontSize: 14, fontWeight: 600, color: '#fff' },
-  resultScore: { fontSize: 48, fontWeight: 700, color: '#e0e0e0' },
-  toneBreakdown: { marginTop: 8, padding: '12px 16px', background: '#0f0f1a', borderRadius: 10, minWidth: 250 },
-  toneBreakdownTitle: { fontSize: 13, fontWeight: 600, color: '#888', marginBottom: 8, textTransform: 'uppercase' as const },
-  toneErrorRow: { display: 'flex', justifyContent: 'space-between', fontSize: 13, padding: '4px 0', color: '#aaa' },
-  tonePosition: { fontWeight: 600, minWidth: 80 },
-  micContainer: { position: 'fixed' as const, bottom: 32, left: 0, right: 0, display: 'flex', flexDirection: 'column' as const, alignItems: 'center', justifyContent: 'center', zIndex: 10 },
-  micButton: { display: 'flex', alignItems: 'center', gap: 10, padding: '16px 32px', fontSize: 18, fontWeight: 600, color: '#fff', border: 'none', borderRadius: 50, cursor: 'pointer', transition: 'all 0.2s ease', boxShadow: '0 4px 20px rgba(79, 70, 229, 0.4)' },
-  micIcon: { fontSize: 24 },
-  micLabel: { fontSize: 16 },
   ratingContainer: { display: 'flex', gap: 10, marginTop: 8 },
-  ratingButton: { display: 'flex', flexDirection: 'column' as const, alignItems: 'center', padding: '12px 20px', border: 'none', borderRadius: 10, cursor: 'pointer', color: '#fff', minWidth: 80, transition: 'transform 0.15s ease' },
-  ratingLabel: { fontSize: 14, fontWeight: 600 },
-  ratingTime: { fontSize: 11, opacity: 0.8, marginTop: 2 },
-  flipButton: { marginTop: 16, padding: '10px 24px', fontSize: 14, fontWeight: 600, color: '#4f46e5', background: 'transparent', border: '2px solid #4f46e5', borderRadius: 10, cursor: 'pointer' },
-  skipButton: { marginTop: 16, padding: '10px 24px', fontSize: 14, fontWeight: 600, color: '#888', background: 'transparent', border: '2px solid #2a2a4a', borderRadius: 10, cursor: 'pointer' },
-  skipButtonSmall: { padding: '6px 16px', fontSize: 13, color: '#888', background: '#0f0f1a', border: '1px solid #2a2a4a', borderRadius: 8, cursor: 'pointer' },
-  downloadingBadge: { color: '#fbbf24', fontSize: 12 },
-  modelProgressContainer: { marginTop: 6 },
-  modelProgressBar: { width: '100%', height: 6, background: '#2a2a4a', borderRadius: 3, overflow: 'hidden', marginBottom: 4 },
-  modelProgressFill: { height: '100%', borderRadius: 3, transition: 'width 0.3s ease' },
-  modelProgressText: { fontSize: 11, color: '#888', fontFamily: 'monospace' },
-  errorText: { fontSize: 11, color: '#f87171', marginTop: 4 },
-  downloadLinks: { display: 'flex', alignItems: 'center', gap: 6, marginTop: 6, fontSize: 12 },
-  downloadLabel: { color: '#666' },
-  serverWarning: { padding: 16, background: '#1a1a2e', borderRadius: 10, marginBottom: 12 },
-  serverWarningTitle: { fontSize: 14, fontWeight: 600, color: '#fbbf24', marginBottom: 8 },
-  serverWarningText: { fontSize: 13, color: '#aaa', lineHeight: 1.6 },
-  chooseButton: { display: 'inline-block', padding: '10px 20px', background: '#4f46e5', color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 13, fontWeight: 600, marginTop: 6 },
-  codeBlock: { display: 'block', padding: 10, background: '#0f0f1a', borderRadius: 6, fontSize: 12, fontFamily: 'monospace', margin: '8px 0', whiteSpace: 'pre' },
-  code: { fontSize: 11, color: '#4f46e5', background: '#0f0f1a', padding: '2px 6px', borderRadius: 4 },
-  link: { color: '#60a5fa', cursor: 'pointer', textDecoration: 'underline' },
-  fallbackBanner: { padding: '10px 16px', background: '#1a1a2e', borderRadius: 8, fontSize: 13, color: '#fbbf24', textAlign: 'center' as const, maxWidth: 500, width: '100%' },
-  settingDivider: { height: 1, background: '#2a2a4a', margin: '20px 0' },
-  settingGroupHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
-  refreshButton: { fontSize: 11, color: '#60a5fa', background: 'transparent', border: '1px solid #4f46e5', borderRadius: 4, cursor: 'pointer', padding: '4px 10px', fontWeight: 600 },
-  audioSection: { marginBottom: 16 },
-  audioLabel: { display: 'block', fontSize: 12, fontWeight: 600, color: '#aaa', marginBottom: 6 },
-  deviceSelector: { display: 'flex', gap: 8, alignItems: 'center' },
-  testButton: { padding: '10px 14px', fontSize: 14, color: '#e0e0e0', background: '#0f0f1a', border: '1px solid #2a2a4a', borderRadius: 8, cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0 },
-  testingButton: { color: '#4f46e5', borderColor: '#4f46e5' },
-  testResultBanner: { padding: '8px 12px', borderRadius: 6, fontSize: 12, color: '#fff', marginTop: 8, textAlign: 'center' as const },
-  permissionHint: { fontSize: 12, color: '#fbbf24', marginBottom: 8, textAlign: 'center' as const },
-  grantButton: { width: '100%', padding: '10px 16px', fontSize: 13, fontWeight: 600, color: '#fff', background: '#4f46e5', border: 'none', borderRadius: 8, cursor: 'pointer', marginBottom: 8 },
-  loadingBanner: { width: '100%', maxWidth: 500, marginBottom: 20, padding: 24, background: '#1e1e3a', borderRadius: 12, boxShadow: '0 8px 32px rgba(0,0,0,0.3)', border: '1px solid #2a2a4a' },
-  loadingText: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, marginBottom: 12, fontSize: 15, color: '#e0e0e0' },
+  micContainer: { position: 'fixed' as const, bottom: 32, left: 0, right: 0, display: 'flex', flexDirection: 'column' as const, alignItems: 'center', justifyContent: 'center', zIndex: 10 },
   loadingIcon: { fontSize: 20 },
   loadingMessage: { fontWeight: 600 },
-  loadingPercent: { color: '#60a5fa', fontWeight: 700, minWidth: 40 },
-  loadingProgressBar: { width: '100%', height: 8, background: '#0f0f1a', borderRadius: 4, overflow: 'hidden', marginBottom: 12 },
-  loadingProgressFill: { height: '100%', background: 'linear-gradient(90deg, #4f46e5, #6366f1)', borderRadius: 4, transition: 'width 0.3s ease' },
-  retryButton: { display: 'block', margin: '0 auto', padding: '8px 24px', fontSize: 13, fontWeight: 600, color: '#fff', background: '#4f46e5', border: 'none', borderRadius: 8, cursor: 'pointer' },
+  loadingPercent: { color: 'var(--text-accent)', fontWeight: 700, minWidth: 40 },
+  testingButton: { color: 'var(--accent-primary)', borderColor: 'var(--accent-primary)' },
+  testResultBanner: { padding: '8px 12px', borderRadius: 6, fontSize: 12, color: '#fff', marginTop: 8, textAlign: 'center' as const },
+  permissionHint: { fontSize: 12, color: 'var(--text-warning)', marginBottom: 8, textAlign: 'center' as const },
+  deckList: { flex: 1, overflow: 'auto', padding: 12 },
+  deckIcon: { fontSize: 24 },
+  headerLeft: { display: 'flex', alignItems: 'center', gap: 10 },
+  headerRight: { display: 'flex', gap: 8 },
+  appIcon: { fontSize: 24 },
+  audioSection: { marginBottom: 16 },
+  deviceSelector: { display: 'flex', gap: 8, alignItems: 'center' },
+  tonePosition: { fontWeight: 600, minWidth: 80 },
+  micIcon: { fontSize: 24 },
+  micLabel: { fontSize: 16 },
+  ratingLabel: { fontSize: 14, fontWeight: 600 },
+  ratingTime: { fontSize: 11, opacity: 0.8, marginTop: 2 },
+  modelProgressFill: { height: '100%', borderRadius: 3, transition: 'width 0.3s ease' },
 };
 
 export default App;

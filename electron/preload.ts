@@ -130,4 +130,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
   },
   deleteDeck: async (deckId: string) => safeInvoke('delete-deck', deckId),
   importCSV: (filePath: string) => safeInvoke('import-csv', filePath),
+  exportTheme: (theme: any) => safeInvoke('export-theme', theme),
+  importTheme: (json: string) => safeInvoke('import-theme', json),
+  deleteCustomTheme: (id: string) => safeInvoke('delete-custom-theme', id),
+  getAllThemes: () => safeInvoke('get-all-themes'),
+  setActiveTheme: (id: string) => safeInvoke('set-active-theme', id),
+  getThemeById: (id: string) => safeInvoke('get-theme-by-id', id),
 });
