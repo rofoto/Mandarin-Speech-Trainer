@@ -39,14 +39,11 @@ interface ElectronAPI {
   onModelDownloadProgress: (cb: (data: any) => void) => (() => void) | void;
   onModelDownloadComplete: (cb: (data: any) => void) => (() => void) | void;
   onModelDeleted: (cb: (data: any) => void) => (() => void) | void;
-  getWhisperServerInfo: () => Promise<any>;
+  getWhisperCliInfo: () => Promise<any>;
   getSettings: () => Promise<any>;
   saveSettings: (settings: any) => Promise<any>;
   selectCSVDeck: () => Promise<any>;
-  selectCSVDeck: () => Promise<any>;
   showInFolder: (filePath: string) => Promise<void>;
-  selectWhisperServer: () => Promise<any>;
-  setWhisperServerPath: (filePath: string) => Promise<any>;
   getAudioDevices: () => Promise<AudioDeviceList>;
   setOutputDevice: (deviceId: string) => Promise<any>;
   setMicrophoneDevice: (deviceId: string) => Promise<any>;

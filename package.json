@@ -5,7 +5,6 @@
   "main": "dist/electron/main.js",
   "scripts": {
     "dev": "node dev-server.js",
-    "build:whisper": "cd whisper-server && cmake -B build -G \"Visual Studio 17 2022\" && cmake --build build --config Release",
     "build:electron": "electron-builder",
     "build": "tsc && npm run build:electron",
     "postinstall": "electron-builder install-app-deps"
@@ -19,17 +18,11 @@
     "files": [
       "dist/**/*",
       "electron/**/*",
+      "whisper-bin-x64/**/*",
       "package.json"
     ],
-    "extraFiles": [
-      {
-        "from": "whisper-server/build/Release/whisper-server.exe",
-        "to": "whisper-server/whisper-server.exe",
-        "force": false
-      }
-    ],
     "win": {
-      "target": "nsis",
+      "target": ["nsis"],
       "icon": "public/icon.ico"
     },
     "nsis": {

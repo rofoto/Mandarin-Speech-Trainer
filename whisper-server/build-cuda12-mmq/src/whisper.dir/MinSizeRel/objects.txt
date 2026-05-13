@@ -1,1 +1,0 @@
-G:/00_MANDARIN/tonePracticeApp/DEV/whisper-server/build-cuda12-mmq/src/whisper.dir/MinSizeRel/whisper.obj

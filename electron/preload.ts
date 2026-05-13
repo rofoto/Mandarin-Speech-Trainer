@@ -56,13 +56,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
     safeOn('model-deleted', handler);
     return () => safeRemoveListener('model-deleted', handler);
   },
-  getWhisperServerInfo: () => safeInvoke('get-whisper-server-info'),
+  getWhisperCliInfo: () => safeInvoke('get-whisper-cli-info'),
   getSettings: () => safeInvoke('get-settings'),
   saveSettings: (settings: any) => safeInvoke('save-settings', settings),
   selectCSVDeck: () => safeInvoke('select-csv-deck'),
   showInFolder: (filePath: string) => safeInvoke('show-in-folder', filePath),
-  selectWhisperServer: () => safeInvoke('select-whisper-server'),
-  setWhisperServerPath: (filePath: string) => safeInvoke('set-whisper-server-path', filePath),
   getAudioDevices: () => safeInvoke('get-audio-devices'),
   setOutputDevice: (deviceId: string) => safeInvoke('set-output-device', deviceId),
   setMicrophoneDevice: (deviceId: string) => safeInvoke('set-microphone-device', deviceId),

@@ -203,9 +203,12 @@ ipcMain.handle('set-active-model', async (_event: any, modelSize: string) => {
   return result.success;
 });
 
-ipcMain.handle('get-whisper-server-info', async () => {
-  if (!modelDownloader) throw new Error('Model downloader not initialized');
-  return modelDownloader.getWhisperServerInfo();
+ipcMain.handle('get-whisper-cli-info', async () => {
+  if (!whisperIPC) throw new Error('Whisper not initialized');
+  const available = whisperIPC.checkAvailable();
+  const modelPath = whisperIPC.getCachedModelPath();
+  const defaultModelPath = whisperIPC.getDefaultModelPath();
+  return { available, modelPath, defaultModelPath };
 });
 
 ipcMain.handle('get-user-config', async () => {
@@ -282,15 +285,6 @@ ipcMain.handle('select-csv-deck', async () => {
 ipcMain.handle('show-in-folder', async (_event: any, filePath: string) => {
   const { shell } = require('electron');
   shell.openPath(filePath).catch(() => {});
-});
-
-ipcMain.handle('select-whisper-server', async () => {
-  const result = await dialog.showOpenDialog(mainWindow!, {
-    title: 'Select whisper-cli.exe',
-    filters: [{ name: 'Executable', extensions: ['exe'] }],
-    properties: ['openFile'],
-  });
-  return result;
 });
 
 ipcMain.handle('delete-deck', async (_event: any, deckId: string) => {
@@ -425,15 +419,6 @@ ipcMain.handle('import-csv', async (_event: any, filePath: string) => {
   }
 
   return deck;
-});
-
-ipcMain.handle('set-whisper-server-path', async (_event: any, filePath: string) => {
-  const cacheDir = getCacheDir();
-  const settingsPath = path.join(cacheDir, 'settings.json');
-  const settings = JSON.parse(fs.readFileSync(settingsPath, 'utf-8'));
-  settings.whisperServerPath = filePath;
-  fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
-  return settings;
 });
 
 // Audio device handlers

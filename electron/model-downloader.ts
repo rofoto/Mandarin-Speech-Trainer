@@ -23,11 +23,10 @@ export interface ModelDownloadProgress {
   eta: string;
 }
 
-export interface WhisperServerInfo {
+export interface WhisperCliInfo {
   available: boolean;
-  path?: string;
-  needsBuild: boolean;
-  downloadUrl?: string;
+  modelPath?: string;
+  defaultModelPath?: string;
 }
 
 const MODEL_URLS: Record<string, { download: string; hf: string }> = {
@@ -56,6 +55,11 @@ export class ModelDownloader {
   private downloadProgress: Map<string, ModelDownloadProgress> = new Map();
   private downloadInProgress: Map<string, boolean> = new Map();
   private mainWindow: any = null;
+  private cachedModelPath: string = '';
+
+  getDefaultModelPath(): string {
+    return path.join(this.modelsDir, 'ggml-model-whisper-base.bin');
+  }
 
   constructor(cacheDir: string) {
     this.cacheDir = cacheDir;
@@ -90,38 +94,14 @@ export class ModelDownloader {
     return this.downloadProgress.get(modelSize);
   }
 
-  getWhisperServerInfo(): WhisperServerInfo {
-    // Check for whisper-cli.exe first
+  getWhisperCliInfo(): WhisperCliInfo {
     const projectRoot = path.join(__dirname, '..', '..');
     const cliPath = path.join(projectRoot, 'whisper-bin-x64', 'Release', 'whisper-cli.exe');
-    if (fs.existsSync(cliPath)) {
-      return { available: true, path: cliPath, needsBuild: false };
-    }
-
-    // First check settings for custom path
-    const settingsPath = path.join(this.cacheDir, 'settings.json');
-    if (fs.existsSync(settingsPath)) {
-      try {
-        const settings = JSON.parse(fs.readFileSync(settingsPath, 'utf-8'));
-        if (settings.whisperServerPath && fs.existsSync(settings.whisperServerPath)) {
-          return { available: true, path: settings.whisperServerPath, needsBuild: false };
-        }
-      } catch (e) { /* ignore */ }
-    }
-
-    // dist/electron -> project root is two levels up
-    const candidates = [
-      path.join(projectRoot, 'whisper-server', 'whisper-server.exe'),
-      path.join(projectRoot, 'whisper-server', 'build', 'Release', 'whisper-server.exe'),
-      path.join(projectRoot, 'whisper-bin-x64', 'Release', 'whisper-server.exe'),
-      path.join(process.resourcesPath || '', 'whisper-server', 'whisper-server.exe'),
-    ];
-    for (const candidate of candidates) {
-      if (candidate && fs.existsSync(candidate)) {
-        return { available: true, path: candidate, needsBuild: false };
-      }
-    }
-    return { available: false, needsBuild: true, downloadUrl: 'https://github.com/ggerganov/whisper.cpp/releases' };
+    return {
+      available: fs.existsSync(cliPath),
+      modelPath: this.cachedModelPath,
+      defaultModelPath: this.getDefaultModelPath(),
+    };
   }
 
   async downloadModel(modelSize: string): Promise<{ success: boolean; error?: string }> {

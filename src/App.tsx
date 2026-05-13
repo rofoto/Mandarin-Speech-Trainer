@@ -307,7 +307,7 @@ function App() {
   const [activeModel, setActiveModelState] = useState<string | null>(null);
   const [downloadProgress, setDownloadProgress] = useState<Record<string, any>>({});
   const [downloadErrors, setDownloadErrors] = useState<Record<string, string>>({});
-  const [whisperServerInfo, setWhisperServerInfo] = useState<any>(null);
+  const [whisperCliInfo, setWhisperCliInfo] = useState<any>(null);
   const [successMessage, setSuccessMessage] = useState<string>('');
   const [showDeckSidebar, setShowDeckSidebar] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(true);
@@ -394,7 +394,7 @@ function App() {
 
   async function checkWhisperCliAvailability() {
     try {
-      const info = await window.electronAPI.getWhisperServerInfo();
+      const info = await window.electronAPI.getWhisperCliInfo();
       setWhisperAvailable(info?.available ?? false);
       setWhisperCliAvailable(info?.available ?? false);
     } catch {
@@ -565,8 +565,8 @@ function App() {
 
       // Check whisper-cli availability
       try {
-        const serverInfo = await window.electronAPI.getWhisperServerInfo();
-        setWhisperServerInfo(serverInfo);
+        const serverInfo = await window.electronAPI.getWhisperCliInfo();
+        setWhisperCliInfo(serverInfo);
         setWhisperAvailable(serverInfo?.available ?? false);
         setWhisperCliAvailable(serverInfo?.available ?? false);
       } catch (e) { /* ignore */ }
@@ -1181,14 +1181,9 @@ function ColorPickerRow({ label, value, onChange }: { label: string; value: stri
               <div style={styles.serverWarning}>
                 <div style={styles.serverWarningTitle}>⚠️ Speech recognition unavailable</div>
                 <div style={styles.serverWarningText}>
-                  Whisper-server.exe is required for accurate Mandarin speech recognition.
+                  whisper-cli.exe is required for accurate Mandarin speech recognition.
                   <br /><br />
-                  <strong>Option 1 — Build it:</strong>
-                  <pre style={styles.codeBlock}>cd whisper-server
-cmake -B build -G "Visual Studio 17 2022"
-cmake --build build --config Release</pre>
-                  <br />
-                  <strong>Option 2 — Download prebuilt:</strong>
+                  <strong>Download prebuilt:</strong>
                   <a href="https://github.com/ggerganov/whisper.cpp/releases" target="_blank" style={styles.link}>
                     whisper.cpp releases →
                   </a>
@@ -1201,7 +1196,7 @@ cmake --build build --config Release</pre>
               <div style={{...styles.serverWarning, backgroundColor: 'var(--bg-success)', borderColor: 'var(--rating-good)'}}>
                 <div style={{...styles.serverWarningTitle, color: 'var(--text-success)'}}>✓ Speech recognition ready</div>
                 <div style={styles.serverWarningText}>
-                  Whisper-server is running with the <strong>{activeModel || 'base'}</strong> model.
+                  whisper-cli.exe is running with the <strong>{activeModel || 'base'}</strong> model.
                 </div>
               </div>
             )}
@@ -1254,18 +1249,18 @@ cmake --build build --config Release</pre>
             )}
               <div style={styles.settingGroup}>
               <label style={styles.settingLabel}>Whisper Model</label>
-              <button style={styles.modelButton} onClick={() => { setShowSettings(false); setShowModelSelector(true); loadModels(); window.electronAPI.getWhisperServerInfo().then((info: any) => setWhisperServerInfo(info)); }}>
+              <button style={styles.modelButton} onClick={() => { setShowSettings(false); setShowModelSelector(true); loadModels(); window.electronAPI.getWhisperCliInfo().then((info: any) => setWhisperCliInfo(info)); }}>
                 {activeModel ? `Active: ${activeModel}` : 'No model loaded'} → Manage Models
               </button>
-              {whisperServerInfo && !whisperServerInfo.available && (
+            {whisperCliInfo && !whisperCliInfo.available && (
                 <div style={styles.serverWarning}>
-                  <div style={styles.serverWarningTitle}>⚠️ Speech recognition server not found</div>
-                  <div style={styles.serverWarningText}>
-                    The whisper-server needs to be built first. See the README for build instructions.
-                    <br />
-                    <a href="https://github.com/ggerganov/whisper.cpp/releases" target="_blank" style={styles.link}>
-                      Download whisper-server.exe
-                    </a>
+                   <div style={styles.serverWarningTitle}>⚠️ Speech recognition unavailable</div>
+                   <div style={styles.serverWarningText}>
+                     whisper-cli.exe is required for accurate speech recognition.
+                     <br />
+                     <a href="https://github.com/ggerganov/whisper.cpp/releases" target="_blank" style={styles.link}>
+                       Download whisper.cpp releases →
+                     </a>
                   </div>
                 </div>
               )}
@@ -1673,32 +1668,14 @@ cmake --build build --config Release</pre>
                Downloaded models are stored in: <code style={styles.code}>cachedData/models</code>
             </p>
 
-            {/* Server status */}
-            {whisperServerInfo && !whisperServerInfo.available && (
+            {/* CLI status */}
+            {whisperCliInfo && !whisperCliInfo.available && (
               <div style={styles.serverWarning}>
-                <div style={styles.serverWarningTitle}>⚠️ Speech recognition server not found</div>
+                <div style={styles.serverWarningTitle}>⚠️ whisper-cli.exe not found</div>
                 <div style={styles.serverWarningText}>
-                  The whisper-server.exe must be built or downloaded before using speech recognition.
+                  whisper-cli.exe is required for accurate Mandarin speech recognition.
                   <br /><br />
-                  <strong>Option 1 — Choose your binary:</strong>
-                  <button style={styles.chooseButton} onClick={async () => {
-                    const result = await window.electronAPI.selectWhisperServer();
-                    if (result.canceled || !result.filePaths.length) return;
-                    await window.electronAPI.setWhisperServerPath(result.filePaths[0]);
-                    loadModels();
-                    window.electronAPI.getWhisperServerInfo().then((info: any) => setWhisperServerInfo(info));
-                    setSuccessMessage('✓ whisper-server path set');
-                    setTimeout(() => setSuccessMessage(''), 3000);
-                  }}>
-                    Browse for whisper-server.exe
-                  </button>
-                  <br /><br />
-                  <strong>Option 2 — Build it:</strong>
-                  <pre style={styles.codeBlock}>cd whisper-server
-cmake -B build -G "Visual Studio 17 2022"
-cmake --build build --config Release</pre>
-                  <br />
-                  <strong>Option 3 — Download prebuilt:</strong>
+                  <strong>Download prebuilt:</strong>
                   <a href="https://github.com/ggerganov/whisper.cpp/releases" target="_blank" style={styles.link}>
                     whisper.cpp releases →
                   </a>
@@ -1827,11 +1804,6 @@ cmake --build build --config Release</pre>
         {whisperCliAvailable === true && whisperAvailable === false && !showSettings && (
           <div style={{...styles.fallbackBanner, marginBottom: 16, background: 'var(--bg-success)', color: 'var(--text-success)', border: '1px solid var(--rating-good)'}}>
             ✓ whisper-cli.exe found — speech recognition ready
-          </div>
-        )}
-        {whisperAvailable === true && whisperCliAvailable === false && !showSettings && (
-          <div style={{...styles.fallbackBanner, marginBottom: 16}}>
-            ⚠️ Using legacy whisper-server (less accurate). <a onClick={() => setShowSettings(true)} style={{...styles.link, marginLeft: 4}}>Migrate to whisper-cli →</a>
           </div>
         )}
         {deckProgress && (
