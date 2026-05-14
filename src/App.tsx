@@ -385,7 +385,7 @@ function App() {
     setTimeout(() => setToast({ visible: false, message: '' }), 2500);
   }, []);
   const cardRef = useRef<HTMLDivElement>(null);
-  const micRef = useRef<HTMLButtonElement>(null);
+  const micRef  = useRef<HTMLButtonElement>(null);
   const [expandedExtra, setExpandedExtra] = useState(false);
   const extraRef = useRef<HTMLDivElement>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
