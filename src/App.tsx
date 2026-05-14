@@ -1219,15 +1219,11 @@ function createEmptyTheme(): Theme {
   return (
     <div style={styles.appContainer}>
       <div style={styles.header}>
-        {successMessage && (
-          <div style={styles.successBanner}>{successMessage}</div>
-        )}
         {toast.visible && (
           <div style={{...styles.toastBanner, backgroundColor: 'var(--rating-again)'}}>{toast.message}</div>
         )}
         <div style={styles.headerRight}>
           <button style={styles.iconButton} onClick={() => setShowDeckSidebar(!showDeckSidebar)} title="Decks">📖</button>
-
         </div>
 
         <div style={styles.headerLeft}>
@@ -1235,6 +1231,12 @@ function createEmptyTheme(): Theme {
           <button style={styles.iconButton} onClick={() => setShowSettings(!showSettings)} title="Settings">⚙️</button>
         </div>
       </div>
+
+      {successMessage && (
+        <div style={{ position: 'fixed', top: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 9999, pointerEvents: 'none' }}>
+          <div style={{ ...styles.successBanner, boxShadow: '0 4px 20px rgba(0,0,0,0.3)' }}>{successMessage}</div>
+        </div>
+      )}
 
       {showDeckSidebar && (
         <div style={styles.sidebarOverlay} onClick={() => setShowDeckSidebar(false)}>
