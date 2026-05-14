@@ -1,0 +1,13 @@
+{
+  "appId": "com.mandarinflash.app",
+  "appName": "Mandarin Flash",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "minSdkVersion": 26,
+    "targetSdkVersion": 34,
+    "compileSdkVersion": 34
+  }
+}
