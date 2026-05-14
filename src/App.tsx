@@ -386,6 +386,8 @@ function App() {
   }, []);
   const cardRef = useRef<HTMLDivElement>(null);
   const micRef = useRef<HTMLButtonElement>(null);
+  const [expandedExtra, setExpandedExtra] = useState(false);
+  const extraRef = useRef<HTMLDivElement>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const scriptNodeRef = useRef<ScriptProcessorNode | null>(null);
@@ -593,6 +595,10 @@ function App() {
       return () => ctx.revert();
     }
   }, [currentIndex, showBack, settings.cardAnimation]);
+
+  useEffect(() => {
+    setExpandedExtra(false);
+  }, [currentIndex]);
 
   useEffect(() => {
     if (isListening && micRef.current) {
@@ -1968,8 +1974,8 @@ function createEmptyTheme(): Theme {
               transition: 'opacity 0.3s ease',
             }}>
               <div style={styles.cardBackContent}>
-                <div style={styles.pinyinDisplay}>{currentCard?.back || ''}</div>
-                <div style={styles.hanziDisplay}>{currentCard?.back || ''}</div>
+                <div style={{...styles.hanziDisplay, fontSize: 24, fontWeight: 500}}>{currentCard?.front || ''}</div>
+                <div style={{...styles.pinyinDisplay, fontSize: 54, fontWeight: 700}}>{currentCard?.back || ''}</div>
                 {currentCard && PINYIN_DATA[currentCard.front] && (
                   <div style={styles.toneVisualization}>
                     {PINYIN_DATA[currentCard.front].tones.map((tone, i) => (
@@ -1979,6 +1985,35 @@ function createEmptyTheme(): Theme {
                       </div>
                     ))}
                   </div>
+                )}
+                {currentCard?.backExtra && (
+                  <>
+                    <hr style={styles.backExtraDivider} />
+                    <div style={styles.backExtra}>
+                      {expandedExtra || currentCard.backExtra.length <= 60 ? currentCard.backExtra : currentCard.backExtra.slice(0, 60) + '…'}
+                    </div>
+                    {!expandedExtra && currentCard.backExtra.length > 60 && (
+                      <button style={styles.showMoreLink} onClick={() => {
+                        setExpandedExtra(true);
+                        setTimeout(() => {
+                          if (extraRef.current) {
+                            gsap.fromTo(extraRef.current, { height: 0, opacity: 0 }, { height: 'auto', opacity: 1, duration: 0.3, ease: 'power2.out' });
+                          }
+                        }, 0);
+                      }}>Show more</button>
+                    )}
+                    {expandedExtra && currentCard.backExtra.length > 60 && (
+                      <div ref={extraRef} style={{ overflow: 'hidden' }}>
+                        <div style={styles.backExtraExpanded}>{currentCard.backExtra}</div>
+                        <button style={styles.showMoreLink} onClick={() => {
+                          setExpandedExtra(false);
+                          if (extraRef.current) {
+                            gsap.to(extraRef.current, { height: 0, opacity: 0, duration: 0.25, ease: 'power2.in', onComplete: () => setExpandedExtra(false) });
+                          }
+                        }}>Show less</button>
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             </div>
@@ -2145,7 +2180,11 @@ const styles: Record<string, React.CSSProperties> = {
   cardBackContent: { textAlign: 'center' as const, padding: 40 },
   toneVisualization: { display: 'flex', gap: 8, justifyContent: 'center', marginTop: 20 },
   toneBar: { display: 'flex', flexDirection: 'column' as const, alignItems: 'center', gap: 4 },
-  toneBarFill: { width: 8, height: 40, borderRadius: 4 },
+  toneBarFill: { width: 6, height: 30, borderRadius: 4 },
+  backExtra: { fontSize: 14, color: 'var(--text-secondary)', fontStyle: 'italic', textAlign: 'center' as const, marginTop: 16, maxWidth: 300, margin: '16px auto 0' },
+  backExtraDivider: { width: 40, height: 1, background: 'var(--border-subtle)', margin: '16px auto 0', border: 'none' },
+  backExtraExpanded: { fontSize: 14, color: 'var(--text-secondary)', fontStyle: 'italic', textAlign: 'center' as const, maxWidth: 300, margin: '16px auto 0' },
+  showMoreLink: { fontSize: 12, color: 'var(--text-accent)', cursor: 'pointer', background: 'none', border: 'none', padding: '4px 8px', marginTop: 8, fontStyle: 'italic' },
   resultContainer: { textAlign: 'center' as const, display: 'flex', flexDirection: 'column' as const, alignItems: 'center', gap: 8 },
   ratingContainer: { display: 'flex', gap: 10, marginTop: 8 },
   micContainer: { position: 'fixed' as const, bottom: 32, left: 0, right: 0, display: 'flex', flexDirection: 'column' as const, alignItems: 'center', justifyContent: 'center', zIndex: 10 },
