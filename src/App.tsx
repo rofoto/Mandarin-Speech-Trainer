@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useState, useEffect, useCallback, useRef } from 'react';
-import gsap from 'gsap';
+import { animate, keyframes, easeInOut, easeOut, easeIn } from 'popmotion';
 import { pinyin } from 'pinyin-pro';
 import { Theme, BUILTIN_THEMES, SYSTEM_FONTS, DEFAULT_DARK_COLORS, DEFAULT_DARK_FONTS, DEFAULT_DARK_SIZES, ThemeColors, ThemeFonts } from './themes';
 import { themeManager } from './theme-manager';
@@ -386,6 +386,8 @@ function App() {
   }, []);
   const cardRef = useRef<HTMLDivElement>(null);
   const micRef  = useRef<HTMLButtonElement>(null);
+  const cardAnimRef = useRef<ReturnType<typeof animate> | null>(null);
+  const micAnimRef = useRef<number | null>(null);
   const [expandedExtra, setExpandedExtra] = useState(false);
   const extraRef = useRef<HTMLDivElement>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -543,57 +545,58 @@ function App() {
   }, [studyMode]);
 
   useEffect(() => {
+    if (!cardRef.current) return;
+
     if (settings.cardAnimation === 'none') {
       if (cardRef.current) {
-        gsap.set(cardRef.current, { opacity: 1, scale: 1, clearProps: 'transform' });
+        cardRef.current.style.opacity = '1';
+        cardRef.current.style.transform = '';
       }
       return;
     }
 
-    if (cardRef.current) {
-      const ctx = gsap.context(() => {
-        const card = cardRef.current;
-        if (!card) return;
+    const card = cardRef.current;
 
-        const tl = gsap.timeline({
-          onComplete: () => {
-            switch (settings.cardAnimation) {
-              case 'flip':
-                gsap.set(card, { rotationY: 0 });
-                break;
-              case 'slide-right':
-                gsap.set(card, { x: 0 });
-                break;
-              case 'slide-up':
-                gsap.set(card, { y: 0 });
-                break;
-            }
+    switch (settings.cardAnimation) {
+      case 'flip':
+        cardAnimRef.current = animate({
+          from: { scale: 0.95, opacity: 0, rotateY: 90 },
+          to: { scale: 1, opacity: 1, rotateY: 0 },
+          duration: 450, ease: easeInOut,
+          onUpdate: v => {
+            card.style.transform = `scale(${v.scale}) rotateY(${v.rotateY}deg)`;
+            card.style.opacity = String(v.opacity);
           },
+          onComplete: () => { card.style.transform = ''; card.style.opacity = '1'; },
         });
-
-        switch (settings.cardAnimation) {
-          case 'flip':
-            tl.fromTo(card,
-              { opacity: 0, scale: 0.95, rotationY: 90 },
-              { opacity: 1, scale: 1, rotationY: 0, duration: 0.45, ease: 'power2.inOut' }
-            );
-            break;
-          case 'slide-right':
-            tl.fromTo(card,
-              { x: 100, opacity: 0 },
-              { x: 0, opacity: 1, duration: 0.45, ease: 'power2.inOut' }
-            );
-            break;
-          case 'slide-up':
-            tl.fromTo(card,
-              { y: 100, opacity: 0 },
-              { y: 0, opacity: 1, duration: 0.45, ease: 'power2.inOut' }
-            );
-            break;
-        }
-      }, cardRef);
-      return () => ctx.revert();
+        break;
+      case 'slide-right':
+        cardAnimRef.current = animate({
+          from: { x: 100, opacity: 0 },
+          to: { x: 0, opacity: 1 },
+          duration: 450, ease: easeInOut,
+          onUpdate: v => {
+            card.style.transform = `translateX(${v.x}px)`;
+            card.style.opacity = String(v.opacity);
+          },
+          onComplete: () => { card.style.transform = ''; card.style.opacity = '1'; },
+        });
+        break;
+      case 'slide-up':
+        cardAnimRef.current = animate({
+          from: { y: 100, opacity: 0 },
+          to: { y: 0, opacity: 1 },
+          duration: 450, ease: easeInOut,
+          onUpdate: v => {
+            card.style.transform = `translateY(${v.y}px)`;
+            card.style.opacity = String(v.opacity);
+          },
+          onComplete: () => { card.style.transform = ''; card.style.opacity = '1'; },
+        });
+        break;
     }
+
+    return () => { cardAnimRef.current?.stop(); };
   }, [currentIndex, showBack, settings.cardAnimation]);
 
   useEffect(() => {
@@ -601,25 +604,34 @@ function App() {
   }, [currentIndex]);
 
   useEffect(() => {
-    if (isListening && micRef.current) {
-      const ctx = gsap.context(() => {
-        gsap.to(micRef.current, {
-          scale: 1.15,
-          duration: 0.8,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-        });
-        gsap.to(micRef.current, {
-          boxShadow: '0 0 30px rgba(99, 102, 241, 0.6)',
-          duration: 0.8,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-        });
-      });
-      return () => ctx.revert();
+    if (!isListening || !micRef.current) {
+      if (micAnimRef.current) { cancelAnimationFrame(micAnimRef.current); micAnimRef.current = null; }
+      return;
     }
+
+    const el = micRef.current;
+    let startTime = 0;
+    let rafId: number;
+
+    const pulse = (timestamp: number) => {
+      if (!startTime) startTime = timestamp;
+      const elapsed = (timestamp - startTime) / 1000;
+      const t = (elapsed % 1.6) / 1.6;
+      const sine = Math.sin(t * Math.PI * 2);
+
+      const scale = 1 + (sine * 0.075 + 0.075);
+      const shadowAlpha = (sine + 1) / 2;
+
+      el.style.transform = `scale(${scale})`;
+      el.style.boxShadow = `0 0 ${30 * shadowAlpha}px rgba(99, 102, 241, ${0.6 * shadowAlpha})`;
+
+      rafId = requestAnimationFrame(pulse);
+    };
+
+    rafId = requestAnimationFrame(pulse);
+    micAnimRef.current = rafId;
+
+    return () => { cancelAnimationFrame(rafId); };
   }, [isListening]);
 
   // Live preview: apply custom theme editor changes to the document immediately
@@ -2057,7 +2069,15 @@ function createEmptyTheme(): Theme {
                         setExpandedExtra(true);
                         setTimeout(() => {
                           if (extraRef.current) {
-                            gsap.fromTo(extraRef.current, { height: 0, opacity: 0 }, { height: 'auto', opacity: 1, duration: 0.3, ease: 'power2.out' });
+                            const targetHeight = extraRef.current.scrollHeight;
+                            animate({
+                              from: 0, to: targetHeight,
+                              duration: 300, ease: easeOut,
+                              onUpdate: v => {
+                                extraRef.current!.style.height = `${v}px`;
+                                extraRef.current!.style.opacity = `${v / targetHeight}`;
+                              },
+                            });
                           }
                         }, 0);
                       }}>Show more</button>
@@ -2066,9 +2086,17 @@ function createEmptyTheme(): Theme {
                       <div ref={extraRef} style={{ overflow: 'hidden' }}>
                         <div style={styles.backExtraExpanded}>{currentCard.backExtra}</div>
                         <button style={styles.showMoreLink} onClick={() => {
-                          setExpandedExtra(false);
+                          const currentHeight = extraRef.current?.scrollHeight || 0;
                           if (extraRef.current) {
-                            gsap.to(extraRef.current, { height: 0, opacity: 0, duration: 0.25, ease: 'power2.in', onComplete: () => setExpandedExtra(false) });
+                            animate({
+                              from: currentHeight, to: 0,
+                              duration: 250, ease: easeIn,
+                              onUpdate: v => {
+                                extraRef.current!.style.height = `${v}px`;
+                                extraRef.current!.style.opacity = `${v / currentHeight}`;
+                              },
+                              onComplete: () => setExpandedExtra(false),
+                            });
                           }
                         }}>Show less</button>
                       </div>
