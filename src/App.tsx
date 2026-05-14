@@ -11,9 +11,9 @@ interface ThemeState {
   themePreviews: Record<string, Theme>;
   customThemeEditor: Theme | null;
   showThemeEditor: boolean;
-  editingTheme: Theme | null;
   themeImportText: string;
   showImportEditor: boolean;
+  originalTheme: Theme | null;
 }
 
 interface Card {
@@ -281,6 +281,48 @@ function scoreAnswer(expected: string, spoken: string, settings: AppSettings): S
   return result;
 }
 
+interface ToastState {
+  visible: boolean;
+  message: string;
+}
+
+function ColorPickerRow({ label, value, onChange, showToast }: { label: string; value: string; onChange: (v: string) => void; showToast: (msg: string) => void }) {
+  const [tempValue, setTempValue] = React.useState(value);
+
+  React.useEffect(() => {
+    setTempValue(value);
+  }, [value]);
+
+  const commit = () => {
+    if (tempValue && /^#[0-9a-fA-F]{6}$/.test(tempValue)) {
+      onChange(tempValue);
+    } else {
+      showToast('Invalid color value');
+      setTempValue(value);
+    }
+  };
+
+  return (
+    <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
+      <label style={{fontSize: 12, color: 'var(--text-secondary)', width: 55, flexShrink: 0}}>{label}</label>
+      <input
+        type="color"
+        value={value}
+        onChange={e => onChange(e.target.value)}
+        style={{width: 36, height: 28, border: '1px solid var(--border-subtle)', borderRadius: 4, cursor: 'pointer', background: 'transparent', padding: 1}}
+      />
+      <input
+        type="text"
+        value={tempValue}
+        onChange={e => setTempValue(e.target.value)}
+        onBlur={commit}
+        onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }}
+        style={{...styles.numberInput, flex: 1, fontSize: 12, fontFamily: 'monospace', minWidth: 0}}
+      />
+    </div>
+  );
+}
+
 function App() {
   const [decks, setDecks] = useState<Deck[]>([]);
   const [activeDeck, setActiveDeck] = useState<Deck | null>(null);
@@ -333,10 +375,15 @@ function App() {
     themePreviews: {},
     customThemeEditor: null,
     showThemeEditor: false,
-    editingTheme: null,
     themeImportText: '',
     showImportEditor: false,
+    originalTheme: null,
   });
+  const [toast, setToast] = useState<ToastState>({ visible: false, message: '' });
+  const showToast = useCallback((message: string) => {
+    setToast({ visible: true, message });
+    setTimeout(() => setToast({ visible: false, message: '' }), 2500);
+  }, []);
   const cardRef = useRef<HTMLDivElement>(null);
   const micRef = useRef<HTMLButtonElement>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -568,6 +615,13 @@ function App() {
       return () => ctx.revert();
     }
   }, [isListening]);
+
+  // Live preview: apply custom theme editor changes to the document immediately
+  useEffect(() => {
+    if (themeState.customThemeEditor) {
+      themeManager.applyToDocument(themeState.customThemeEditor);
+    }
+  }, [themeState.customThemeEditor]);
 
   async function loadSettings() {
     try {
@@ -1067,6 +1121,28 @@ function App() {
     setThemeState(prev => ({ ...prev, showThemeEditor: true }));
   }
 
+  async function editTheme(theme: Theme) {
+    if (theme.isCustom) {
+      const full = await themeManager.getThemeById(theme.id);
+      if (full) {
+        setThemeState(prev => ({ ...prev, customThemeEditor: full, originalTheme: JSON.parse(JSON.stringify(full)) }));
+      }
+    } else {
+      const full = await themeManager.getThemeById(theme.id);
+      if (full) {
+        const customTheme: Theme = {
+          ...full,
+          id: `custom-edit-${Date.now()}`,
+          name: `My ${full.name}`,
+          isCustom: true,
+          colors: { ...full.colors },
+          fonts: { ...full.fonts },
+        };
+        setThemeState(prev => ({ ...prev, customThemeEditor: customTheme, originalTheme: JSON.parse(JSON.stringify(full)) }));
+      }
+    }
+  }
+
   function getToneColor(tone: number): string {
     return `var(--tone-${tone})`;
   }
@@ -1098,26 +1174,6 @@ function createEmptyTheme(): Theme {
   };
 }
 
-function ColorPickerRow({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
-  return (
-    <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
-      <label style={{fontSize: 12, color: 'var(--text-secondary)', width: 55, flexShrink: 0}}>{label}</label>
-      <input
-        type="color"
-        value={value}
-        onChange={e => onChange(e.target.value)}
-        style={{width: 36, height: 28, border: '1px solid var(--border-subtle)', borderRadius: 4, cursor: 'pointer', background: 'transparent', padding: 1}}
-      />
-      <input
-        type="text"
-        value={value}
-        onChange={e => onChange(e.target.value)}
-        style={{...styles.numberInput, flex: 1, fontSize: 12, fontFamily: 'monospace', minWidth: 0}}
-      />
-    </div>
-  );
-}
-
   const currentCard = cardsQueue[currentIndex] || cards[currentIndex];
 
   if (showOnboarding) {
@@ -1145,6 +1201,9 @@ function ColorPickerRow({ label, value, onChange }: { label: string; value: stri
       <div style={styles.header}>
         {successMessage && (
           <div style={styles.successBanner}>{successMessage}</div>
+        )}
+        {toast.visible && (
+          <div style={{...styles.toastBanner, backgroundColor: 'var(--rating-again)'}}>{toast.message}</div>
         )}
         <div style={styles.headerLeft}>
           <span style={styles.appIcon}>📚</span>
@@ -1462,6 +1521,7 @@ function ColorPickerRow({ label, value, onChange }: { label: string; value: stri
                           {themeState.activeThemeId === theme.id && (
                             <span style={{marginLeft: 'auto', fontSize: 12, color: 'var(--text-accent)'}}>✓ Active</span>
                           )}
+                          <button style={styles.editThemeButton} onClick={e => { e.stopPropagation(); editTheme(theme); }}>Edit</button>
                         </div>
                       );
                     })}
@@ -1585,16 +1645,16 @@ function ColorPickerRow({ label, value, onChange }: { label: string; value: stri
                 <div style={{marginBottom: 16}}>
                   <label style={styles.settingLabel}>Background</label>
                   <div style={{display: 'flex', flexDirection: 'column', gap: 8}}>
-                    <ColorPickerRow label="Primary" value={themeState.customThemeEditor.colors.bgPrimary} onChange={v => setThemeState(prev => ({
+                    <ColorPickerRow label="Primary" value={themeState.customThemeEditor.colors.bgPrimary} showToast={showToast} onChange={v => setThemeState(prev => ({
                       ...prev, customThemeEditor: { ...prev.customThemeEditor!, colors: { ...prev.customThemeEditor!.colors, bgPrimary: v } },
                     }))} />
-                    <ColorPickerRow label="Surface" value={themeState.customThemeEditor.colors.bgSurface} onChange={v => setThemeState(prev => ({
+                    <ColorPickerRow label="Surface" value={themeState.customThemeEditor.colors.bgSurface} showToast={showToast} onChange={v => setThemeState(prev => ({
                       ...prev, customThemeEditor: { ...prev.customThemeEditor!, colors: { ...prev.customThemeEditor!.colors, bgSurface: v } },
                     }))} />
-                    <ColorPickerRow label="Card" value={themeState.customThemeEditor.colors.bgCard} onChange={v => setThemeState(prev => ({
+                    <ColorPickerRow label="Card" value={themeState.customThemeEditor.colors.bgCard} showToast={showToast} onChange={v => setThemeState(prev => ({
                       ...prev, customThemeEditor: { ...prev.customThemeEditor!, colors: { ...prev.customThemeEditor!.colors, bgCard: v } },
                     }))} />
-                    <ColorPickerRow label="Input" value={themeState.customThemeEditor.colors.bgInput} onChange={v => setThemeState(prev => ({
+                    <ColorPickerRow label="Input" value={themeState.customThemeEditor.colors.bgInput} showToast={showToast} onChange={v => setThemeState(prev => ({
                       ...prev, customThemeEditor: { ...prev.customThemeEditor!, colors: { ...prev.customThemeEditor!.colors, bgInput: v } },
                     }))} />
                   </div>
@@ -1605,13 +1665,13 @@ function ColorPickerRow({ label, value, onChange }: { label: string; value: stri
                 <div style={{marginBottom: 16}}>
                   <label style={styles.settingLabel}>Text</label>
                   <div style={{display: 'flex', flexDirection: 'column', gap: 8}}>
-                    <ColorPickerRow label="Primary" value={themeState.customThemeEditor.colors.textPrimary} onChange={v => setThemeState(prev => ({
+                    <ColorPickerRow label="Primary" value={themeState.customThemeEditor.colors.textPrimary} showToast={showToast} onChange={v => setThemeState(prev => ({
                       ...prev, customThemeEditor: { ...prev.customThemeEditor!, colors: { ...prev.customThemeEditor!.colors, textPrimary: v } },
                     }))} />
-                    <ColorPickerRow label="Secondary" value={themeState.customThemeEditor.colors.textSecondary} onChange={v => setThemeState(prev => ({
+                    <ColorPickerRow label="Secondary" value={themeState.customThemeEditor.colors.textSecondary} showToast={showToast} onChange={v => setThemeState(prev => ({
                       ...prev, customThemeEditor: { ...prev.customThemeEditor!, colors: { ...prev.customThemeEditor!.colors, textSecondary: v } },
                     }))} />
-                    <ColorPickerRow label="Muted" value={themeState.customThemeEditor.colors.textMuted} onChange={v => setThemeState(prev => ({
+                    <ColorPickerRow label="Muted" value={themeState.customThemeEditor.colors.textMuted} showToast={showToast} onChange={v => setThemeState(prev => ({
                       ...prev, customThemeEditor: { ...prev.customThemeEditor!, colors: { ...prev.customThemeEditor!.colors, textMuted: v } },
                     }))} />
                   </div>
@@ -1622,13 +1682,13 @@ function ColorPickerRow({ label, value, onChange }: { label: string; value: stri
                 <div style={{marginBottom: 16}}>
                   <label style={styles.settingLabel}>Accent</label>
                   <div style={{display: 'flex', flexDirection: 'column', gap: 8}}>
-                    <ColorPickerRow label="Primary" value={themeState.customThemeEditor.colors.accentPrimary} onChange={v => setThemeState(prev => ({
+                    <ColorPickerRow label="Primary" value={themeState.customThemeEditor.colors.accentPrimary} showToast={showToast} onChange={v => setThemeState(prev => ({
                       ...prev, customThemeEditor: { ...prev.customThemeEditor!, colors: { ...prev.customThemeEditor!.colors, accentPrimary: v } },
                     }))} />
-                    <ColorPickerRow label="Hover" value={themeState.customThemeEditor.colors.accentPrimaryHover} onChange={v => setThemeState(prev => ({
+                    <ColorPickerRow label="Hover" value={themeState.customThemeEditor.colors.accentPrimaryHover} showToast={showToast} onChange={v => setThemeState(prev => ({
                       ...prev, customThemeEditor: { ...prev.customThemeEditor!, colors: { ...prev.customThemeEditor!.colors, accentPrimaryHover: v } },
                     }))} />
-                    <ColorPickerRow label="Border" value={themeState.customThemeEditor.colors.borderAccent} onChange={v => setThemeState(prev => ({
+                    <ColorPickerRow label="Border" value={themeState.customThemeEditor.colors.borderAccent} showToast={showToast} onChange={v => setThemeState(prev => ({
                       ...prev, customThemeEditor: { ...prev.customThemeEditor!, colors: { ...prev.customThemeEditor!.colors, borderAccent: v } },
                     }))} />
                   </div>
@@ -1639,28 +1699,28 @@ function ColorPickerRow({ label, value, onChange }: { label: string; value: stri
                 <div style={{marginBottom: 16}}>
                   <label style={styles.settingLabel}>Tone Colors</label>
                   <div style={{display: 'flex', flexDirection: 'column', gap: 8}}>
-                    <ColorPickerRow label="1st Tone" value={themeState.customThemeEditor.colors.toneColors[0]} onChange={v => {
+                    <ColorPickerRow label="1st Tone" value={themeState.customThemeEditor.colors.toneColors[0]} showToast={showToast} onChange={v => {
                       const newTones = [...themeState.customThemeEditor!.colors.toneColors];
                       newTones[0] = v;
                       setThemeState(prev => ({
                         ...prev, customThemeEditor: { ...prev.customThemeEditor!, colors: { ...prev.customThemeEditor!.colors, toneColors: newTones } },
                       }));
                     }} />
-                    <ColorPickerRow label="2nd Tone" value={themeState.customThemeEditor.colors.toneColors[1]} onChange={v => {
+                    <ColorPickerRow label="2nd Tone" value={themeState.customThemeEditor.colors.toneColors[1]} showToast={showToast} onChange={v => {
                       const newTones = [...themeState.customThemeEditor!.colors.toneColors];
                       newTones[1] = v;
                       setThemeState(prev => ({
                         ...prev, customThemeEditor: { ...prev.customThemeEditor!, colors: { ...prev.customThemeEditor!.colors, toneColors: newTones } },
                       }));
                     }} />
-                    <ColorPickerRow label="3rd Tone" value={themeState.customThemeEditor.colors.toneColors[2]} onChange={v => {
+                    <ColorPickerRow label="3rd Tone" value={themeState.customThemeEditor.colors.toneColors[2]} showToast={showToast} onChange={v => {
                       const newTones = [...themeState.customThemeEditor!.colors.toneColors];
                       newTones[2] = v;
                       setThemeState(prev => ({
                         ...prev, customThemeEditor: { ...prev.customThemeEditor!, colors: { ...prev.customThemeEditor!.colors, toneColors: newTones } },
                       }));
                     }} />
-                    <ColorPickerRow label="4th Tone" value={themeState.customThemeEditor.colors.toneColors[3]} onChange={v => {
+                    <ColorPickerRow label="4th Tone" value={themeState.customThemeEditor.colors.toneColors[3]} showToast={showToast} onChange={v => {
                       const newTones = [...themeState.customThemeEditor!.colors.toneColors];
                       newTones[3] = v;
                       setThemeState(prev => ({
@@ -1704,6 +1764,11 @@ function ColorPickerRow({ label, value, onChange }: { label: string; value: stri
 
                 <div style={styles.settingDivider} />
 
+                <div style={{display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 12}}>
+                  <div style={{width: 8, height: 8, borderRadius: '50%', background: 'var(--text-warning)'}} />
+                  <span style={{fontSize: 12, color: 'var(--text-warning)', fontWeight: 600}}>Unsaved changes</span>
+                </div>
+
                 <div style={{display: 'flex', gap: 8}}>
                   <button style={{...styles.themeActionButton, flex: 1}} onClick={async () => {
                     if (!themeState.customThemeEditor) return;
@@ -1711,7 +1776,7 @@ function ColorPickerRow({ label, value, onChange }: { label: string; value: stri
                     await loadTheme();
                     setThemeState(prev => ({ ...prev, activeThemeId: themeState.customThemeEditor!.id, showThemeEditor: false, customThemeEditor: null }));
                   }}>Save & Apply</button>
-                  <button style={styles.themeActionButton} onClick={() => setThemeState(prev => ({ ...prev, customThemeEditor: null }))}>Cancel</button>
+                  <button style={styles.themeActionButton} onClick={() => setThemeState(prev => ({ ...prev, customThemeEditor: prev.originalTheme, showThemeEditor: false, originalTheme: null }))}>Cancel</button>
                 </div>
               </>
             )}
@@ -1991,6 +2056,7 @@ const styles: Record<string, React.CSSProperties> = {
   appContainer: { display: 'flex', flexDirection: 'column' as const, height: '100vh', background: 'var(--bg-primary)' },
   header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 20px', background: 'var(--bg-surface)', borderBottom: '1px solid var(--border-subtle)', flexShrink: 0 },
   successBanner: { padding: '8px 20px', background: 'var(--rating-good)', color: '#fff', textAlign: 'center' as const, fontSize: 13, fontWeight: 600 },
+  toastBanner: { padding: '8px 20px', background: 'var(--rating-again)', color: '#fff', textAlign: 'center' as const, fontSize: 13, fontWeight: 600 },
   appName: { fontSize: 18, fontWeight: 700, color: 'var(--text-primary)' },
   iconButton: { width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 20, color: 'var(--text-secondary)' },
   sidebarOverlay: { position: 'fixed' as const, top: 0, left: 0, right: 0, bottom: 0, background: 'var(--bg-overlay)', zIndex: 100, justifyContent: 'flex-start' },
@@ -2036,6 +2102,7 @@ const styles: Record<string, React.CSSProperties> = {
   toneBreakdownTitle: { fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 8, textTransform: 'uppercase' as const },
   toneErrorRow: { display: 'flex', justifyContent: 'space-between', fontSize: 13, padding: '4px 0', color: 'var(--text-secondary)' },
   micButton: { display: 'flex', alignItems: 'center', gap: 10, padding: '16px 32px', fontSize: 18, fontWeight: 600, color: '#fff', border: 'none', borderRadius: 50, cursor: 'pointer', transition: 'all 0.2s ease', boxShadow: '0 4px 20px rgba(79, 70, 229, 0.4)' },
+  editThemeButton: { padding: '4px 10px', fontSize: 11, fontWeight: 600, color: 'var(--text-accent)', background: 'transparent', border: '1px solid var(--border-accent)', borderRadius: 6, cursor: 'pointer', flexShrink: 0 },
   ratingButton: { display: 'flex', flexDirection: 'column' as const, alignItems: 'center', padding: '12px 20px', border: 'none', borderRadius: 10, cursor: 'pointer', color: '#fff', minWidth: 80, transition: 'transform 0.15s ease' },
   animationOptionButton: { display: 'flex', flexDirection: 'column' as const, alignItems: 'center', gap: 4, padding: '14px 12px', borderRadius: 10, cursor: 'pointer', background: 'var(--bg-input)', transition: 'all 0.15s ease' },
   flipButton: { marginTop: 16, padding: '10px 24px', fontSize: 14, fontWeight: 600, color: 'var(--accent-primary)', background: 'transparent', border: '2px solid var(--accent-primary)', borderRadius: 10, cursor: 'pointer' },
