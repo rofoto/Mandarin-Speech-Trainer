@@ -1225,12 +1225,12 @@ function createEmptyTheme(): Theme {
         {toast.visible && (
           <div style={{...styles.toastBanner, backgroundColor: 'var(--rating-again)'}}>{toast.message}</div>
         )}
-        <div style={styles.headerLeft}>
-          <span style={styles.appIcon}>📚</span>
-          <span style={styles.appName}>Mandarin Flash</span>
-        </div>
         <div style={styles.headerRight}>
           <button style={styles.iconButton} onClick={() => setShowDeckSidebar(!showDeckSidebar)} title="Decks">📖</button>
+
+        </div>
+
+        <div style={styles.headerLeft}>
           <button style={styles.iconButton} onClick={() => handleThemeClick()} title="Theme">🎨</button>
           <button style={styles.iconButton} onClick={() => setShowSettings(!showSettings)} title="Settings">⚙️</button>
         </div>

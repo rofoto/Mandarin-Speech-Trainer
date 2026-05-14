@@ -121,7 +121,7 @@ export const DEFAULT_DARK_FONTS: ThemeFonts = {
 export const DEFAULT_DARK_SIZES: ThemeSizes = {
   cardFrontHanzi: 120,
   cardFrontPinyin: 48,
-  cardBackHanzi: 24,
+  cardBackHanzi: 40,
   cardBackPinyin: 54,
   cardBackExtra: 14,
   toneLabel: 10,
@@ -181,7 +181,7 @@ export const DEFAULT_LIGHT_FONTS: ThemeFonts = {
 export const DEFAULT_LIGHT_SIZES: ThemeSizes = {
   cardFrontHanzi: 120,
   cardFrontPinyin: 48,
-  cardBackHanzi: 24,
+  cardBackHanzi: 40,
   cardBackPinyin: 54,
   cardBackExtra: 14,
   toneLabel: 10,
@@ -241,7 +241,7 @@ export const DEFAULT_SEPIA_FONTS: ThemeFonts = {
 export const DEFAULT_SEPIA_SIZES: ThemeSizes = {
   cardFrontHanzi: 120,
   cardFrontPinyin: 48,
-  cardBackHanzi: 24,
+  cardBackHanzi: 40,
   cardBackPinyin: 54,
   cardBackExtra: 14,
   toneLabel: 10,
@@ -301,7 +301,7 @@ export const DEFAULT_HIGH_CONTRAST_FONTS: ThemeFonts = {
 export const DEFAULT_HIGH_CONTRAST_SIZES: ThemeSizes = {
   cardFrontHanzi: 120,
   cardFrontPinyin: 48,
-  cardBackHanzi: 24,
+  cardBackHanzi: 40,
   cardBackPinyin: 54,
   cardBackExtra: 14,
   toneLabel: 10,
