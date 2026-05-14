@@ -48,11 +48,22 @@ export interface ThemeFonts {
   mono: string;
 }
 
+export interface ThemeSizes {
+  cardFrontHanzi: number;
+  cardFrontPinyin: number;
+  cardBackHanzi: number;
+  cardBackPinyin: number;
+  cardBackExtra: number;
+  toneLabel: number;
+  resultScore: number;
+}
+
 export interface Theme {
   id: string;
   name: string;
   colors: ThemeColors;
   fonts: ThemeFonts;
+  sizes: ThemeSizes;
   isDark: boolean;
   isCustom: boolean;
 }
@@ -107,6 +118,16 @@ export const DEFAULT_DARK_FONTS: ThemeFonts = {
   mono: "'Fira Code', 'Cascadia Code', 'Consolas', monospace",
 };
 
+export const DEFAULT_DARK_SIZES: ThemeSizes = {
+  cardFrontHanzi: 120,
+  cardFrontPinyin: 48,
+  cardBackHanzi: 24,
+  cardBackPinyin: 54,
+  cardBackExtra: 14,
+  toneLabel: 10,
+  resultScore: 48,
+};
+
 export const DEFAULT_LIGHT_COLORS: ThemeColors = {
   bgPrimary: '#f5f5f5',
   bgSurface: '#ffffff',
@@ -155,6 +176,16 @@ export const DEFAULT_LIGHT_FONTS: ThemeFonts = {
   pinyin: "'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif",
   mandarin: "'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'SimHei', sans-serif",
   mono: "'Fira Code', 'Cascadia Code', 'Consolas', monospace",
+};
+
+export const DEFAULT_LIGHT_SIZES: ThemeSizes = {
+  cardFrontHanzi: 120,
+  cardFrontPinyin: 48,
+  cardBackHanzi: 24,
+  cardBackPinyin: 54,
+  cardBackExtra: 14,
+  toneLabel: 10,
+  resultScore: 48,
 };
 
 export const DEFAULT_SEPIA_COLORS: ThemeColors = {
@@ -207,6 +238,16 @@ export const DEFAULT_SEPIA_FONTS: ThemeFonts = {
   mono: "'Fira Code', 'Cascadia Code', 'Consolas', monospace",
 };
 
+export const DEFAULT_SEPIA_SIZES: ThemeSizes = {
+  cardFrontHanzi: 120,
+  cardFrontPinyin: 48,
+  cardBackHanzi: 24,
+  cardBackPinyin: 54,
+  cardBackExtra: 14,
+  toneLabel: 10,
+  resultScore: 48,
+};
+
 export const DEFAULT_HIGH_CONTRAST_COLORS: ThemeColors = {
   bgPrimary: '#000000',
   bgSurface: '#0a0a0a',
@@ -257,12 +298,23 @@ export const DEFAULT_HIGH_CONTRAST_FONTS: ThemeFonts = {
   mono: "'Consolas', 'Courier New', monospace",
 };
 
+export const DEFAULT_HIGH_CONTRAST_SIZES: ThemeSizes = {
+  cardFrontHanzi: 120,
+  cardFrontPinyin: 48,
+  cardBackHanzi: 24,
+  cardBackPinyin: 54,
+  cardBackExtra: 14,
+  toneLabel: 10,
+  resultScore: 48,
+};
+
 export const BUILTIN_THEMES: Theme[] = [
   {
     id: 'dark',
     name: 'Dark',
     colors: { ...DEFAULT_DARK_COLORS },
     fonts: { ...DEFAULT_DARK_FONTS },
+    sizes: { ...DEFAULT_DARK_SIZES },
     isDark: true,
     isCustom: false,
   },
@@ -271,6 +323,7 @@ export const BUILTIN_THEMES: Theme[] = [
     name: 'Light',
     colors: { ...DEFAULT_LIGHT_COLORS },
     fonts: { ...DEFAULT_LIGHT_FONTS },
+    sizes: { ...DEFAULT_LIGHT_SIZES },
     isDark: false,
     isCustom: false,
   },
@@ -279,6 +332,7 @@ export const BUILTIN_THEMES: Theme[] = [
     name: 'Sepia',
     colors: { ...DEFAULT_SEPIA_COLORS },
     fonts: { ...DEFAULT_SEPIA_FONTS },
+    sizes: { ...DEFAULT_SEPIA_SIZES },
     isDark: false,
     isCustom: false,
   },
@@ -287,6 +341,7 @@ export const BUILTIN_THEMES: Theme[] = [
     name: 'High Contrast',
     colors: { ...DEFAULT_HIGH_CONTRAST_COLORS },
     fonts: { ...DEFAULT_HIGH_CONTRAST_FONTS },
+    sizes: { ...DEFAULT_HIGH_CONTRAST_SIZES },
     isDark: true,
     isCustom: false,
   },
@@ -331,7 +386,7 @@ export const SYSTEM_FONTS = [
 
 export function getThemeById(id: string, customThemes: Theme[] = []): Theme | null {
   const builtin = BUILTIN_THEMES.find(t => t.id === id);
-  if (builtin) return { ...builtin, colors: { ...builtin.colors }, fonts: { ...builtin.fonts } };
+  if (builtin) return { ...builtin, colors: { ...builtin.colors }, fonts: { ...builtin.fonts }, sizes: { ...builtin.sizes } };
   const custom = customThemes.find(t => t.id === id);
   if (custom) return { ...custom, colors: { ...custom.colors }, fonts: { ...custom.fonts } };
   return null;

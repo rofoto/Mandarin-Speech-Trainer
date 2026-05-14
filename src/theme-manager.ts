@@ -66,9 +66,9 @@ export class ThemeManager {
   async getThemeById(id: string): Promise<Theme | null> {
     const raw = await (window as any).electronAPI.getThemeById(id);
     if (!raw) return null;
-    if (raw.colors && raw.fonts) return raw as Theme;
+    if (raw.colors && raw.fonts && raw.sizes) return raw as Theme;
     const builtin = BUILTIN_THEMES.find(t => t.id === id);
-    if (builtin) return { ...builtin, colors: { ...builtin.colors }, fonts: { ...builtin.fonts } };
+    if (builtin) return { ...builtin, colors: { ...builtin.colors }, fonts: { ...builtin.fonts }, sizes: { ...builtin.sizes } };
     return null;
   }
 
@@ -139,11 +139,21 @@ export class ThemeManager {
     // Link
     vars['--link-color'] = c.linkColor;
 
-    // Fonts
+    // Font families
     vars['--font-english'] = theme.fonts.english;
     vars['--font-pinyin'] = theme.fonts.pinyin;
     vars['--font-mandarin'] = theme.fonts.mandarin;
     vars['--font-mono'] = theme.fonts.mono;
+
+    // Font sizes
+    const s = theme.sizes;
+    vars['--size-card-front-hanzi'] = `${s.cardFrontHanzi}px`;
+    vars['--size-card-front-pinyin'] = `${s.cardFrontPinyin}px`;
+    vars['--size-card-back-hanzi'] = `${s.cardBackHanzi}px`;
+    vars['--size-card-back-pinyin'] = `${s.cardBackPinyin}px`;
+    vars['--size-card-back-extra'] = `${s.cardBackExtra}px`;
+    vars['--size-tone-label'] = `${s.toneLabel}px`;
+    vars['--size-result-score'] = `${s.resultScore}px`;
 
     return vars;
   }

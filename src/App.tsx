@@ -2,7 +2,7 @@ import * as React from 'react';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import gsap from 'gsap';
 import { pinyin } from 'pinyin-pro';
-import { Theme, BUILTIN_THEMES, SYSTEM_FONTS, DEFAULT_DARK_COLORS, DEFAULT_DARK_FONTS, ThemeColors, ThemeFonts } from './themes';
+import { Theme, BUILTIN_THEMES, SYSTEM_FONTS, DEFAULT_DARK_COLORS, DEFAULT_DARK_FONTS, DEFAULT_DARK_SIZES, ThemeColors, ThemeFonts } from './themes';
 import { themeManager } from './theme-manager';
 
 interface ThemeState {
@@ -1143,6 +1143,7 @@ function App() {
           isCustom: true,
           colors: { ...full.colors },
           fonts: { ...full.fonts },
+          sizes: { ...full.sizes },
         };
         setThemeState(prev => ({ ...prev, customThemeEditor: customTheme, originalTheme: JSON.parse(JSON.stringify(full)) }));
       }
@@ -1175,6 +1176,7 @@ function createEmptyTheme(): Theme {
     name: 'My Theme',
     colors: { ...DEFAULT_DARK_COLORS },
     fonts: { ...DEFAULT_DARK_FONTS },
+    sizes: { ...DEFAULT_DARK_SIZES },
     isDark: true,
     isCustom: true,
   };
@@ -1770,6 +1772,64 @@ function createEmptyTheme(): Theme {
 
                 <div style={styles.settingDivider} />
 
+                <div style={{marginBottom: 16}}>
+                  <label style={styles.settingLabel}>Card Front</label>
+                  <div style={{display: 'flex', flexDirection: 'column', gap: 12}}>
+                    <div>
+                      <label style={{fontSize: 11, color: 'var(--text-secondary)', display: 'block', marginBottom: 4}}>Hanzi ({themeState.customThemeEditor.sizes.cardFrontHanzi}px)</label>
+                      <input type="range" min={8} max={200} step={1} value={themeState.customThemeEditor.sizes.cardFrontHanzi} onChange={e => {
+                        setThemeState(prev => ({ ...prev, customThemeEditor: { ...prev.customThemeEditor!, sizes: { ...prev.customThemeEditor!.sizes, cardFrontHanzi: parseInt(e.target.value) } } }));
+                      }} style={styles.sizeSlider} />
+                    </div>
+                    <div>
+                      <label style={{fontSize: 11, color: 'var(--text-secondary)', display: 'block', marginBottom: 4}}>Pinyin ({themeState.customThemeEditor.sizes.cardFrontPinyin}px)</label>
+                      <input type="range" min={8} max={200} step={1} value={themeState.customThemeEditor.sizes.cardFrontPinyin} onChange={e => {
+                        setThemeState(prev => ({ ...prev, customThemeEditor: { ...prev.customThemeEditor!, sizes: { ...prev.customThemeEditor!.sizes, cardFrontPinyin: parseInt(e.target.value) } } }));
+                      }} style={styles.sizeSlider} />
+                    </div>
+                  </div>
+                </div>
+
+                <div style={styles.settingDivider} />
+
+                <div style={{marginBottom: 16}}>
+                  <label style={styles.settingLabel}>Card Back</label>
+                  <div style={{display: 'flex', flexDirection: 'column', gap: 12}}>
+                    <div>
+                      <label style={{fontSize: 11, color: 'var(--text-secondary)', display: 'block', marginBottom: 4}}>Hanzi ({themeState.customThemeEditor.sizes.cardBackHanzi}px)</label>
+                      <input type="range" min={8} max={200} step={1} value={themeState.customThemeEditor.sizes.cardBackHanzi} onChange={e => {
+                        setThemeState(prev => ({ ...prev, customThemeEditor: { ...prev.customThemeEditor!, sizes: { ...prev.customThemeEditor!.sizes, cardBackHanzi: parseInt(e.target.value) } } }));
+                      }} style={styles.sizeSlider} />
+                    </div>
+                    <div>
+                      <label style={{fontSize: 11, color: 'var(--text-secondary)', display: 'block', marginBottom: 4}}>Pinyin ({themeState.customThemeEditor.sizes.cardBackPinyin}px)</label>
+                      <input type="range" min={8} max={200} step={1} value={themeState.customThemeEditor.sizes.cardBackPinyin} onChange={e => {
+                        setThemeState(prev => ({ ...prev, customThemeEditor: { ...prev.customThemeEditor!, sizes: { ...prev.customThemeEditor!.sizes, cardBackPinyin: parseInt(e.target.value) } } }));
+                      }} style={styles.sizeSlider} />
+                    </div>
+                    <div>
+                      <label style={{fontSize: 11, color: 'var(--text-secondary)', display: 'block', marginBottom: 4}}>Extra Text ({themeState.customThemeEditor.sizes.cardBackExtra}px)</label>
+                      <input type="range" min={8} max={200} step={1} value={themeState.customThemeEditor.sizes.cardBackExtra} onChange={e => {
+                        setThemeState(prev => ({ ...prev, customThemeEditor: { ...prev.customThemeEditor!, sizes: { ...prev.customThemeEditor!.sizes, cardBackExtra: parseInt(e.target.value) } } }));
+                      }} style={styles.sizeSlider} />
+                    </div>
+                    <div>
+                      <label style={{fontSize: 11, color: 'var(--text-secondary)', display: 'block', marginBottom: 4}}>Tone Label ({themeState.customThemeEditor.sizes.toneLabel}px)</label>
+                      <input type="range" min={8} max={200} step={1} value={themeState.customThemeEditor.sizes.toneLabel} onChange={e => {
+                        setThemeState(prev => ({ ...prev, customThemeEditor: { ...prev.customThemeEditor!, sizes: { ...prev.customThemeEditor!.sizes, toneLabel: parseInt(e.target.value) } } }));
+                      }} style={styles.sizeSlider} />
+                    </div>
+                    <div>
+                      <label style={{fontSize: 11, color: 'var(--text-secondary)', display: 'block', marginBottom: 4}}>Result Score ({themeState.customThemeEditor.sizes.resultScore}px)</label>
+                      <input type="range" min={8} max={200} step={1} value={themeState.customThemeEditor.sizes.resultScore} onChange={e => {
+                        setThemeState(prev => ({ ...prev, customThemeEditor: { ...prev.customThemeEditor!, sizes: { ...prev.customThemeEditor!.sizes, resultScore: parseInt(e.target.value) } } }));
+                      }} style={styles.sizeSlider} />
+                    </div>
+                  </div>
+                </div>
+
+                <div style={styles.settingDivider} />
+
                 <div style={{display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 12}}>
                   <div style={{width: 8, height: 8, borderRadius: '50%', background: 'var(--text-warning)'}} />
                   <span style={{fontSize: 12, color: 'var(--text-warning)', fontWeight: 600}}>Unsaved changes</span>
@@ -1974,8 +2034,8 @@ function createEmptyTheme(): Theme {
               transition: 'opacity 0.3s ease',
             }}>
               <div style={styles.cardBackContent}>
-                <div style={{...styles.hanziDisplay, fontSize: 24, fontWeight: 500}}>{currentCard?.front || ''}</div>
-                <div style={{...styles.pinyinDisplay, fontSize: 54, fontWeight: 700}}>{currentCard?.back || ''}</div>
+                <div style={{...styles.hanziDisplay, fontSize: 'var(--size-card-back-hanzi)', fontWeight: 500}}>{currentCard?.front || ''}</div>
+                <div style={{...styles.pinyinDisplay, fontSize: 'var(--size-card-back-pinyin)', fontWeight: 700}}>{currentCard?.back || ''}</div>
                 {currentCard && PINYIN_DATA[currentCard.front] && (
                   <div style={styles.toneVisualization}>
                     {PINYIN_DATA[currentCard.front].tones.map((tone, i) => (
@@ -2127,12 +2187,12 @@ const styles: Record<string, React.CSSProperties> = {
   progressBar: { width: '100%', height: 4, background: 'var(--bg-surface-hover)', borderRadius: 2, overflow: 'hidden' },
   progressFill: { height: '100%', background: 'linear-gradient(90deg, var(--accent-primary), var(--accent-primary-hover))', borderRadius: 2, transition: 'width 0.5s ease' },
   card: { width: '100%', minHeight: 320, background: 'var(--bg-card)', borderRadius: 16, boxShadow: '0 10px 40px rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', cursor: 'pointer', border: '1px solid var(--border-subtle)' },
-  hanziDisplay: { fontSize: 72, fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.2, marginBottom: 16 },
-  pinyinDisplay: { fontSize: 24, color: 'var(--text-accent)', marginBottom: 12, fontWeight: 500 },
+  hanziDisplay: { fontSize: 'var(--size-card-front-hanzi)', fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.2, marginBottom: 16 },
+  pinyinDisplay: { fontSize: 'var(--size-card-front-pinyin)', color: 'var(--text-accent)', marginBottom: 12, fontWeight: 500 },
   cardHint: { fontSize: 14, color: 'var(--text-muted)', marginTop: 20 },
-  toneLabel: { fontSize: 10, color: 'var(--text-secondary)' },
+  toneLabel: { fontSize: 'var(--size-tone-label)', color: 'var(--text-secondary)' },
   resultBadge: { padding: '6px 20px', borderRadius: 20, fontSize: 14, fontWeight: 600, color: '#fff' },
-  resultScore: { fontSize: 48, fontWeight: 700, color: 'var(--text-primary)' },
+  resultScore: { fontSize: 'var(--size-result-score)', fontWeight: 700, color: 'var(--text-primary)' },
   toneBreakdown: { marginTop: 8, padding: '12px 16px', background: 'var(--bg-input)', borderRadius: 10, minWidth: 250 },
   toneBreakdownTitle: { fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 8, textTransform: 'uppercase' as const },
   toneErrorRow: { display: 'flex', justifyContent: 'space-between', fontSize: 13, padding: '4px 0', color: 'var(--text-secondary)' },
@@ -2181,10 +2241,12 @@ const styles: Record<string, React.CSSProperties> = {
   toneVisualization: { display: 'flex', gap: 8, justifyContent: 'center', marginTop: 20 },
   toneBar: { display: 'flex', flexDirection: 'column' as const, alignItems: 'center', gap: 4 },
   toneBarFill: { width: 6, height: 30, borderRadius: 4 },
-  backExtra: { fontSize: 14, color: 'var(--text-secondary)', fontStyle: 'italic', textAlign: 'center' as const, marginTop: 16, maxWidth: 300, margin: '16px auto 0' },
+  backExtra: { fontSize: 'var(--size-card-back-extra)', color: 'var(--text-secondary)', fontStyle: 'italic', textAlign: 'center' as const, marginTop: 16, maxWidth: 300, margin: '16px auto 0' },
   backExtraDivider: { width: 40, height: 1, background: 'var(--border-subtle)', margin: '16px auto 0', border: 'none' },
-  backExtraExpanded: { fontSize: 14, color: 'var(--text-secondary)', fontStyle: 'italic', textAlign: 'center' as const, maxWidth: 300, margin: '16px auto 0' },
+  backExtraExpanded: { fontSize: 'var(--size-card-back-extra)', color: 'var(--text-secondary)', fontStyle: 'italic', textAlign: 'center' as const, maxWidth: 300, margin: '16px auto 0' },
   showMoreLink: { fontSize: 12, color: 'var(--text-accent)', cursor: 'pointer', background: 'none', border: 'none', padding: '4px 8px', marginTop: 8, fontStyle: 'italic' },
+  sizeSlider: { width: '100%', height: 6, borderRadius: 3, appearance: 'none', background: 'var(--bg-input)', outline: 'none', cursor: 'pointer' },
+  sizeSliderThumb: { width: 16, height: 16, borderRadius: '50%', background: 'var(--accent-primary)', cursor: 'pointer', border: '2px solid var(--bg-surface)' },
   resultContainer: { textAlign: 'center' as const, display: 'flex', flexDirection: 'column' as const, alignItems: 'center', gap: 8 },
   ratingContainer: { display: 'flex', gap: 10, marginTop: 8 },
   micContainer: { position: 'fixed' as const, bottom: 32, left: 0, right: 0, display: 'flex', flexDirection: 'column' as const, alignItems: 'center', justifyContent: 'center', zIndex: 10 },
