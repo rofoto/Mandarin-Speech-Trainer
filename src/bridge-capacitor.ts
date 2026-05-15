@@ -327,20 +327,56 @@ export const bridge = {
     | { mode: 'paste' }
     | null
   > => {
-    try {
-      const [handle] = await (window as any).showOpenFilePicker({
-        types: [{
-          description: 'CSV File',
-          accept: { 'text/csv': ['.csv'] },
-        }],
-        multiple: false,
-      });
-      const file = await handle.getFile();
-      const content = await file.text();
-      return { name: file.name, content };
-    } catch {
-      return { mode: 'paste' };
-    }
+    return new Promise(resolve => {
+      let input = (window as any).__mandarinFlashCSVInput;
+      if (!input) {
+        input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.csv,text/csv';
+        input.style.display = 'none';
+        (window as any).__mandarinFlashCSVInput = input;
+        document.body.appendChild(input);
+      }
+
+      const cleanup = () => {
+        input.removeEventListener('change', onChange);
+        input.removeEventListener('error', onError);
+        input.value = '';
+      };
+
+      const onError = () => {
+        cleanup();
+        resolve({ mode: 'paste' });
+      };
+
+      const onChange = () => {
+        const file = input.files?.[0];
+        cleanup();
+        if (!file) {
+          resolve(null);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const content = reader.result as string;
+          resolve({ name: file.name, content });
+        };
+        reader.onerror = () => {
+          resolve({ mode: 'paste' });
+        };
+        reader.readAsText(file);
+      };
+
+      input.addEventListener('change', onChange);
+      input.addEventListener('error', onError, true);
+
+      try {
+        input.click();
+      } catch {
+        cleanup();
+        resolve({ mode: 'paste' });
+      }
+    });
   },
 
   importCSVFromText: async (text: string, fileName: string): Promise<any> => {

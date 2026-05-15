@@ -51441,20 +51441,52 @@ body {
       }
     },
     pickCSVFile: async () => {
-      try {
-        const [handle] = await window.showOpenFilePicker({
-          types: [{
-            description: "CSV File",
-            accept: { "text/csv": [".csv"] }
-          }],
-          multiple: false
-        });
-        const file = await handle.getFile();
-        const content = await file.text();
-        return { name: file.name, content };
-      } catch {
-        return { mode: "paste" };
-      }
+      return new Promise((resolve2) => {
+        let input = window.__mandarinFlashCSVInput;
+        if (!input) {
+          input = document.createElement("input");
+          input.type = "file";
+          input.accept = ".csv,text/csv";
+          input.style.display = "none";
+          window.__mandarinFlashCSVInput = input;
+          document.body.appendChild(input);
+        }
+        const cleanup = () => {
+          input.removeEventListener("change", onChange);
+          input.removeEventListener("error", onError);
+          input.value = "";
+        };
+        const onError = () => {
+          cleanup();
+          resolve2({ mode: "paste" });
+        };
+        const onChange = () => {
+          var _a;
+          const file = (_a = input.files) == null ? void 0 : _a[0];
+          cleanup();
+          if (!file) {
+            resolve2(null);
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => {
+            const content = reader.result;
+            resolve2({ name: file.name, content });
+          };
+          reader.onerror = () => {
+            resolve2({ mode: "paste" });
+          };
+          reader.readAsText(file);
+        };
+        input.addEventListener("change", onChange);
+        input.addEventListener("error", onError, true);
+        try {
+          input.click();
+        } catch {
+          cleanup();
+          resolve2({ mode: "paste" });
+        }
+      });
     },
     importCSVFromText: async (text, fileName) => {
       try {
