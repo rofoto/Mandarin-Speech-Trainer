@@ -1,7 +1,7 @@
 {
   "appId": "com.mandarinflash.app",
   "appName": "Mandarin Flash",
-  "webDir": "dist",
+  "webDir": "android-web",
   "server": {
     "androidScheme": "https"
   },

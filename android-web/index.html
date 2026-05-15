@@ -2,17 +2,116 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Mandarin Flash</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #0f0f1a;
-      color: #e0e0e0;
-      overflow: hidden;
+
+    :root {
+      /* Background tokens */
+      --bg-primary: #0f0f1a;
+      --bg-surface: #1a1a2e;
+      --bg-surface-hover: #2a2a4a;
+      --bg-input: #0f0f1a;
+      --bg-overlay: rgba(0,0,0,0.5);
+      --bg-card: #1e1e3a;
+      --bg-card-shadow: rgba(0,0,0,0.4);
+      --bg-progress: #2a2a4a;
+      --bg-success: #052e16;
+      --bg-warning: #1a1a2e;
+      --bg-danger: #2e0505;
+      --bg-gradient-start: #0f0f1a;
+      --bg-gradient-end: #1a1a3e;
+
+      /* Border tokens */
+      --border-subtle: #2a2a4a;
+      --border-accent: #4f46e5;
+
+      /* Text tokens */
+      --text-primary: #e0e0e0;
+      --text-secondary: #888;
+      --text-muted: #666;
+      --text-accent: #60a5fa;
+      --text-success: #34d399;
+      --text-warning: #fbbf24;
+      --text-danger: #f87171;
+
+      /* Accent tokens */
+      --accent-primary: #4f46e5;
+      --accent-primary-hover: #6366f1;
+      --accent-primary-active: #7c3aed;
+      --accent-secondary: #818cf8;
+
+      /* Tone colors */
+      --tone-1: #60a5fa;
+      --tone-2: #34d399;
+      --tone-3: #fbbf24;
+      --tone-4: #f87171;
+
+      /* Shadow tokens */
+      --box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      --box-shadow-card: 0 10px 40px rgba(0,0,0,0.4);
+      --box-shadow-menu: 0 8px 24px rgba(0,0,0,0.4);
+      --mic-shadow: rgba(79,70,229,0.4);
+
+      /* Mic tokens */
+      --mic-bg: #4f46e5;
+      --mic-bg-active: #6366f1;
+
+      /* Rating tokens */
+      --rating-again: #dc2626;
+      --rating-hard: #d97706;
+      --rating-good: #059669;
+      --rating-easy: #2563eb;
+
+      /* Code tokens */
+      --code-bg: #0f0f1a;
+      --code-text: #4f46e5;
+
+      /* Link */
+      --link-color: #60a5fa;
+
+      /* Font families */
+      --font-english: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-pinyin: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mandarin: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'SimHei', sans-serif;
+      --font-mono: 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+
+      /* Font sizes */
+      --size-card-front-hanzi: 120px;
+      --size-card-front-pinyin: 48px;
+      --size-card-back-hanzi: 40px;
+      --size-card-back-pinyin: 54px;
+      --size-card-back-extra: 14px;
+      --size-tone-label: 10px;
+      --size-result-score: 48px;
     }
-    #root { width: 100vw; height: 100vh; }
+
+    body {
+      font-family: var(--font-english);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      overflow: hidden;
+      overscroll-behavior: none;
+      /* Safe area insets for notch/dynamic island phones */
+      padding:
+        env(safe-area-inset-top, 0px)
+        env(safe-area-inset-right, 0px)
+        env(safe-area-inset-bottom, 0px)
+        env(safe-area-inset-left, 0px);
+    }
+
+    .font-mandarin { font-family: var(--font-mandarin); }
+    .font-pinyin { font-family: var(--font-pinyin); }
+    .font-mono { font-family: var(--font-mono); }
+
+    #root {
+      width: 100vw;
+      width: 100dvw;
+      height: 100vh;
+      height: 100dvh;
+      height: 100svh;
+    }
   </style>
 </head>
 <body>

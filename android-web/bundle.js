@@ -5,8 +5,15 @@
   var __getOwnPropNames = Object.getOwnPropertyNames;
   var __getProtoOf = Object.getPrototypeOf;
   var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __esm = (fn, res) => function __init() {
+    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  };
   var __commonJS = (cb2, mod) => function __require() {
     return mod || (0, cb2[__getOwnPropNames(cb2)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  };
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
   };
   var __copyProps = (to, from, except, desc) => {
     if (from && typeof from === "object" || typeof from === "function") {
@@ -245,14 +252,14 @@
         function isValidElement(object) {
           return "object" === typeof object && null !== object && object.$$typeof === REACT_ELEMENT_TYPE;
         }
-        function escape(key) {
+        function escape2(key) {
           var escaperLookup = { "=": "=0", ":": "=2" };
           return "$" + key.replace(/[=:]/g, function(match) {
             return escaperLookup[match];
           });
         }
         function getElementKey(element, index) {
-          return "object" === typeof element && null !== element && null != element.key ? (checkKeyStringCoercion(element.key), escape("" + element.key)) : index.toString(36);
+          return "object" === typeof element && null !== element && null != element.key ? (checkKeyStringCoercion(element.key), escape2("" + element.key)) : index.toString(36);
         }
         function resolveThenable(thenable) {
           switch (thenable.status) {
@@ -449,21 +456,21 @@
           );
           actScopeDepth = prevActScopeDepth;
         }
-        function recursivelyFlushAsyncActWork(returnValue, resolve, reject) {
+        function recursivelyFlushAsyncActWork(returnValue, resolve2, reject) {
           var queue = ReactSharedInternals.actQueue;
           if (null !== queue)
             if (0 !== queue.length)
               try {
                 flushActQueue(queue);
                 enqueueTask(function() {
-                  return recursivelyFlushAsyncActWork(returnValue, resolve, reject);
+                  return recursivelyFlushAsyncActWork(returnValue, resolve2, reject);
                 });
                 return;
               } catch (error) {
                 ReactSharedInternals.thrownErrors.push(error);
               }
             else ReactSharedInternals.actQueue = null;
-          0 < ReactSharedInternals.thrownErrors.length ? (queue = aggregateErrors(ReactSharedInternals.thrownErrors), ReactSharedInternals.thrownErrors.length = 0, reject(queue)) : resolve(returnValue);
+          0 < ReactSharedInternals.thrownErrors.length ? (queue = aggregateErrors(ReactSharedInternals.thrownErrors), ReactSharedInternals.thrownErrors.length = 0, reject(queue)) : resolve2(returnValue);
         }
         function flushActQueue(queue) {
           if (!isFlushing) {
@@ -650,7 +657,7 @@
               ));
             });
             return {
-              then: function(resolve, reject) {
+              then: function(resolve2, reject) {
                 didAwaitActCall = true;
                 thenable.then(
                   function(returnValue) {
@@ -660,7 +667,7 @@
                         flushActQueue(queue), enqueueTask(function() {
                           return recursivelyFlushAsyncActWork(
                             returnValue,
-                            resolve,
+                            resolve2,
                             reject
                           );
                         });
@@ -674,7 +681,7 @@
                         ReactSharedInternals.thrownErrors.length = 0;
                         reject(_thrownError);
                       }
-                    } else resolve(returnValue);
+                    } else resolve2(returnValue);
                   },
                   function(error) {
                     popActScope(prevActQueue, prevActScopeDepth);
@@ -696,15 +703,15 @@
           if (0 < ReactSharedInternals.thrownErrors.length)
             throw callback = aggregateErrors(ReactSharedInternals.thrownErrors), ReactSharedInternals.thrownErrors.length = 0, callback;
           return {
-            then: function(resolve, reject) {
+            then: function(resolve2, reject) {
               didAwaitActCall = true;
               0 === prevActScopeDepth ? (ReactSharedInternals.actQueue = queue, enqueueTask(function() {
                 return recursivelyFlushAsyncActWork(
                   returnValue$jscomp$0,
-                  resolve,
+                  resolve2,
                   reject
                 );
-              })) : resolve(returnValue$jscomp$0);
+              })) : resolve2(returnValue$jscomp$0);
             }
           };
         };
@@ -5651,8 +5658,8 @@
             currentEntangledActionThenable = {
               status: "pending",
               value: void 0,
-              then: function(resolve) {
-                entangledListeners.push(resolve);
+              then: function(resolve2) {
+                entangledListeners.push(resolve2);
               }
             };
           }
@@ -5675,8 +5682,8 @@
             status: "pending",
             value: null,
             reason: null,
-            then: function(resolve) {
-              listeners.push(resolve);
+            then: function(resolve2) {
+              listeners.push(resolve2);
             }
           };
           thenable.then(
@@ -17630,8 +17637,8 @@
                 _instance = (hoistableRoot.ownerDocument || hoistableRoot).createElement("link");
                 markNodeAsHoistable(_instance);
                 var linkInstance = _instance;
-                linkInstance._p = new Promise(function(resolve, reject) {
-                  linkInstance.onload = resolve;
+                linkInstance._p = new Promise(function(resolve2, reject) {
+                  linkInstance.onload = resolve2;
                   linkInstance.onerror = reject;
                 });
                 setInitialProperties(_instance, "link", instance);
@@ -17811,8 +17818,8 @@
               instance = instance.createElement("link");
               markNodeAsHoistable(instance);
               var linkInstance = instance;
-              linkInstance._p = new Promise(function(resolve, reject) {
-                linkInstance.onload = resolve;
+              linkInstance._p = new Promise(function(resolve2, reject) {
+                linkInstance.onload = resolve2;
                 linkInstance.onerror = reject;
               });
               setInitialProperties(instance, "link", props);
@@ -18457,8 +18464,8 @@
           function handleNavigate(event) {
             event.canIntercept && "react-transition" === event.info && event.intercept({
               handler: function() {
-                return new Promise(function(resolve) {
-                  return pendingResolve = resolve;
+                return new Promise(function(resolve2) {
+                  return pendingResolve = resolve2;
                 });
               },
               focusReset: "manual",
@@ -21167,8 +21174,8 @@
                   var link = resource = ownerDocument.createElement("link");
                   markNodeAsHoistable(link);
                   setInitialProperties(link, "link", href);
-                  link._p = new Promise(function(resolve, reject) {
-                    link.onload = resolve;
+                  link._p = new Promise(function(resolve2, reject) {
+                    link.onload = resolve2;
                     link.onerror = reject;
                   });
                   link.addEventListener("load", function() {
@@ -21718,7 +21725,1192 @@
     }
   });
 
-  // src/index.tsx
+  // node_modules/@capacitor/core/dist/index.js
+  var ExceptionCode, CapacitorException, getPlatformId, createCapacitor, initCapacitorGlobal, Capacitor, registerPlugin, WebPlugin, encode, decode, CapacitorCookiesPluginWeb, CapacitorCookies, readBlobAsBase64, normalizeHttpHeaders, buildUrlParams, buildRequestInit, CapacitorHttpPluginWeb, CapacitorHttp, SystemBarsStyle, SystemBarType, SystemBarsPluginWeb, SystemBars;
+  var init_dist = __esm({
+    "node_modules/@capacitor/core/dist/index.js"() {
+      (function(ExceptionCode2) {
+        ExceptionCode2["Unimplemented"] = "UNIMPLEMENTED";
+        ExceptionCode2["Unavailable"] = "UNAVAILABLE";
+      })(ExceptionCode || (ExceptionCode = {}));
+      CapacitorException = class extends Error {
+        constructor(message, code, data) {
+          super(message);
+          this.message = message;
+          this.code = code;
+          this.data = data;
+        }
+      };
+      getPlatformId = (win) => {
+        var _a, _b;
+        if (win === null || win === void 0 ? void 0 : win.androidBridge) {
+          return "android";
+        } else if ((_b = (_a = win === null || win === void 0 ? void 0 : win.webkit) === null || _a === void 0 ? void 0 : _a.messageHandlers) === null || _b === void 0 ? void 0 : _b.bridge) {
+          return "ios";
+        } else {
+          return "web";
+        }
+      };
+      createCapacitor = (win) => {
+        const capCustomPlatform = win.CapacitorCustomPlatform || null;
+        const cap = win.Capacitor || {};
+        const Plugins = cap.Plugins = cap.Plugins || {};
+        const getPlatform = () => {
+          return capCustomPlatform !== null ? capCustomPlatform.name : getPlatformId(win);
+        };
+        const isNativePlatform = () => getPlatform() !== "web";
+        const isPluginAvailable = (pluginName) => {
+          const plugin = registeredPlugins.get(pluginName);
+          if (plugin === null || plugin === void 0 ? void 0 : plugin.platforms.has(getPlatform())) {
+            return true;
+          }
+          if (getPluginHeader(pluginName)) {
+            return true;
+          }
+          return false;
+        };
+        const getPluginHeader = (pluginName) => {
+          var _a;
+          return (_a = cap.PluginHeaders) === null || _a === void 0 ? void 0 : _a.find((h) => h.name === pluginName);
+        };
+        const handleError = (err) => win.console.error(err);
+        const registeredPlugins = /* @__PURE__ */ new Map();
+        const registerPlugin2 = (pluginName, jsImplementations = {}) => {
+          const registeredPlugin = registeredPlugins.get(pluginName);
+          if (registeredPlugin) {
+            console.warn(`Capacitor plugin "${pluginName}" already registered. Cannot register plugins twice.`);
+            return registeredPlugin.proxy;
+          }
+          const platform = getPlatform();
+          const pluginHeader = getPluginHeader(pluginName);
+          let jsImplementation;
+          const loadPluginImplementation = async () => {
+            if (!jsImplementation && platform in jsImplementations) {
+              jsImplementation = typeof jsImplementations[platform] === "function" ? jsImplementation = await jsImplementations[platform]() : jsImplementation = jsImplementations[platform];
+            } else if (capCustomPlatform !== null && !jsImplementation && "web" in jsImplementations) {
+              jsImplementation = typeof jsImplementations["web"] === "function" ? jsImplementation = await jsImplementations["web"]() : jsImplementation = jsImplementations["web"];
+            }
+            return jsImplementation;
+          };
+          const createPluginMethod = (impl, prop) => {
+            var _a, _b;
+            if (pluginHeader) {
+              const methodHeader = pluginHeader === null || pluginHeader === void 0 ? void 0 : pluginHeader.methods.find((m) => prop === m.name);
+              if (methodHeader) {
+                if (methodHeader.rtype === "promise") {
+                  return (options) => cap.nativePromise(pluginName, prop.toString(), options);
+                } else {
+                  return (options, callback) => cap.nativeCallback(pluginName, prop.toString(), options, callback);
+                }
+              } else if (impl) {
+                return (_a = impl[prop]) === null || _a === void 0 ? void 0 : _a.bind(impl);
+              }
+            } else if (impl) {
+              return (_b = impl[prop]) === null || _b === void 0 ? void 0 : _b.bind(impl);
+            } else {
+              throw new CapacitorException(`"${pluginName}" plugin is not implemented on ${platform}`, ExceptionCode.Unimplemented);
+            }
+          };
+          const createPluginMethodWrapper = (prop) => {
+            let remove;
+            const wrapper = (...args) => {
+              const p = loadPluginImplementation().then((impl) => {
+                const fn = createPluginMethod(impl, prop);
+                if (fn) {
+                  const p2 = fn(...args);
+                  remove = p2 === null || p2 === void 0 ? void 0 : p2.remove;
+                  return p2;
+                } else {
+                  throw new CapacitorException(`"${pluginName}.${prop}()" is not implemented on ${platform}`, ExceptionCode.Unimplemented);
+                }
+              });
+              if (prop === "addListener") {
+                p.remove = async () => remove();
+              }
+              return p;
+            };
+            wrapper.toString = () => `${prop.toString()}() { [capacitor code] }`;
+            Object.defineProperty(wrapper, "name", {
+              value: prop,
+              writable: false,
+              configurable: false
+            });
+            return wrapper;
+          };
+          const addListener = createPluginMethodWrapper("addListener");
+          const removeListener = createPluginMethodWrapper("removeListener");
+          const addListenerNative = (eventName, callback) => {
+            const call = addListener({ eventName }, callback);
+            const remove = async () => {
+              const callbackId = await call;
+              removeListener({
+                eventName,
+                callbackId
+              }, callback);
+            };
+            const p = new Promise((resolve2) => call.then(() => resolve2({ remove })));
+            p.remove = async () => {
+              console.warn(`Using addListener() without 'await' is deprecated.`);
+              await remove();
+            };
+            return p;
+          };
+          const proxy = new Proxy({}, {
+            get(_, prop) {
+              switch (prop) {
+                // https://github.com/facebook/react/issues/20030
+                case "$$typeof":
+                  return void 0;
+                case "toJSON":
+                  return () => ({});
+                case "addListener":
+                  return pluginHeader ? addListenerNative : addListener;
+                case "removeListener":
+                  return removeListener;
+                default:
+                  return createPluginMethodWrapper(prop);
+              }
+            }
+          });
+          Plugins[pluginName] = proxy;
+          registeredPlugins.set(pluginName, {
+            name: pluginName,
+            proxy,
+            platforms: /* @__PURE__ */ new Set([...Object.keys(jsImplementations), ...pluginHeader ? [platform] : []])
+          });
+          return proxy;
+        };
+        if (!cap.convertFileSrc) {
+          cap.convertFileSrc = (filePath) => filePath;
+        }
+        cap.getPlatform = getPlatform;
+        cap.handleError = handleError;
+        cap.isNativePlatform = isNativePlatform;
+        cap.isPluginAvailable = isPluginAvailable;
+        cap.registerPlugin = registerPlugin2;
+        cap.Exception = CapacitorException;
+        cap.DEBUG = !!cap.DEBUG;
+        cap.isLoggingEnabled = !!cap.isLoggingEnabled;
+        return cap;
+      };
+      initCapacitorGlobal = (win) => win.Capacitor = createCapacitor(win);
+      Capacitor = /* @__PURE__ */ initCapacitorGlobal(typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : {});
+      registerPlugin = Capacitor.registerPlugin;
+      WebPlugin = class {
+        constructor() {
+          this.listeners = {};
+          this.retainedEventArguments = {};
+          this.windowListeners = {};
+        }
+        addListener(eventName, listenerFunc) {
+          let firstListener = false;
+          const listeners = this.listeners[eventName];
+          if (!listeners) {
+            this.listeners[eventName] = [];
+            firstListener = true;
+          }
+          this.listeners[eventName].push(listenerFunc);
+          const windowListener = this.windowListeners[eventName];
+          if (windowListener && !windowListener.registered) {
+            this.addWindowListener(windowListener);
+          }
+          if (firstListener) {
+            this.sendRetainedArgumentsForEvent(eventName);
+          }
+          const remove = async () => this.removeListener(eventName, listenerFunc);
+          const p = Promise.resolve({ remove });
+          return p;
+        }
+        async removeAllListeners() {
+          this.listeners = {};
+          for (const listener in this.windowListeners) {
+            this.removeWindowListener(this.windowListeners[listener]);
+          }
+          this.windowListeners = {};
+        }
+        notifyListeners(eventName, data, retainUntilConsumed) {
+          const listeners = this.listeners[eventName];
+          if (!listeners) {
+            if (retainUntilConsumed) {
+              let args = this.retainedEventArguments[eventName];
+              if (!args) {
+                args = [];
+              }
+              args.push(data);
+              this.retainedEventArguments[eventName] = args;
+            }
+            return;
+          }
+          listeners.forEach((listener) => listener(data));
+        }
+        hasListeners(eventName) {
+          var _a;
+          return !!((_a = this.listeners[eventName]) === null || _a === void 0 ? void 0 : _a.length);
+        }
+        registerWindowListener(windowEventName, pluginEventName) {
+          this.windowListeners[pluginEventName] = {
+            registered: false,
+            windowEventName,
+            pluginEventName,
+            handler: (event) => {
+              this.notifyListeners(pluginEventName, event);
+            }
+          };
+        }
+        unimplemented(msg = "not implemented") {
+          return new Capacitor.Exception(msg, ExceptionCode.Unimplemented);
+        }
+        unavailable(msg = "not available") {
+          return new Capacitor.Exception(msg, ExceptionCode.Unavailable);
+        }
+        async removeListener(eventName, listenerFunc) {
+          const listeners = this.listeners[eventName];
+          if (!listeners) {
+            return;
+          }
+          const index = listeners.indexOf(listenerFunc);
+          this.listeners[eventName].splice(index, 1);
+          if (!this.listeners[eventName].length) {
+            this.removeWindowListener(this.windowListeners[eventName]);
+          }
+        }
+        addWindowListener(handle) {
+          window.addEventListener(handle.windowEventName, handle.handler);
+          handle.registered = true;
+        }
+        removeWindowListener(handle) {
+          if (!handle) {
+            return;
+          }
+          window.removeEventListener(handle.windowEventName, handle.handler);
+          handle.registered = false;
+        }
+        sendRetainedArgumentsForEvent(eventName) {
+          const args = this.retainedEventArguments[eventName];
+          if (!args) {
+            return;
+          }
+          delete this.retainedEventArguments[eventName];
+          args.forEach((arg) => {
+            this.notifyListeners(eventName, arg);
+          });
+        }
+      };
+      encode = (str) => encodeURIComponent(str).replace(/%(2[346B]|5E|60|7C)/g, decodeURIComponent).replace(/[()]/g, escape);
+      decode = (str) => str.replace(/(%[\dA-F]{2})+/gi, decodeURIComponent);
+      CapacitorCookiesPluginWeb = class extends WebPlugin {
+        async getCookies() {
+          const cookies = document.cookie;
+          const cookieMap = {};
+          cookies.split(";").forEach((cookie) => {
+            if (cookie.length <= 0)
+              return;
+            let [key, value] = cookie.replace(/=/, "CAP_COOKIE").split("CAP_COOKIE");
+            key = decode(key).trim();
+            value = decode(value).trim();
+            cookieMap[key] = value;
+          });
+          return cookieMap;
+        }
+        async setCookie(options) {
+          try {
+            const encodedKey = encode(options.key);
+            const encodedValue = encode(options.value);
+            const expires = options.expires ? `; expires=${options.expires.replace("expires=", "")}` : "";
+            const path = (options.path || "/").replace("path=", "");
+            const domain = options.url != null && options.url.length > 0 ? `domain=${options.url}` : "";
+            document.cookie = `${encodedKey}=${encodedValue || ""}${expires}; path=${path}; ${domain};`;
+          } catch (error) {
+            return Promise.reject(error);
+          }
+        }
+        async deleteCookie(options) {
+          try {
+            document.cookie = `${options.key}=; Max-Age=0`;
+          } catch (error) {
+            return Promise.reject(error);
+          }
+        }
+        async clearCookies() {
+          try {
+            const cookies = document.cookie.split(";") || [];
+            for (const cookie of cookies) {
+              document.cookie = cookie.replace(/^ +/, "").replace(/=.*/, `=;expires=${(/* @__PURE__ */ new Date()).toUTCString()};path=/`);
+            }
+          } catch (error) {
+            return Promise.reject(error);
+          }
+        }
+        async clearAllCookies() {
+          try {
+            await this.clearCookies();
+          } catch (error) {
+            return Promise.reject(error);
+          }
+        }
+      };
+      CapacitorCookies = registerPlugin("CapacitorCookies", {
+        web: () => new CapacitorCookiesPluginWeb()
+      });
+      readBlobAsBase64 = async (blob) => new Promise((resolve2, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const base64String = reader.result;
+          resolve2(base64String.indexOf(",") >= 0 ? base64String.split(",")[1] : base64String);
+        };
+        reader.onerror = (error) => reject(error);
+        reader.readAsDataURL(blob);
+      });
+      normalizeHttpHeaders = (headers = {}) => {
+        const originalKeys = Object.keys(headers);
+        const loweredKeys = Object.keys(headers).map((k) => k.toLocaleLowerCase());
+        const normalized = loweredKeys.reduce((acc, key, index) => {
+          acc[key] = headers[originalKeys[index]];
+          return acc;
+        }, {});
+        return normalized;
+      };
+      buildUrlParams = (params, shouldEncode = true) => {
+        if (!params)
+          return null;
+        const output = Object.entries(params).reduce((accumulator, entry) => {
+          const [key, value] = entry;
+          let encodedValue;
+          let item;
+          if (Array.isArray(value)) {
+            item = "";
+            value.forEach((str) => {
+              encodedValue = shouldEncode ? encodeURIComponent(str) : str;
+              item += `${key}=${encodedValue}&`;
+            });
+            item.slice(0, -1);
+          } else {
+            encodedValue = shouldEncode ? encodeURIComponent(value) : value;
+            item = `${key}=${encodedValue}`;
+          }
+          return `${accumulator}&${item}`;
+        }, "");
+        return output.substr(1);
+      };
+      buildRequestInit = (options, extra = {}) => {
+        const output = Object.assign({ method: options.method || "GET", headers: options.headers }, extra);
+        const headers = normalizeHttpHeaders(options.headers);
+        const type = headers["content-type"] || "";
+        if (typeof options.data === "string") {
+          output.body = options.data;
+        } else if (type.includes("application/x-www-form-urlencoded")) {
+          const params = new URLSearchParams();
+          for (const [key, value] of Object.entries(options.data || {})) {
+            params.set(key, value);
+          }
+          output.body = params.toString();
+        } else if (type.includes("multipart/form-data") || options.data instanceof FormData) {
+          const form = new FormData();
+          if (options.data instanceof FormData) {
+            options.data.forEach((value, key) => {
+              form.append(key, value);
+            });
+          } else {
+            for (const key of Object.keys(options.data)) {
+              form.append(key, options.data[key]);
+            }
+          }
+          output.body = form;
+          const headers2 = new Headers(output.headers);
+          headers2.delete("content-type");
+          output.headers = headers2;
+        } else if (type.includes("application/json") || typeof options.data === "object") {
+          output.body = JSON.stringify(options.data);
+        }
+        return output;
+      };
+      CapacitorHttpPluginWeb = class extends WebPlugin {
+        /**
+         * Perform an Http request given a set of options
+         * @param options Options to build the HTTP request
+         */
+        async request(options) {
+          const requestInit = buildRequestInit(options, options.webFetchExtra);
+          const urlParams = buildUrlParams(options.params, options.shouldEncodeUrlParams);
+          const url = urlParams ? `${options.url}?${urlParams}` : options.url;
+          const response = await fetch(url, requestInit);
+          const contentType = response.headers.get("content-type") || "";
+          let { responseType = "text" } = response.ok ? options : {};
+          if (contentType.includes("application/json")) {
+            responseType = "json";
+          }
+          let data;
+          let blob;
+          switch (responseType) {
+            case "arraybuffer":
+            case "blob":
+              blob = await response.blob();
+              data = await readBlobAsBase64(blob);
+              break;
+            case "json":
+              data = await response.json();
+              break;
+            case "document":
+            case "text":
+            default:
+              data = await response.text();
+          }
+          const headers = {};
+          response.headers.forEach((value, key) => {
+            headers[key] = value;
+          });
+          return {
+            data,
+            headers,
+            status: response.status,
+            url: response.url
+          };
+        }
+        /**
+         * Perform an Http GET request given a set of options
+         * @param options Options to build the HTTP request
+         */
+        async get(options) {
+          return this.request(Object.assign(Object.assign({}, options), { method: "GET" }));
+        }
+        /**
+         * Perform an Http POST request given a set of options
+         * @param options Options to build the HTTP request
+         */
+        async post(options) {
+          return this.request(Object.assign(Object.assign({}, options), { method: "POST" }));
+        }
+        /**
+         * Perform an Http PUT request given a set of options
+         * @param options Options to build the HTTP request
+         */
+        async put(options) {
+          return this.request(Object.assign(Object.assign({}, options), { method: "PUT" }));
+        }
+        /**
+         * Perform an Http PATCH request given a set of options
+         * @param options Options to build the HTTP request
+         */
+        async patch(options) {
+          return this.request(Object.assign(Object.assign({}, options), { method: "PATCH" }));
+        }
+        /**
+         * Perform an Http DELETE request given a set of options
+         * @param options Options to build the HTTP request
+         */
+        async delete(options) {
+          return this.request(Object.assign(Object.assign({}, options), { method: "DELETE" }));
+        }
+      };
+      CapacitorHttp = registerPlugin("CapacitorHttp", {
+        web: () => new CapacitorHttpPluginWeb()
+      });
+      (function(SystemBarsStyle2) {
+        SystemBarsStyle2["Dark"] = "DARK";
+        SystemBarsStyle2["Light"] = "LIGHT";
+        SystemBarsStyle2["Default"] = "DEFAULT";
+      })(SystemBarsStyle || (SystemBarsStyle = {}));
+      (function(SystemBarType2) {
+        SystemBarType2["StatusBar"] = "StatusBar";
+        SystemBarType2["NavigationBar"] = "NavigationBar";
+      })(SystemBarType || (SystemBarType = {}));
+      SystemBarsPluginWeb = class extends WebPlugin {
+        async setStyle() {
+          this.unavailable("not available for web");
+        }
+        async setAnimation() {
+          this.unavailable("not available for web");
+        }
+        async show() {
+          this.unavailable("not available for web");
+        }
+        async hide() {
+          this.unavailable("not available for web");
+        }
+      };
+      SystemBars = registerPlugin("SystemBars", {
+        web: () => new SystemBarsPluginWeb()
+      });
+    }
+  });
+
+  // node_modules/@capacitor/preferences/dist/esm/web.js
+  var web_exports = {};
+  __export(web_exports, {
+    PreferencesWeb: () => PreferencesWeb
+  });
+  var PreferencesWeb;
+  var init_web = __esm({
+    "node_modules/@capacitor/preferences/dist/esm/web.js"() {
+      init_dist();
+      PreferencesWeb = class extends WebPlugin {
+        constructor() {
+          super(...arguments);
+          this.group = "CapacitorStorage";
+        }
+        async configure({ group }) {
+          if (typeof group === "string") {
+            this.group = group;
+          }
+        }
+        async get(options) {
+          const value = this.impl.getItem(this.applyPrefix(options.key));
+          return { value };
+        }
+        async set(options) {
+          this.impl.setItem(this.applyPrefix(options.key), options.value);
+        }
+        async remove(options) {
+          this.impl.removeItem(this.applyPrefix(options.key));
+        }
+        async keys() {
+          const keys = this.rawKeys().map((k) => k.substring(this.prefix.length));
+          return { keys };
+        }
+        async clear() {
+          for (const key of this.rawKeys()) {
+            this.impl.removeItem(key);
+          }
+        }
+        async migrate() {
+          var _a;
+          const migrated = [];
+          const existing = [];
+          const oldprefix = "_cap_";
+          const keys = Object.keys(this.impl).filter((k) => k.indexOf(oldprefix) === 0);
+          for (const oldkey of keys) {
+            const key = oldkey.substring(oldprefix.length);
+            const value = (_a = this.impl.getItem(oldkey)) !== null && _a !== void 0 ? _a : "";
+            const { value: currentValue } = await this.get({ key });
+            if (typeof currentValue === "string") {
+              existing.push(key);
+            } else {
+              await this.set({ key, value });
+              migrated.push(key);
+            }
+          }
+          return { migrated, existing };
+        }
+        async removeOld() {
+          const oldprefix = "_cap_";
+          const keys = Object.keys(this.impl).filter((k) => k.indexOf(oldprefix) === 0);
+          for (const oldkey of keys) {
+            this.impl.removeItem(oldkey);
+          }
+        }
+        get impl() {
+          return window.localStorage;
+        }
+        get prefix() {
+          return this.group === "NativeStorage" ? "" : `${this.group}.`;
+        }
+        rawKeys() {
+          return Object.keys(this.impl).filter((k) => k.indexOf(this.prefix) === 0);
+        }
+        applyPrefix(key) {
+          return this.prefix + key;
+        }
+      };
+    }
+  });
+
+  // node_modules/@capacitor/filesystem/dist/esm/definitions.js
+  var Directory, Encoding;
+  var init_definitions = __esm({
+    "node_modules/@capacitor/filesystem/dist/esm/definitions.js"() {
+      (function(Directory2) {
+        Directory2["Documents"] = "DOCUMENTS";
+        Directory2["Data"] = "DATA";
+        Directory2["Library"] = "LIBRARY";
+        Directory2["Cache"] = "CACHE";
+        Directory2["External"] = "EXTERNAL";
+        Directory2["ExternalStorage"] = "EXTERNAL_STORAGE";
+        Directory2["ExternalCache"] = "EXTERNAL_CACHE";
+        Directory2["LibraryNoCloud"] = "LIBRARY_NO_CLOUD";
+        Directory2["Temporary"] = "TEMPORARY";
+      })(Directory || (Directory = {}));
+      (function(Encoding2) {
+        Encoding2["UTF8"] = "utf8";
+        Encoding2["ASCII"] = "ascii";
+        Encoding2["UTF16"] = "utf16";
+      })(Encoding || (Encoding = {}));
+    }
+  });
+
+  // node_modules/@capacitor/filesystem/dist/esm/web.js
+  var web_exports2 = {};
+  __export(web_exports2, {
+    FilesystemWeb: () => FilesystemWeb
+  });
+  function resolve(path) {
+    const posix = path.split("/").filter((item) => item !== ".");
+    const newPosix = [];
+    posix.forEach((item) => {
+      if (item === ".." && newPosix.length > 0 && newPosix[newPosix.length - 1] !== "..") {
+        newPosix.pop();
+      } else {
+        newPosix.push(item);
+      }
+    });
+    return newPosix.join("/");
+  }
+  function isPathParent(parent, children) {
+    parent = resolve(parent);
+    children = resolve(children);
+    const pathsA = parent.split("/");
+    const pathsB = children.split("/");
+    return parent !== children && pathsA.every((value, index) => value === pathsB[index]);
+  }
+  var FilesystemWeb;
+  var init_web2 = __esm({
+    "node_modules/@capacitor/filesystem/dist/esm/web.js"() {
+      init_dist();
+      init_definitions();
+      FilesystemWeb = class _FilesystemWeb extends WebPlugin {
+        constructor() {
+          super(...arguments);
+          this.DB_VERSION = 1;
+          this.DB_NAME = "Disc";
+          this._writeCmds = ["add", "put", "delete"];
+          this.downloadFile = async (options) => {
+            var _a, _b;
+            const requestInit = buildRequestInit(options, options.webFetchExtra);
+            const response = await fetch(options.url, requestInit);
+            let blob;
+            if (!options.progress)
+              blob = await response.blob();
+            else if (!(response === null || response === void 0 ? void 0 : response.body))
+              blob = new Blob();
+            else {
+              const reader = response.body.getReader();
+              let bytes = 0;
+              const chunks = [];
+              const contentType = response.headers.get("content-type");
+              const contentLength = parseInt(response.headers.get("content-length") || "0", 10);
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done)
+                  break;
+                chunks.push(value);
+                bytes += (value === null || value === void 0 ? void 0 : value.length) || 0;
+                const status = {
+                  url: options.url,
+                  bytes,
+                  contentLength
+                };
+                this.notifyListeners("progress", status);
+              }
+              const allChunks = new Uint8Array(bytes);
+              let position = 0;
+              for (const chunk of chunks) {
+                if (typeof chunk === "undefined")
+                  continue;
+                allChunks.set(chunk, position);
+                position += chunk.length;
+              }
+              blob = new Blob([allChunks.buffer], { type: contentType || void 0 });
+            }
+            const result = await this.writeFile({
+              path: options.path,
+              directory: (_a = options.directory) !== null && _a !== void 0 ? _a : void 0,
+              recursive: (_b = options.recursive) !== null && _b !== void 0 ? _b : false,
+              data: blob
+            });
+            return { path: result.uri, blob };
+          };
+        }
+        readFileInChunks(_options, _callback) {
+          throw this.unavailable("Method not implemented.");
+        }
+        async initDb() {
+          if (this._db !== void 0) {
+            return this._db;
+          }
+          if (!("indexedDB" in window)) {
+            throw this.unavailable("This browser doesn't support IndexedDB");
+          }
+          return new Promise((resolve2, reject) => {
+            const request = indexedDB.open(this.DB_NAME, this.DB_VERSION);
+            request.onupgradeneeded = _FilesystemWeb.doUpgrade;
+            request.onsuccess = () => {
+              this._db = request.result;
+              resolve2(request.result);
+            };
+            request.onerror = () => reject(request.error);
+            request.onblocked = () => {
+              console.warn("db blocked");
+            };
+          });
+        }
+        static doUpgrade(event) {
+          const eventTarget = event.target;
+          const db = eventTarget.result;
+          switch (event.oldVersion) {
+            case 0:
+            case 1:
+            default: {
+              if (db.objectStoreNames.contains("FileStorage")) {
+                db.deleteObjectStore("FileStorage");
+              }
+              const store = db.createObjectStore("FileStorage", { keyPath: "path" });
+              store.createIndex("by_folder", "folder");
+            }
+          }
+        }
+        async dbRequest(cmd, args) {
+          const readFlag = this._writeCmds.indexOf(cmd) !== -1 ? "readwrite" : "readonly";
+          return this.initDb().then((conn) => {
+            return new Promise((resolve2, reject) => {
+              const tx = conn.transaction(["FileStorage"], readFlag);
+              const store = tx.objectStore("FileStorage");
+              const req = store[cmd](...args);
+              req.onsuccess = () => resolve2(req.result);
+              req.onerror = () => reject(req.error);
+            });
+          });
+        }
+        async dbIndexRequest(indexName, cmd, args) {
+          const readFlag = this._writeCmds.indexOf(cmd) !== -1 ? "readwrite" : "readonly";
+          return this.initDb().then((conn) => {
+            return new Promise((resolve2, reject) => {
+              const tx = conn.transaction(["FileStorage"], readFlag);
+              const store = tx.objectStore("FileStorage");
+              const index = store.index(indexName);
+              const req = index[cmd](...args);
+              req.onsuccess = () => resolve2(req.result);
+              req.onerror = () => reject(req.error);
+            });
+          });
+        }
+        getPath(directory, uriPath) {
+          const cleanedUriPath = uriPath !== void 0 ? uriPath.replace(/^[/]+|[/]+$/g, "") : "";
+          let fsPath = "";
+          if (directory !== void 0)
+            fsPath += "/" + directory;
+          if (uriPath !== "")
+            fsPath += "/" + cleanedUriPath;
+          return fsPath;
+        }
+        async clear() {
+          const conn = await this.initDb();
+          const tx = conn.transaction(["FileStorage"], "readwrite");
+          const store = tx.objectStore("FileStorage");
+          store.clear();
+        }
+        /**
+         * Read a file from disk
+         * @param options options for the file read
+         * @return a promise that resolves with the read file data result
+         */
+        async readFile(options) {
+          const path = this.getPath(options.directory, options.path);
+          const entry = await this.dbRequest("get", [path]);
+          if (entry === void 0)
+            throw Error("File does not exist.");
+          return { data: entry.content ? entry.content : "" };
+        }
+        /**
+         * Write a file to disk in the specified location on device
+         * @param options options for the file write
+         * @return a promise that resolves with the file write result
+         */
+        async writeFile(options) {
+          const path = this.getPath(options.directory, options.path);
+          let data = options.data;
+          const encoding = options.encoding;
+          const doRecursive = options.recursive;
+          const occupiedEntry = await this.dbRequest("get", [path]);
+          if (occupiedEntry && occupiedEntry.type === "directory")
+            throw Error("The supplied path is a directory.");
+          const parentPath = path.substr(0, path.lastIndexOf("/"));
+          const parentEntry = await this.dbRequest("get", [parentPath]);
+          if (parentEntry === void 0) {
+            const subDirIndex = parentPath.indexOf("/", 1);
+            if (subDirIndex !== -1) {
+              const parentArgPath = parentPath.substr(subDirIndex);
+              await this.mkdir({
+                path: parentArgPath,
+                directory: options.directory,
+                recursive: doRecursive
+              });
+            }
+          }
+          if (!encoding && !(data instanceof Blob)) {
+            data = data.indexOf(",") >= 0 ? data.split(",")[1] : data;
+            if (!this.isBase64String(data))
+              throw Error("The supplied data is not valid base64 content.");
+          }
+          const now = Date.now();
+          const pathObj = {
+            path,
+            folder: parentPath,
+            type: "file",
+            size: data instanceof Blob ? data.size : data.length,
+            ctime: now,
+            mtime: now,
+            content: data
+          };
+          await this.dbRequest("put", [pathObj]);
+          return {
+            uri: pathObj.path
+          };
+        }
+        /**
+         * Append to a file on disk in the specified location on device
+         * @param options options for the file append
+         * @return a promise that resolves with the file write result
+         */
+        async appendFile(options) {
+          const path = this.getPath(options.directory, options.path);
+          let data = options.data;
+          const encoding = options.encoding;
+          const parentPath = path.substr(0, path.lastIndexOf("/"));
+          const now = Date.now();
+          let ctime = now;
+          const occupiedEntry = await this.dbRequest("get", [path]);
+          if (occupiedEntry && occupiedEntry.type === "directory")
+            throw Error("The supplied path is a directory.");
+          const parentEntry = await this.dbRequest("get", [parentPath]);
+          if (parentEntry === void 0) {
+            const subDirIndex = parentPath.indexOf("/", 1);
+            if (subDirIndex !== -1) {
+              const parentArgPath = parentPath.substr(subDirIndex);
+              await this.mkdir({
+                path: parentArgPath,
+                directory: options.directory,
+                recursive: true
+              });
+            }
+          }
+          if (!encoding && !this.isBase64String(data))
+            throw Error("The supplied data is not valid base64 content.");
+          if (occupiedEntry !== void 0) {
+            if (occupiedEntry.content instanceof Blob) {
+              throw Error("The occupied entry contains a Blob object which cannot be appended to.");
+            }
+            if (occupiedEntry.content !== void 0 && !encoding) {
+              data = btoa(atob(occupiedEntry.content) + atob(data));
+            } else {
+              data = occupiedEntry.content + data;
+            }
+            ctime = occupiedEntry.ctime;
+          }
+          const pathObj = {
+            path,
+            folder: parentPath,
+            type: "file",
+            size: data.length,
+            ctime,
+            mtime: now,
+            content: data
+          };
+          await this.dbRequest("put", [pathObj]);
+        }
+        /**
+         * Delete a file from disk
+         * @param options options for the file delete
+         * @return a promise that resolves with the deleted file data result
+         */
+        async deleteFile(options) {
+          const path = this.getPath(options.directory, options.path);
+          const entry = await this.dbRequest("get", [path]);
+          if (entry === void 0)
+            throw Error("File does not exist.");
+          const entries = await this.dbIndexRequest("by_folder", "getAllKeys", [IDBKeyRange.only(path)]);
+          if (entries.length !== 0)
+            throw Error("Folder is not empty.");
+          await this.dbRequest("delete", [path]);
+        }
+        /**
+         * Create a directory.
+         * @param options options for the mkdir
+         * @return a promise that resolves with the mkdir result
+         */
+        async mkdir(options) {
+          const path = this.getPath(options.directory, options.path);
+          const doRecursive = options.recursive;
+          const parentPath = path.substr(0, path.lastIndexOf("/"));
+          const depth = (path.match(/\//g) || []).length;
+          const parentEntry = await this.dbRequest("get", [parentPath]);
+          const occupiedEntry = await this.dbRequest("get", [path]);
+          if (depth === 1)
+            throw Error("Cannot create Root directory");
+          if (occupiedEntry !== void 0)
+            throw Error("Current directory does already exist.");
+          if (!doRecursive && depth !== 2 && parentEntry === void 0)
+            throw Error("Parent directory must exist");
+          if (doRecursive && depth !== 2 && parentEntry === void 0) {
+            const parentArgPath = parentPath.substr(parentPath.indexOf("/", 1));
+            await this.mkdir({
+              path: parentArgPath,
+              directory: options.directory,
+              recursive: doRecursive
+            });
+          }
+          const now = Date.now();
+          const pathObj = {
+            path,
+            folder: parentPath,
+            type: "directory",
+            size: 0,
+            ctime: now,
+            mtime: now
+          };
+          await this.dbRequest("put", [pathObj]);
+        }
+        /**
+         * Remove a directory
+         * @param options the options for the directory remove
+         */
+        async rmdir(options) {
+          const { path, directory, recursive } = options;
+          const fullPath = this.getPath(directory, path);
+          const entry = await this.dbRequest("get", [fullPath]);
+          if (entry === void 0)
+            throw Error("Folder does not exist.");
+          if (entry.type !== "directory")
+            throw Error("Requested path is not a directory");
+          const readDirResult = await this.readdir({ path, directory });
+          if (readDirResult.files.length !== 0 && !recursive)
+            throw Error("Folder is not empty");
+          for (const entry2 of readDirResult.files) {
+            const entryPath = `${path}/${entry2.name}`;
+            const entryObj = await this.stat({ path: entryPath, directory });
+            if (entryObj.type === "file") {
+              await this.deleteFile({ path: entryPath, directory });
+            } else {
+              await this.rmdir({ path: entryPath, directory, recursive });
+            }
+          }
+          await this.dbRequest("delete", [fullPath]);
+        }
+        /**
+         * Return a list of files from the directory (not recursive)
+         * @param options the options for the readdir operation
+         * @return a promise that resolves with the readdir directory listing result
+         */
+        async readdir(options) {
+          const path = this.getPath(options.directory, options.path);
+          const entry = await this.dbRequest("get", [path]);
+          if (options.path !== "" && entry === void 0)
+            throw Error("Folder does not exist.");
+          const entries = await this.dbIndexRequest("by_folder", "getAllKeys", [IDBKeyRange.only(path)]);
+          const files = await Promise.all(entries.map(async (e) => {
+            let subEntry = await this.dbRequest("get", [e]);
+            if (subEntry === void 0) {
+              subEntry = await this.dbRequest("get", [e + "/"]);
+            }
+            return {
+              name: e.substring(path.length + 1),
+              type: subEntry.type,
+              size: subEntry.size,
+              ctime: subEntry.ctime,
+              mtime: subEntry.mtime,
+              uri: subEntry.path
+            };
+          }));
+          return { files };
+        }
+        /**
+         * Return full File URI for a path and directory
+         * @param options the options for the stat operation
+         * @return a promise that resolves with the file stat result
+         */
+        async getUri(options) {
+          const path = this.getPath(options.directory, options.path);
+          let entry = await this.dbRequest("get", [path]);
+          if (entry === void 0) {
+            entry = await this.dbRequest("get", [path + "/"]);
+          }
+          return {
+            uri: (entry === null || entry === void 0 ? void 0 : entry.path) || path
+          };
+        }
+        /**
+         * Return data about a file
+         * @param options the options for the stat operation
+         * @return a promise that resolves with the file stat result
+         */
+        async stat(options) {
+          const path = this.getPath(options.directory, options.path);
+          let entry = await this.dbRequest("get", [path]);
+          if (entry === void 0) {
+            entry = await this.dbRequest("get", [path + "/"]);
+          }
+          if (entry === void 0)
+            throw Error("Entry does not exist.");
+          return {
+            name: entry.path.substring(path.length + 1),
+            type: entry.type,
+            size: entry.size,
+            ctime: entry.ctime,
+            mtime: entry.mtime,
+            uri: entry.path
+          };
+        }
+        /**
+         * Rename a file or directory
+         * @param options the options for the rename operation
+         * @return a promise that resolves with the rename result
+         */
+        async rename(options) {
+          await this._copy(options, true);
+          return;
+        }
+        /**
+         * Copy a file or directory
+         * @param options the options for the copy operation
+         * @return a promise that resolves with the copy result
+         */
+        async copy(options) {
+          return this._copy(options, false);
+        }
+        async requestPermissions() {
+          return { publicStorage: "granted" };
+        }
+        async checkPermissions() {
+          return { publicStorage: "granted" };
+        }
+        /**
+         * Function that can perform a copy or a rename
+         * @param options the options for the rename operation
+         * @param doRename whether to perform a rename or copy operation
+         * @return a promise that resolves with the result
+         */
+        async _copy(options, doRename = false) {
+          let { toDirectory } = options;
+          const { to, from, directory: fromDirectory } = options;
+          if (!to || !from) {
+            throw Error("Both to and from must be provided");
+          }
+          if (!toDirectory) {
+            toDirectory = fromDirectory;
+          }
+          const fromPath = this.getPath(fromDirectory, from);
+          const toPath = this.getPath(toDirectory, to);
+          if (fromPath === toPath) {
+            return {
+              uri: toPath
+            };
+          }
+          if (isPathParent(fromPath, toPath)) {
+            throw Error("To path cannot contain the from path");
+          }
+          let toObj;
+          try {
+            toObj = await this.stat({
+              path: to,
+              directory: toDirectory
+            });
+          } catch (e) {
+            const toPathComponents = to.split("/");
+            toPathComponents.pop();
+            const toPath2 = toPathComponents.join("/");
+            if (toPathComponents.length > 0) {
+              const toParentDirectory = await this.stat({
+                path: toPath2,
+                directory: toDirectory
+              });
+              if (toParentDirectory.type !== "directory") {
+                throw new Error("Parent directory of the to path is a file");
+              }
+            }
+          }
+          if (toObj && toObj.type === "directory") {
+            throw new Error("Cannot overwrite a directory with a file");
+          }
+          const fromObj = await this.stat({
+            path: from,
+            directory: fromDirectory
+          });
+          const updateTime = async (path, ctime2, mtime) => {
+            const fullPath = this.getPath(toDirectory, path);
+            const entry = await this.dbRequest("get", [fullPath]);
+            entry.ctime = ctime2;
+            entry.mtime = mtime;
+            await this.dbRequest("put", [entry]);
+          };
+          const ctime = fromObj.ctime ? fromObj.ctime : Date.now();
+          switch (fromObj.type) {
+            // The "from" object is a file
+            case "file": {
+              const file = await this.readFile({
+                path: from,
+                directory: fromDirectory
+              });
+              if (doRename) {
+                await this.deleteFile({
+                  path: from,
+                  directory: fromDirectory
+                });
+              }
+              let encoding;
+              if (!(file.data instanceof Blob) && !this.isBase64String(file.data)) {
+                encoding = Encoding.UTF8;
+              }
+              const writeResult = await this.writeFile({
+                path: to,
+                directory: toDirectory,
+                data: file.data,
+                encoding
+              });
+              if (doRename) {
+                await updateTime(to, ctime, fromObj.mtime);
+              }
+              return writeResult;
+            }
+            case "directory": {
+              if (toObj) {
+                throw Error("Cannot move a directory over an existing object");
+              }
+              try {
+                await this.mkdir({
+                  path: to,
+                  directory: toDirectory,
+                  recursive: false
+                });
+                if (doRename) {
+                  await updateTime(to, ctime, fromObj.mtime);
+                }
+              } catch (e) {
+              }
+              const contents = (await this.readdir({
+                path: from,
+                directory: fromDirectory
+              })).files;
+              for (const filename of contents) {
+                await this._copy({
+                  from: `${from}/${filename.name}`,
+                  to: `${to}/${filename.name}`,
+                  directory: fromDirectory,
+                  toDirectory
+                }, doRename);
+              }
+              if (doRename) {
+                await this.rmdir({
+                  path: from,
+                  directory: fromDirectory
+                });
+              }
+            }
+          }
+          return {
+            uri: toPath
+          };
+        }
+        isBase64String(str) {
+          try {
+            return btoa(atob(str)) == str;
+          } catch (err) {
+            return false;
+          }
+        }
+      };
+      FilesystemWeb._debug = true;
+    }
+  });
+
+  // src/index-capacitor.tsx
   var React2 = __toESM(require_react());
   var import_client = __toESM(require_client());
 
@@ -21727,14 +22919,14 @@
   var import_react = __toESM(require_react());
 
   // node_modules/popmotion/node_modules/tslib/tslib.es6.js
-  function __rest(s, e) {
+  function __rest(s2, e) {
     var t = {};
-    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
-      t[p] = s[p];
-    if (s != null && typeof Object.getOwnPropertySymbols === "function")
-      for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
-        if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
-          t[p[i]] = s[p[i]];
+    for (var p in s2) if (Object.prototype.hasOwnProperty.call(s2, p) && e.indexOf(p) < 0)
+      t[p] = s2[p];
+    if (s2 != null && typeof Object.getOwnPropertySymbols === "function")
+      for (var i = 0, p = Object.getOwnPropertySymbols(s2); i < p.length; i++) {
+        if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s2, p[i]))
+          t[p[i]] = s2[p[i]];
       }
     return t;
   }
@@ -21787,10 +22979,10 @@
         const delta = exponentialDecay * duration;
         const d = delta * velocity + velocity;
         const e = Math.pow(dampingRatio, 2) * Math.pow(undampedFreq2, 2) * duration;
-        const f = Math.exp(-delta);
+        const f2 = Math.exp(-delta);
         const g = calcAngularFreq(Math.pow(undampedFreq2, 2), dampingRatio);
         const factor = -envelope(undampedFreq2) + safeMin > 0 ? -1 : 1;
-        return factor * ((d - e) * f) / g;
+        return factor * ((d - e) * f2) / g;
       };
     } else {
       envelope = (undampedFreq2) => {
@@ -47362,14 +48554,14 @@
       vars["--font-pinyin"] = theme.fonts.pinyin;
       vars["--font-mandarin"] = theme.fonts.mandarin;
       vars["--font-mono"] = theme.fonts.mono;
-      const s = theme.sizes;
-      vars["--size-card-front-hanzi"] = `${s.cardFrontHanzi}px`;
-      vars["--size-card-front-pinyin"] = `${s.cardFrontPinyin}px`;
-      vars["--size-card-back-hanzi"] = `${s.cardBackHanzi}px`;
-      vars["--size-card-back-pinyin"] = `${s.cardBackPinyin}px`;
-      vars["--size-card-back-extra"] = `${s.cardBackExtra}px`;
-      vars["--size-tone-label"] = `${s.toneLabel}px`;
-      vars["--size-result-score"] = `${s.resultScore}px`;
+      const s2 = theme.sizes;
+      vars["--size-card-front-hanzi"] = `${s2.cardFrontHanzi}px`;
+      vars["--size-card-front-pinyin"] = `${s2.cardFrontPinyin}px`;
+      vars["--size-card-back-hanzi"] = `${s2.cardBackHanzi}px`;
+      vars["--size-card-back-pinyin"] = `${s2.cardBackPinyin}px`;
+      vars["--size-card-back-extra"] = `${s2.cardBackExtra}px`;
+      vars["--size-tone-label"] = `${s2.toneLabel}px`;
+      vars["--size-result-score"] = `${s2.resultScore}px`;
       return vars;
     }
     async applyToDocument(theme) {
@@ -47736,11 +48928,6 @@ body {
     const scriptNodeRef = (0, import_react.useRef)(null);
     const pcmSamplesRef = (0, import_react.useRef)(new Float32Array(0));
     const recordingTimerRef = (0, import_react.useRef)(null);
-    const isAndroid = typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent);
-    const isDesktop = !isAndroid;
-    const isTouchDevice = typeof window !== "undefined" && ("ontouchstart" in window || navigator.maxTouchPoints > 0);
-    const [voskInitialized, setVoskInitialized] = (0, import_react.useState)(null);
-    const [useBrowserFallback, setUseBrowserFallback] = (0, import_react.useState)(false);
     (0, import_react.useEffect)(() => {
       loadSettings();
       loadDecks();
@@ -47748,28 +48935,7 @@ body {
       loadUserConfig();
       checkWhisperCliAvailability();
       loadTheme();
-      checkSpeechAvailability();
     }, []);
-    async function checkSpeechAvailability() {
-      if (isAndroid) {
-        try {
-          const result = await window.electronAPI.getWhisperCliInfo();
-          if (result == null ? void 0 : result.available) {
-            setVoskInitialized(true);
-            setUseBrowserFallback(false);
-          } else {
-            setVoskInitialized(false);
-            setUseBrowserFallback(true);
-          }
-        } catch {
-          setVoskInitialized(false);
-          setUseBrowserFallback(true);
-        }
-      } else {
-        setVoskInitialized(null);
-        setUseBrowserFallback(false);
-      }
-    }
     async function loadTheme() {
       try {
         const activeId = await themeManager.getActiveThemeId();
@@ -47996,10 +49162,10 @@ body {
     }, [themeState.customThemeEditor]);
     async function loadSettings() {
       try {
-        const s = await window.electronAPI.getSettings();
-        if (s) {
-          setSettings(s);
-          setStudyMode(s.studyMode);
+        const s2 = await window.electronAPI.getSettings();
+        if (s2) {
+          setSettings(s2);
+          setStudyMode(s2.studyMode);
         }
       } catch (e) {
         console.error("Failed to load settings:", e);
@@ -48198,8 +49364,8 @@ body {
       writeString(view, 36, "data");
       view.setUint32(40, dataSize, true);
       for (let i = 0; i < numSamples; i++) {
-        const s = Math.max(-1, Math.min(1, samples[i]));
-        view.setInt16(44 + i * 2, s < 0 ? s * 32768 : s * 32767, true);
+        const s2 = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(44 + i * 2, s2 < 0 ? s2 * 32768 : s2 * 32767, true);
       }
       return buffer;
     }
@@ -48282,32 +49448,9 @@ body {
         recordingTimerRef.current = null;
       }
       setIsListening(false);
-      if (!whisperCliAvailable && !isAndroid) {
+      if (!whisperCliAvailable) {
         console.error(">>> [RENDERER] Using Web Speech API fallback");
         await handleWebSpeechRecognition();
-        return;
-      }
-      if (isAndroid) {
-        console.error(">>> [RENDERER] Using Vosk speech recognition on Android");
-        setIsTranscribing(true);
-        const result2 = await stopRecording();
-        setIsTranscribing(false);
-        if (!result2) {
-          console.error(">>> [RENDERER] stopRecording returned null");
-          setUseBrowserFallback(true);
-          await handleWebSpeechRecognition();
-          return;
-        }
-        const currentCard3 = cardsQueue[currentIndex] || cards[currentIndex];
-        if (!currentCard3) return;
-        const scored2 = scoreAnswer(currentCard3.back, result2.text.trim(), settings);
-        if (result2.text && result2.text.trim()) {
-          setScoringResult(scored2);
-        } else {
-          setScoringResult(null);
-          setSuccessMessage("No speech detected \u2014 try speaking more clearly");
-          setTimeout(() => setSuccessMessage(""), 3e3);
-        }
         return;
       }
       console.error(">>> [RENDERER] Using whisper-cli.exe");
@@ -48386,7 +49529,7 @@ body {
       recognition.maxAlternatives = 3;
       const currentCard2 = cardsQueue[currentIndex] || cards[currentIndex];
       if (!currentCard2) return;
-      return new Promise((resolve) => {
+      return new Promise((resolve2) => {
         recognition.onresult = (event) => {
           const alternatives = event.results[0];
           const text = alternatives[0].transcript.trim();
@@ -48404,14 +49547,14 @@ body {
             setSuccessMessage("No speech detected");
             setTimeout(() => setSuccessMessage(""), 3e3);
           }
-          resolve();
+          resolve2();
         };
         recognition.onerror = () => {
           setSuccessMessage("Speech recognition error \u2014 try again");
           setTimeout(() => setSuccessMessage(""), 3e3);
-          resolve();
+          resolve2();
         };
-        recognition.onend = () => resolve();
+        recognition.onend = () => resolve2();
         recognition.start();
       });
     }
@@ -48581,11 +49724,12 @@ body {
               "button",
               {
                 style: { ...styles.ellipsisButton, background: "var(--bg-surface-hover)" },
-                onTouchStart: (e) => {
-                  e.stopPropagation();
-                  setOpenMenuDeckId(openMenuDeckId === deck.id ? deck.id : deck.id);
+                onMouseEnter: (e) => {
+                  e.target.style.background = "var(--bg-surface-hover)";
                 },
-                onTouchEnd: (e) => e.stopPropagation(),
+                onMouseLeave: (e) => {
+                  e.target.style.background = "transparent";
+                },
                 onClick: (e) => {
                   e.stopPropagation();
                   setOpenMenuDeckId(openMenuDeckId === deck.id ? null : deck.id);
@@ -48597,6 +49741,12 @@ body {
               "button",
               {
                 style: styles.deleteButton,
+                onMouseEnter: (e) => {
+                  e.target.style.background = "var(--bg-surface-hover)";
+                },
+                onMouseLeave: (e) => {
+                  e.target.style.background = "transparent";
+                },
                 onClick: (e) => {
                   e.stopPropagation();
                   handleDeleteDeck(deck.id).catch((err) => {
@@ -48615,20 +49765,7 @@ body {
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { style: styles.settingsTitle, children: "Settings" }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { style: styles.closeButton, onClick: () => setShowSettings(false), children: "\u2715" })
         ] }),
-        isAndroid && voskInitialized === false && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { ...styles.serverWarning, backgroundColor: "var(--bg-warning)", borderColor: "var(--text-warning)" }, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: { ...styles.serverWarningTitle, color: "var(--text-warning)" }, children: "\u26A0\uFE0F Using browser speech recognition" }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.serverWarningText, children: [
-            "Accuracy may be reduced compared to the bundled Vosk model.",
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("br", {}),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("br", {}),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("em", { children: "Speech recognition will fall back to the browser API (less accurate for Mandarin tones)." })
-          ] })
-        ] }),
-        isAndroid && voskInitialized === true && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { ...styles.serverWarning, backgroundColor: "var(--bg-success)", borderColor: "var(--rating-good)" }, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: { ...styles.serverWarningTitle, color: "var(--text-success)" }, children: "\u2713 Speech recognition ready" }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: styles.serverWarningText, children: "Vosk Chinese Small 0.22 \u2014 bundled (42 MB)" })
-        ] }),
-        isDesktop && whisperAvailable === false && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.serverWarning, children: [
+        whisperAvailable === false && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.serverWarning, children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: styles.serverWarningTitle, children: "\u26A0\uFE0F Speech recognition unavailable" }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.serverWarningText, children: [
             "whisper-cli.exe is required for accurate Mandarin speech recognition.",
@@ -48641,7 +49778,7 @@ body {
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)("em", { children: "Speech recognition will fall back to browser API (less accurate for single characters)." })
           ] })
         ] }),
-        isDesktop && whisperAvailable === true && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { ...styles.serverWarning, backgroundColor: "var(--bg-success)", borderColor: "var(--rating-good)" }, children: [
+        whisperAvailable === true && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { ...styles.serverWarning, backgroundColor: "var(--bg-success)", borderColor: "var(--rating-good)" }, children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: { ...styles.serverWarningTitle, color: "var(--text-success)" }, children: "\u2713 Speech recognition ready" }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.serverWarningText, children: [
             "whisper-cli.exe is running with the ",
@@ -49084,21 +50221,21 @@ body {
                 /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", { style: styles.select, value: themeState.customThemeEditor.fonts.english, onChange: (e) => setThemeState((prev) => ({
                   ...prev,
                   customThemeEditor: { ...prev.customThemeEditor, fonts: { ...prev.customThemeEditor.fonts, english: e.target.value } }
-                })), children: SYSTEM_FONTS.map((f) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: f, children: f }, f)) })
+                })), children: SYSTEM_FONTS.map((f2) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: f2, children: f2 }, f2)) })
               ] }),
               /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
                 /* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { style: { fontSize: 11, color: "var(--text-secondary)", display: "block", marginBottom: 4 }, children: "Pinyin" }),
                 /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", { style: styles.select, value: themeState.customThemeEditor.fonts.pinyin, onChange: (e) => setThemeState((prev) => ({
                   ...prev,
                   customThemeEditor: { ...prev.customThemeEditor, fonts: { ...prev.customThemeEditor.fonts, pinyin: e.target.value } }
-                })), children: SYSTEM_FONTS.map((f) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: f, children: f }, f)) })
+                })), children: SYSTEM_FONTS.map((f2) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: f2, children: f2 }, f2)) })
               ] }),
               /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
                 /* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { style: { fontSize: 11, color: "var(--text-secondary)", display: "block", marginBottom: 4 }, children: "Mandarin (Hanzi)" }),
                 /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", { style: styles.select, value: themeState.customThemeEditor.fonts.mandarin, onChange: (e) => setThemeState((prev) => ({
                   ...prev,
                   customThemeEditor: { ...prev.customThemeEditor, fonts: { ...prev.customThemeEditor.fonts, mandarin: e.target.value } }
-                })), children: SYSTEM_FONTS.map((f) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: f, children: f }, f)) })
+                })), children: SYSTEM_FONTS.map((f2) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { value: f2, children: f2 }, f2)) })
               ] })
             ] })
           ] }),
@@ -49205,136 +50342,126 @@ body {
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { style: styles.settingsTitle, children: "Speech Recognition Model" }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { style: styles.closeButton, onClick: () => setShowModelSelector(false), children: "\u2715" })
         ] }),
-        isAndroid ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { ...styles.serverWarning, backgroundColor: "var(--bg-success)", borderColor: "var(--rating-good)" }, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: { ...styles.serverWarningTitle, color: "var(--text-success)" }, children: "\u2713 Vosk Chinese Small 0.22" }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { style: styles.modelDescription, children: [
+          "Models are downloaded from HuggingFace (ggerganov/whisper.cpp). Larger models are more accurate but slower. Downloaded models are stored in: ",
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { style: styles.code, children: "cachedData/models" })
+        ] }),
+        whisperCliInfo && !whisperCliInfo.available && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.serverWarning, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: styles.serverWarningTitle, children: "\u26A0\uFE0F whisper-cli.exe not found" }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.serverWarningText, children: [
-            "Bundled model (42 MB) \u2014 no download needed.",
+            "whisper-cli.exe is required for accurate Mandarin speech recognition.",
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)("br", {}),
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)("br", {}),
-            "The Vosk model runs offline on your device. No internet connection required for speech recognition."
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Download prebuilt:" }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", { href: "https://github.com/ggerganov/whisper.cpp/releases", target: "_blank", style: styles.link, children: "whisper.cpp releases \u2192" })
           ] })
-        ] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { style: styles.modelDescription, children: [
-            "Models are downloaded from HuggingFace (ggerganov/whisper.cpp). Larger models are more accurate but slower. Downloaded models are stored in: ",
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { style: styles.code, children: "cachedData/models" })
-          ] }),
-          whisperCliInfo && !whisperCliInfo.available && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.serverWarning, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: styles.serverWarningTitle, children: "\u26A0\uFE0F whisper-cli.exe not found" }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.serverWarningText, children: [
-              "whisper-cli.exe is required for accurate Mandarin speech recognition.",
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("br", {}),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("br", {}),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Download prebuilt:" }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", { href: "https://github.com/ggerganov/whisper.cpp/releases", target: "_blank", style: styles.link, children: "whisper.cpp releases \u2192" })
-            ] })
-          ] }),
-          availableModels.map((model) => {
-            const progress2 = downloadProgress[model.size];
-            const error = downloadErrors[model.size];
-            const isDownloading = !!progress2;
-            const isDone = model.downloaded;
-            return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.modelItem, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { flex: 1 }, children: [
-                /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.modelName, children: [
-                  model.name,
-                  isDone && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: styles.downloadedBadge, children: "\u2713" }),
-                  activeModel === model.size && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: styles.activeBadge, children: "Active" }),
-                  isDownloading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: styles.downloadingBadge, children: "\u23F3" })
-                ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: styles.modelMeta, children: model.fileSize }),
-                progress2 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.modelProgressContainer, children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: styles.modelProgressBar, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: {
-                    ...styles.modelProgressFill,
-                    width: `${Math.min(progress2.percentage, 100)}%`,
-                    background: "linear-gradient(90deg, #4f46e5, #6366f1)"
-                  } }) }),
-                  /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.modelProgressText, children: [
-                    Math.round(progress2.percentage),
-                    "% \u2014 ",
-                    formatBytes(progress2.downloadedBytes),
-                    " / ",
-                    formatBytes(progress2.totalBytes),
-                    " \u2014 ",
-                    progress2.speedMBs.toFixed(1),
-                    " MB/s \u2014 ETA: ",
-                    progress2.eta
-                  ] })
-                ] }),
-                error && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.errorText, children: [
-                  "\u274C ",
-                  error
-                ] }),
-                !isDone && !isDownloading && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.downloadLinks, children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: styles.downloadLabel, children: "Download from:" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-                    "a",
-                    {
-                      href: model.huggingfaceUrl,
-                      target: "_blank",
-                      rel: "noopener noreferrer",
-                      style: styles.link,
-                      onClick: (e) => e.stopPropagation(),
-                      children: "HuggingFace"
-                    }
-                  ),
-                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: { color: "#555" }, children: "|" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-                    "a",
-                    {
-                      href: model.url,
-                      target: "_blank",
-                      rel: "noopener noreferrer",
-                      style: styles.link,
-                      onClick: (e) => e.stopPropagation(),
-                      children: "Direct URL"
-                    }
-                  )
+        ] }),
+        availableModels.map((model) => {
+          const progress2 = downloadProgress[model.size];
+          const error = downloadErrors[model.size];
+          const isDownloading = !!progress2;
+          const isDone = model.downloaded;
+          return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.modelItem, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { flex: 1 }, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.modelName, children: [
+                model.name,
+                isDone && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: styles.downloadedBadge, children: "\u2713" }),
+                activeModel === model.size && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: styles.activeBadge, children: "Active" }),
+                isDownloading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: styles.downloadingBadge, children: "\u23F3" })
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: styles.modelMeta, children: model.fileSize }),
+              progress2 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.modelProgressContainer, children: [
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: styles.modelProgressBar, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: {
+                  ...styles.modelProgressFill,
+                  width: `${Math.min(progress2.percentage, 100)}%`,
+                  background: "linear-gradient(90deg, #4f46e5, #6366f1)"
+                } }) }),
+                /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.modelProgressText, children: [
+                  Math.round(progress2.percentage),
+                  "% \u2014 ",
+                  formatBytes(progress2.downloadedBytes),
+                  " / ",
+                  formatBytes(progress2.totalBytes),
+                  " \u2014 ",
+                  progress2.speedMBs.toFixed(1),
+                  " MB/s \u2014 ETA: ",
+                  progress2.eta
                 ] })
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { display: "flex", flexDirection: "column", gap: 6, marginLeft: 12 }, children: [
-                activeModel !== model.size && !isDone && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-                  "button",
+              error && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.errorText, children: [
+                "\u274C ",
+                error
+              ] }),
+              !isDone && !isDownloading && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.downloadLinks, children: [
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: styles.downloadLabel, children: "Download from:" }),
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                  "a",
                   {
-                    style: styles.downloadButton,
-                    disabled: isDownloading,
-                    onClick: async () => {
-                      setDownloadErrors((prev) => ({ ...prev, [model.size]: "" }));
-                      try {
-                        const result = await window.electronAPI.downloadModel(model.size);
-                        if (result.success) {
-                          await loadModels();
-                          setSuccessMessage(`\u2713 ${model.name} model downloaded and activated`);
-                          setTimeout(() => setSuccessMessage(""), 5e3);
-                        } else {
-                          setDownloadErrors((prev) => ({ ...prev, [model.size]: result.error || "Download failed" }));
-                        }
-                      } catch (err) {
-                        setDownloadErrors((prev) => ({ ...prev, [model.size]: String(err) }));
-                      }
-                    },
-                    children: isDownloading ? "Downloading..." : "Download"
+                    href: model.huggingfaceUrl,
+                    target: "_blank",
+                    rel: "noopener noreferrer",
+                    style: styles.link,
+                    onClick: (e) => e.stopPropagation(),
+                    children: "HuggingFace"
                   }
                 ),
-                activeModel !== model.size && isDone && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-                  "button",
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: { color: "#555" }, children: "|" }),
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                  "a",
                   {
-                    style: styles.modelActionButton,
-                    onClick: () => handleUseModel(model.size),
-                    children: "Use"
-                  }
-                ),
-                activeModel === model.size && isDone && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-                  "button",
-                  {
-                    style: styles.modelActionButton,
-                    onClick: () => window.electronAPI.deleteModel(model.size).then(() => loadModels()),
-                    children: "Delete"
+                    href: model.url,
+                    target: "_blank",
+                    rel: "noopener noreferrer",
+                    style: styles.link,
+                    onClick: (e) => e.stopPropagation(),
+                    children: "Direct URL"
                   }
                 )
               ] })
-            ] }, model.size);
-          })
-        ] })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { display: "flex", flexDirection: "column", gap: 6, marginLeft: 12 }, children: [
+              activeModel !== model.size && !isDone && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                "button",
+                {
+                  style: styles.downloadButton,
+                  disabled: isDownloading,
+                  onClick: async () => {
+                    setDownloadErrors((prev) => ({ ...prev, [model.size]: "" }));
+                    try {
+                      const result = await window.electronAPI.downloadModel(model.size);
+                      if (result.success) {
+                        await loadModels();
+                        setSuccessMessage(`\u2713 ${model.name} model downloaded and activated`);
+                        setTimeout(() => setSuccessMessage(""), 5e3);
+                      } else {
+                        setDownloadErrors((prev) => ({ ...prev, [model.size]: result.error || "Download failed" }));
+                      }
+                    } catch (err) {
+                      setDownloadErrors((prev) => ({ ...prev, [model.size]: String(err) }));
+                    }
+                  },
+                  children: isDownloading ? "Downloading..." : "Download"
+                }
+              ),
+              activeModel !== model.size && isDone && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                "button",
+                {
+                  style: styles.modelActionButton,
+                  onClick: () => handleUseModel(model.size),
+                  children: "Use"
+                }
+              ),
+              activeModel === model.size && isDone && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                "button",
+                {
+                  style: styles.modelActionButton,
+                  onClick: () => window.electronAPI.deleteModel(model.size).then(() => loadModels()),
+                  children: "Delete"
+                }
+              )
+            ] })
+          ] }, model.size);
+        })
       ] }) }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.mainContent, children: [
         whisperCliAvailable === false && whisperAvailable === false && !showSettings && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { ...styles.fallbackBanner, marginBottom: 16 }, children: [
@@ -49357,7 +50484,6 @@ body {
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: styles.progressBar, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: { ...styles.progressFill, width: `${deckProgress.mastery}%` } }) })
         ] }),
-        isAndroid && useBrowserFallback && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: { ...styles.fallbackBanner, backgroundColor: "var(--bg-warning)", borderColor: "var(--text-warning)", borderWidth: 2, borderStyle: "solid", marginBottom: 12 }, children: "\u26A0\uFE0F Using browser speech recognition \u2014 accuracy may be reduced compared to the bundled Vosk model" }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.cardContainer, children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: { position: "relative", width: "100%", overflow: "hidden", perspective: 1e3 }, children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { ref: cardRef, style: styles.card, children: [
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: {
@@ -49481,9 +50607,9 @@ body {
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { style: styles.skipButton, onClick: handleSkip, children: "Skip" })
         ] }),
         scoringResult && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: { display: "flex", gap: 8, marginTop: 8 }, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { style: styles.skipButtonSmall, onClick: handleSkip, children: "Skip \u2192" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: styles.micContainer, children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", { ref: micRef, style: { ...styles.micButton, backgroundColor: isTranscribing ? "var(--mic-bg-active)" : isListening ? "var(--mic-bg-active)" : "var(--mic-bg)", opacity: isTranscribing || isListening ? 1 : 0.9, cursor: isTranscribing ? "wait" : "pointer", touchAction: "none" }, onTouchStart: !isTranscribing ? handleMicDown : void 0, onTouchEnd: !isTranscribing ? handleMicUp : void 0, onMouseDown: !isTranscribing && !isTouchDevice ? handleMicDown : void 0, onMouseUp: !isTranscribing && !isTouchDevice ? handleMicUp : void 0, onMouseLeave: () => {
-          if (!isTranscribing && isListening && !isTouchDevice) handleMicUp();
-        }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: styles.micContainer, children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", { ref: micRef, style: { ...styles.micButton, backgroundColor: isTranscribing ? "var(--mic-bg-active)" : isListening ? "var(--mic-bg-active)" : "var(--mic-bg)", opacity: isTranscribing || isListening ? 1 : 0.9, cursor: isTranscribing ? "wait" : "pointer" }, onMouseDown: !isTranscribing ? handleMicDown : void 0, onMouseUp: !isTranscribing ? handleMicUp : void 0, onMouseLeave: () => {
+          if (!isTranscribing && isListening) handleMicUp();
+        }, onTouchStart: !isTranscribing ? handleMicDown : void 0, onTouchEnd: !isTranscribing ? handleMicUp : void 0, children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: styles.micIcon, children: isTranscribing ? "\u23F3" : isListening ? "\u23FA" : "\u{1F3A4}" }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: styles.micLabel, children: isTranscribing ? "Transcribing..." : isListening ? "Listening..." : "Hold to Record" })
         ] }) })
@@ -49509,7 +50635,7 @@ body {
     appName: { fontSize: 18, fontWeight: 700, color: "var(--text-primary)" },
     iconButton: { width: 40, height: 40, display: "flex", alignItems: "center", justifyContent: "center", background: "transparent", border: "none", borderRadius: 8, cursor: "pointer", fontSize: 20, color: "var(--text-secondary)" },
     sidebarOverlay: { position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "var(--bg-overlay)", zIndex: 100, justifyContent: "flex-start" },
-    sidebar: { width: "min(280px, 85vw)", background: "var(--bg-surface)", height: "100%", display: "flex", flexDirection: "column" },
+    sidebar: { width: 280, background: "var(--bg-surface)", height: "100%", display: "flex", flexDirection: "column" },
     sidebarHeader: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 20px", marginBottom: 16, borderBottom: "1px solid #3a3a5a" },
     sidebarTitle: { fontSize: 16, fontWeight: 600, color: "var(--text-primary)" },
     closeButton: { background: "transparent", border: "none", color: "var(--text-secondary)", cursor: "pointer", fontSize: 16, padding: "4px 8px" },
@@ -49521,7 +50647,7 @@ body {
     deckMenu: { position: "absolute", right: 8, top: "calc(100% + 4px)", background: "var(--bg-surface)", border: "1px solid var(--border-subtle)", borderRadius: 8, boxShadow: "0 8px 24px rgba(0,0,0,0.4)", zIndex: 10, overflow: "hidden" },
     deleteButton: { width: "100%", padding: "10px 20px", fontSize: 14, color: "var(--text-danger)", background: "transparent", border: "none", cursor: "pointer", textAlign: "left", fontWeight: 500 },
     importButton: { margin: 12, padding: "12px 16px", fontSize: 14, fontWeight: 600, color: "var(--accent-primary)", background: "var(--bg-surface)", border: "2px dashed var(--accent-primary)", borderRadius: 10, cursor: "pointer" },
-    settingsOverlay: { position: "fixed", top: 0, right: 0, width: "min(360px, 90vw)", height: "100%", background: "var(--bg-overlay)", zIndex: 100, justifyContent: "flex-end" },
+    settingsOverlay: { position: "fixed", top: 0, right: 0, width: 360, height: "100%", background: "var(--bg-overlay)", zIndex: 100, justifyContent: "flex-end" },
     settingsPanel: { width: "100%", height: "100%", background: "var(--bg-surface)", overflow: "auto", padding: 24, display: "flex", flexDirection: "column" },
     settingsTitle: { fontSize: 16, fontWeight: 600, color: "var(--text-primary)" },
     settingsHeader: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 20px", marginBottom: 16, borderBottom: "1px solid #3a3a5a" },
@@ -49585,7 +50711,7 @@ body {
     themeModeButton: { flex: 1, padding: "10px 16px", fontSize: 13, fontWeight: 600, border: "none", borderRadius: 8, cursor: "pointer" },
     themeActionButton: { flex: 1, padding: "10px 16px", fontSize: 13, fontWeight: 600, color: "var(--text-primary)", background: "var(--bg-surface-hover)", border: "1px solid var(--border-subtle)", borderRadius: 8, cursor: "pointer", textAlign: "center" },
     themePreview: { width: 32, height: 32, borderRadius: 8, border: "1px solid var(--border-subtle)" },
-    mainContent: { flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "20px 20px 120px 20px", overflow: "auto", paddingBottom: "max(120px, env(safe-area-inset-bottom))" },
+    mainContent: { flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "20px 20px 120px 20px", overflow: "auto" },
     progressContainer: { width: "100%", maxWidth: 500, marginBottom: 16 },
     cardContainer: { width: "100%", maxWidth: 500, display: "flex", flexDirection: "column", alignItems: "center", gap: 12 },
     cardFront: { width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" },
@@ -49603,7 +50729,7 @@ body {
     sizeSliderThumb: { width: 16, height: 16, borderRadius: "50%", background: "var(--accent-primary)", cursor: "pointer", border: "2px solid var(--bg-surface)" },
     resultContainer: { textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: 8 },
     ratingContainer: { display: "flex", gap: 10, marginTop: 8 },
-    micContainer: { position: "fixed", bottom: "max(32px, env(safe-area-inset-bottom))", left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", zIndex: 10 },
+    micContainer: { position: "fixed", bottom: 32, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", zIndex: 10 },
     loadingIcon: { fontSize: 20 },
     loadingMessage: { fontWeight: 600 },
     loadingPercent: { color: "var(--text-accent)", fontWeight: 700, minWidth: 40 },
@@ -49626,7 +50752,736 @@ body {
   };
   var App_default = App;
 
-  // src/index.tsx
+  // node_modules/@capacitor/preferences/dist/esm/index.js
+  init_dist();
+  var Preferences = registerPlugin("Preferences", {
+    web: () => Promise.resolve().then(() => (init_web(), web_exports)).then((m) => new m.PreferencesWeb())
+  });
+
+  // node_modules/@capacitor/filesystem/dist/esm/index.js
+  init_dist();
+
+  // node_modules/@capacitor/synapse/dist/synapse.mjs
+  function s(t) {
+    t.CapacitorUtils.Synapse = new Proxy(
+      {},
+      {
+        get(e, n) {
+          return new Proxy({}, {
+            get(w, o) {
+              return (c, p, r) => {
+                const i = t.Capacitor.Plugins[n];
+                if (i === void 0) {
+                  r(new Error(`Capacitor plugin ${n} not found`));
+                  return;
+                }
+                if (typeof i[o] != "function") {
+                  r(new Error(`Method ${o} not found in Capacitor plugin ${n}`));
+                  return;
+                }
+                (async () => {
+                  try {
+                    const a = await i[o](c);
+                    p(a);
+                  } catch (a) {
+                    r(a);
+                  }
+                })();
+              };
+            }
+          });
+        }
+      }
+    );
+  }
+  function u(t) {
+    t.CapacitorUtils.Synapse = new Proxy(
+      {},
+      {
+        get(e, n) {
+          return t.cordova.plugins[n];
+        }
+      }
+    );
+  }
+  function f(t = false) {
+    typeof window > "u" || (window.CapacitorUtils = window.CapacitorUtils || {}, window.Capacitor !== void 0 && !t ? s(window) : window.cordova !== void 0 && u(window));
+  }
+
+  // node_modules/@capacitor/filesystem/dist/esm/index.js
+  init_definitions();
+  var Filesystem = registerPlugin("Filesystem", {
+    web: () => Promise.resolve().then(() => (init_web2(), web_exports2)).then((m) => new m.FilesystemWeb())
+  });
+  f();
+
+  // capacitor/deck-store.ts
+  async function importFromFile(filePath) {
+    const result = await Filesystem.readFile({ path: filePath });
+    const text = new TextDecoder().decode(result.data);
+    return parseCSV(text);
+  }
+  function parseCSV(text) {
+    const lines = text.split("\n").filter((l) => l.trim());
+    if (lines.length < 2) {
+      throw new Error("CSV must have a header row and at least one data row");
+    }
+    const header = lines[0].split(",").map((h) => h.trim());
+    const hanziIdx = header.findIndex((h) => h.toLowerCase().includes("hanzi") || h.toLowerCase().includes("char"));
+    const backIdx = header.findIndex((h) => h.toLowerCase().includes("pinyin") || h.toLowerCase().includes("answer") || h.toLowerCase().includes("back"));
+    if (hanziIdx === -1) throw new Error("CSV must have a column for Hanzi characters");
+    const deckId = `deck-${Date.now()}`;
+    const cards = [];
+    for (let i = 1; i < lines.length; i++) {
+      const cols = lines[i].split(",").map((c) => c.trim());
+      if (cols.length <= Math.max(hanziIdx, backIdx)) continue;
+      cards.push({
+        id: `${deckId}-card-${i}`,
+        hanzi: cols[hanziIdx] || "",
+        back: backIdx !== -1 ? cols[backIdx] : ""
+      });
+    }
+    return {
+      id: deckId,
+      name: "Imported Deck",
+      cardCount: cards.length
+    };
+  }
+  async function listDecks() {
+    try {
+      const result = await Filesystem.readdir({ path: "decks", directory: Directory.Data });
+      if (!result.files || result.files.length === 0) return [];
+      const deckListPath = "decks/deck-list.json";
+      const existing = await Filesystem.readFile({ path: deckListPath, directory: Directory.Data });
+      return JSON.parse(new TextDecoder().decode(existing.data));
+    } catch {
+      return [];
+    }
+  }
+  async function getDeckCards(deckId) {
+    try {
+      const result = await Filesystem.readFile({
+        path: `decks/${deckId}/cards.json`,
+        directory: Directory.Data
+      });
+      return JSON.parse(new TextDecoder().decode(result.data));
+    } catch {
+      return [];
+    }
+  }
+  async function getSeqCards(deckId) {
+    return getDeckCards(deckId);
+  }
+  async function deleteDeck(deckId) {
+    try {
+      await Filesystem.deleteFile({
+        path: `decks/${deckId}`,
+        directory: Directory.Data
+      });
+      const deckListPath = "decks/deck-list.json";
+      const existing = await Filesystem.readFile({ path: deckListPath, directory: Directory.Data });
+      let deckList = JSON.parse(new TextDecoder().decode(existing.data));
+      deckList = deckList.filter((d) => d.id !== deckId);
+      await Filesystem.writeFile({
+        path: deckListPath,
+        data: JSON.stringify(deckList, null, 2),
+        directory: Directory.Data
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  // src/bridge-capacitor.ts
+  var BUILTIN_THEMES2 = [
+    {
+      id: "dark",
+      name: "Dark",
+      isDark: true,
+      isCustom: false,
+      colors: {
+        bgPrimary: "#0f0f1a",
+        bgSurface: "#1a1a2e",
+        bgSurfaceHover: "#2a2a4a",
+        bgInput: "#0f0f1a",
+        bgOverlay: "rgba(0,0,0,0.5)",
+        bgCard: "#1e1e3a",
+        bgCardShadow: "rgba(0,0,0,0.4)",
+        bgProgress: "#2a2a4a",
+        bgSuccess: "#052e16",
+        bgWarning: "#1a1a2e",
+        bgDanger: "#2e0505",
+        bgGradientStart: "#0f0f1a",
+        bgGradientEnd: "#1a1a3e",
+        borderSubtle: "#2a2a4a",
+        borderAccent: "#4f46e5",
+        textPrimary: "#e0e0e0",
+        textSecondary: "#888",
+        textMuted: "#666",
+        textAccent: "#60a5fa",
+        textSuccess: "#34d399",
+        textWarning: "#fbbf24",
+        textDanger: "#f87171",
+        accentPrimary: "#4f46e5",
+        accentPrimaryHover: "#6366f1",
+        accentPrimaryActive: "#7c3aed",
+        accentSecondary: "#818cf8",
+        toneColors: ["#60a5fa", "#34d399", "#fbbf24", "#f87171"],
+        boxShadow: "0 20px 60px rgba(0,0,0,0.5)",
+        boxShadowCard: "0 10px 40px rgba(0,0,0,0.4)",
+        boxShadowMenu: "0 8px 24px rgba(0,0,0,0.4)",
+        micShadow: "rgba(79,70,229,0.4)",
+        micBg: "#4f46e5",
+        micBgActive: "#6366f1",
+        ratingAgain: "#dc2626",
+        ratingHard: "#d97706",
+        ratingGood: "#059669",
+        ratingEasy: "#2563eb",
+        codeBg: "#0f0f1a",
+        codeText: "#4f46e5",
+        linkColor: "#60a5fa"
+      },
+      fonts: {
+        english: "'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif",
+        pinyin: "'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif",
+        mandarin: "'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'SimHei', sans-serif",
+        mono: "'Fira Code', 'Cascadia Code', 'Consolas', monospace"
+      },
+      sizes: {
+        cardFrontHanzi: 120,
+        cardFrontPinyin: 48,
+        cardBackHanzi: 40,
+        cardBackPinyin: 54,
+        cardBackExtra: 14,
+        toneLabel: 10,
+        resultScore: 48
+      }
+    },
+    {
+      id: "light",
+      name: "Light",
+      isDark: false,
+      isCustom: false,
+      colors: {
+        bgPrimary: "#f5f5f5",
+        bgSurface: "#ffffff",
+        bgSurfaceHover: "#e8e8e8",
+        bgInput: "#f0f0f0",
+        bgOverlay: "rgba(0,0,0,0.3)",
+        bgCard: "#ffffff",
+        bgCardShadow: "rgba(0,0,0,0.1)",
+        bgProgress: "#e0e0e0",
+        bgSuccess: "#d1fae5",
+        bgWarning: "#fef3c7",
+        bgDanger: "#fee2e2",
+        bgGradientStart: "#f0f0ff",
+        bgGradientEnd: "#e8e8f8",
+        borderSubtle: "#e0e0e0",
+        borderAccent: "#4f46e5",
+        textPrimary: "#1a1a2e",
+        textSecondary: "#555555",
+        textMuted: "#888888",
+        textAccent: "#4f46e5",
+        textSuccess: "#059669",
+        textWarning: "#d97706",
+        textDanger: "#dc2626",
+        accentPrimary: "#4f46e5",
+        accentPrimaryHover: "#6366f1",
+        accentPrimaryActive: "#7c3aed",
+        accentSecondary: "#818cf8",
+        toneColors: ["#3b82f6", "#10b981", "#f59e0b", "#ef4444"],
+        boxShadow: "0 20px 60px rgba(0,0,0,0.1)",
+        boxShadowCard: "0 10px 40px rgba(0,0,0,0.08)",
+        boxShadowMenu: "0 8px 24px rgba(0,0,0,0.12)",
+        micShadow: "rgba(79,70,229,0.3)",
+        micBg: "#4f46e5",
+        micBgActive: "#6366f1",
+        ratingAgain: "#dc2626",
+        ratingHard: "#d97706",
+        ratingGood: "#059669",
+        ratingEasy: "#2563eb",
+        codeBg: "#f0f0f0",
+        codeText: "#4f46e5",
+        linkColor: "#4f46e5"
+      },
+      fonts: {
+        english: "'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif",
+        pinyin: "'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif",
+        mandarin: "'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'SimHei', sans-serif",
+        mono: "'Fira Code', 'Cascadia Code', 'Consolas', monospace"
+      },
+      sizes: {
+        cardFrontHanzi: 120,
+        cardFrontPinyin: 48,
+        cardBackHanzi: 40,
+        cardBackPinyin: 54,
+        cardBackExtra: 14,
+        toneLabel: 10,
+        resultScore: 48
+      }
+    },
+    {
+      id: "sepia",
+      name: "Sepia",
+      isDark: false,
+      isCustom: false,
+      colors: {
+        bgPrimary: "#f4ecd8",
+        bgSurface: "#faf3e0",
+        bgSurfaceHover: "#f0e8d0",
+        bgInput: "#efe5cc",
+        bgOverlay: "rgba(60,40,10,0.4)",
+        bgCard: "#faf3e0",
+        bgCardShadow: "rgba(60,40,10,0.15)",
+        bgProgress: "#e0d5b8",
+        bgSuccess: "#d4e8c8",
+        bgWarning: "#f5e6b8",
+        bgDanger: "#f0c8b8",
+        bgGradientStart: "#f4ecd8",
+        bgGradientEnd: "#e8dcc0",
+        borderSubtle: "#d4c8a8",
+        borderAccent: "#8b6914",
+        textPrimary: "#3c2415",
+        textSecondary: "#6b5a42",
+        textMuted: "#9a8a70",
+        textAccent: "#8b6914",
+        textSuccess: "#4a7c3f",
+        textWarning: "#a67c00",
+        textDanger: "#a63d2a",
+        accentPrimary: "#8b6914",
+        accentPrimaryHover: "#a67c00",
+        accentPrimaryActive: "#b8890a",
+        accentSecondary: "#c49b2a",
+        toneColors: ["#2563eb", "#16a34a", "#d97706", "#dc2626"],
+        boxShadow: "0 20px 60px rgba(60,40,10,0.12)",
+        boxShadowCard: "0 10px 40px rgba(60,40,10,0.1)",
+        boxShadowMenu: "0 8px 24px rgba(60,40,10,0.15)",
+        micShadow: "rgba(139,105,20,0.3)",
+        micBg: "#8b6914",
+        micBgActive: "#a67c00",
+        ratingAgain: "#dc2626",
+        ratingHard: "#d97706",
+        ratingGood: "#16a34a",
+        ratingEasy: "#2563eb",
+        codeBg: "#efe5cc",
+        codeText: "#8b6914",
+        linkColor: "#8b6914"
+      },
+      fonts: {
+        english: "'Georgia', 'Noto Serif', serif",
+        pinyin: "'Georgia', 'Noto Serif', serif",
+        mandarin: "'Noto Serif SC', 'Source Han Serif SC', 'SimSun', serif",
+        mono: "'Fira Code', 'Cascadia Code', 'Consolas', monospace"
+      },
+      sizes: {
+        cardFrontHanzi: 120,
+        cardFrontPinyin: 48,
+        cardBackHanzi: 40,
+        cardBackPinyin: 54,
+        cardBackExtra: 14,
+        toneLabel: 10,
+        resultScore: 48
+      }
+    },
+    {
+      id: "high-contrast",
+      name: "High Contrast",
+      isDark: true,
+      isCustom: false,
+      colors: {
+        bgPrimary: "#000000",
+        bgSurface: "#0a0a0a",
+        bgSurfaceHover: "#1a1a1a",
+        bgInput: "#000000",
+        bgOverlay: "rgba(0,0,0,0.6)",
+        bgCard: "#111111",
+        bgCardShadow: "rgba(0,0,0,0.6)",
+        bgProgress: "#333333",
+        bgSuccess: "#002200",
+        bgWarning: "#222200",
+        bgDanger: "#220000",
+        bgGradientStart: "#000000",
+        bgGradientEnd: "#0a0a0a",
+        borderSubtle: "#444444",
+        borderAccent: "#00ffff",
+        textPrimary: "#ffffff",
+        textSecondary: "#cccccc",
+        textMuted: "#888888",
+        textAccent: "#00ffff",
+        textSuccess: "#00ff00",
+        textWarning: "#ffff00",
+        textDanger: "#ff0000",
+        accentPrimary: "#00ffff",
+        accentPrimaryHover: "#33ffff",
+        accentPrimaryActive: "#66ffff",
+        accentSecondary: "#ff00ff",
+        toneColors: ["#00ffff", "#00ff00", "#ffff00", "#ff0000"],
+        boxShadow: "0 20px 60px rgba(0,0,0,0.7)",
+        boxShadowCard: "0 10px 40px rgba(0,0,0,0.5)",
+        boxShadowMenu: "0 8px 24px rgba(0,0,0,0.6)",
+        micShadow: "rgba(0,255,255,0.4)",
+        micBg: "#00ffff",
+        micBgActive: "#33ffff",
+        ratingAgain: "#ff0000",
+        ratingHard: "#ffff00",
+        ratingGood: "#00ff00",
+        ratingEasy: "#00ffff",
+        codeBg: "#000000",
+        codeText: "#00ffff",
+        linkColor: "#00ffff"
+      },
+      fonts: {
+        english: "'Arial', 'Segoe UI', sans-serif",
+        pinyin: "'Arial', 'Segoe UI', sans-serif",
+        mandarin: "'Microsoft YaHei', 'SimHei', sans-serif",
+        mono: "'Consolas', 'Courier New', monospace"
+      },
+      sizes: {
+        cardFrontHanzi: 120,
+        cardFrontPinyin: 48,
+        cardBackHanzi: 40,
+        cardBackPinyin: 54,
+        cardBackExtra: 14,
+        toneLabel: 10,
+        resultScore: 48
+      }
+    }
+  ];
+  function deepClone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+  async function getCustomThemes() {
+    try {
+      const raw = await Preferences.get({ key: "customThemes" });
+      if (raw.value) return JSON.parse(raw.value);
+    } catch {
+    }
+    return [];
+  }
+  async function setCustomThemes(themes) {
+    await Preferences.set({ key: "customThemes", value: JSON.stringify(themes) });
+  }
+  async function setActiveThemeId(id) {
+    await Preferences.set({ key: "activeTheme", value: id });
+  }
+  async function getSettings() {
+    try {
+      const raw = await Preferences.get({ key: "settings" });
+      if (raw.value) return JSON.parse(raw.value);
+    } catch {
+    }
+    return {
+      scoringMode: "all-or-nothing",
+      presentationMode: "hide-pinyin",
+      studyMode: "sm2",
+      cardAnimation: "flip",
+      partialToneErrors: 1
+    };
+  }
+  async function saveSettings(settings) {
+    await Preferences.set({ key: "settings", value: JSON.stringify(settings) });
+    return settings;
+  }
+  async function getThemeById2(id) {
+    const builtin = BUILTIN_THEMES2.find((t) => t.id === id);
+    if (builtin) return deepClone(builtin);
+    const custom = await getCustomThemes();
+    const found = custom.find((t) => t.id === id);
+    if (found) return deepClone(found);
+    return null;
+  }
+  async function getAllThemes2() {
+    const custom = await getCustomThemes();
+    return [...BUILTIN_THEMES2, ...custom];
+  }
+  var bridge = {
+    // === Deck operations ===
+    importDeck: async (filePath) => {
+      return { success: false, error: "Not available on mobile" };
+    },
+    getDecks: async () => {
+      try {
+        return await listDecks();
+      } catch {
+        return [];
+      }
+    },
+    getDeckCards: async (deckId) => {
+      try {
+        return await getDeckCards(deckId);
+      } catch {
+        return [];
+      }
+    },
+    getDeckProgress: async (deckId) => {
+      try {
+        const raw = await Preferences.get({ key: `progress:${deckId}` });
+        if (raw.value) return JSON.parse(raw.value);
+      } catch {
+      }
+      return { deckId, totalCards: 0, studiedCards: 0, masteredCards: 0, dueCards: 0, mastery: 0 };
+    },
+    recordRating: async (deckId, cardId, rating) => {
+      try {
+        const raw = await Preferences.get({ key: `progress:${deckId}` });
+        let progress2 = {};
+        if (raw.value) progress2 = JSON.parse(raw.value);
+        if (!progress2.cards) progress2.cards = {};
+        const card = progress2.cards[cardId] || { easeFactor: 2.5, interval: 0, repetitions: 0 };
+        let easeFactor = card.easeFactor || 2.5;
+        let interval = card.interval || 0;
+        let repetitions = card.repetitions || 0;
+        switch (rating) {
+          case "again":
+            interval = 0;
+            repetitions = 0;
+            easeFactor = Math.max(1.3, easeFactor - 0.2);
+            break;
+          case "hard":
+            if (repetitions <= 1) {
+              interval = 6;
+            } else {
+              interval = Math.round(interval * 1.2);
+            }
+            easeFactor = Math.max(1.3, easeFactor - 0.15);
+            repetitions++;
+            break;
+          case "good":
+            if (repetitions === 0) {
+              interval = 1;
+            } else if (repetitions === 1) {
+              interval = 6;
+            } else {
+              interval = Math.round(interval * easeFactor);
+            }
+            repetitions++;
+            break;
+          case "easy":
+            if (repetitions === 0) {
+              interval = 4;
+            } else if (repetitions === 1) {
+              interval = 10;
+            } else {
+              interval = Math.round(interval * easeFactor * 1.3);
+            }
+            easeFactor += 0.15;
+            repetitions++;
+            break;
+        }
+        progress2.cards[cardId] = { easeFactor, interval, repetitions, lastRating: rating, nextReview: Date.now() + interval * 24 * 60 * 60 * 1e3 };
+        await Preferences.set({ key: `progress:${deckId}`, value: JSON.stringify(progress2) });
+      } catch (e) {
+        console.error("Failed to record rating:", e);
+      }
+    },
+    getDueCards: async (deckId) => {
+      try {
+        const raw = await Preferences.get({ key: `progress:${deckId}` });
+        if (!raw.value) return [];
+        const progress2 = JSON.parse(raw.value);
+        if (!progress2.cards) return [];
+        const now = (/* @__PURE__ */ new Date()).toISOString();
+        return Object.entries(progress2.cards).filter(([_, card]) => !card.nextReview || card.nextReview <= Date.now()).map(([cardId]) => cardId);
+      } catch {
+        return [];
+      }
+    },
+    getSeqCards: async (deckId) => {
+      try {
+        return await getSeqCards(deckId);
+      } catch {
+        return [];
+      }
+    },
+    // === Model operations ===
+    getAvailableModels: async () => [],
+    getDownloadedModels: async () => [],
+    downloadModel: async () => ({ success: false }),
+    deleteModel: async () => false,
+    getDownloadProgress: async () => ({ progress: 0 }),
+    getActiveModel: async () => null,
+    setActiveModel: async () => false,
+    // === Model event listeners (no-ops on mobile) ===
+    onModelDownloadProgress: (cb2) => {
+      return () => {
+      };
+    },
+    onModelDownloadComplete: (cb2) => {
+      return () => {
+      };
+    },
+    onModelDeleted: (cb2) => {
+      return () => {
+      };
+    },
+    // === Whisper ===
+    getWhisperCliInfo: async () => ({ available: false }),
+    runWhisperCli: async () => {
+      throw new Error("Speech recognition not available on mobile");
+    },
+    // === Settings ===
+    getSettings,
+    saveSettings,
+    // === File operations ===
+    selectCSVDeck: async () => ({ canceled: true, filePaths: [] }),
+    showInFolder: async () => {
+    },
+    importCSV: async (filePath) => {
+      try {
+        const deck = await importFromFile(filePath);
+        return {
+          id: deck.id,
+          name: deck.name,
+          cardCount: deck.cardCount,
+          importDate: (/* @__PURE__ */ new Date()).toISOString(),
+          mediaPath: ""
+        };
+      } catch (e) {
+        return { success: false, error: e.message };
+      }
+    },
+    // === Audio operations ===
+    getAudioDevices: async () => ({ outputDevices: [], inputDevices: [] }),
+    setOutputDevice: async () => ({}),
+    setMicrophoneDevice: async () => ({}),
+    testOutputDevice: async () => ({ success: true, message: "Test sound would play" }),
+    testMicrophone: async () => ({ success: true, message: "Permission requested" }),
+    testMicrophoneReal: async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach((t) => t.stop());
+        return { success: true };
+      } catch (err) {
+        return { success: false, message: err.message || "Permission denied" };
+      }
+    },
+    testOutputDeviceReal: async () => {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioContextClass();
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        oscillator.frequency.value = 800;
+        oscillator.type = "sine";
+        gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(1e-3, audioCtx.currentTime + 0.5);
+        oscillator.start(audioCtx.currentTime);
+        oscillator.stop(audioCtx.currentTime + 0.5);
+        setTimeout(() => audioCtx.close(), 1e3);
+        return { success: true, message: "Test tone playing..." };
+      } catch (e) {
+        return { success: false, message: e.message || "Failed to play test tone" };
+      }
+    },
+    pollAudioDevices: async () => {
+      return bridge.enumerateAudioDevices();
+    },
+    requestAudioPermission: async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach((t) => t.stop());
+        return { success: true };
+      } catch (err) {
+        return { success: false, message: err.message || "Permission denied" };
+      }
+    },
+    enumerateAudioDevices: async () => {
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const outputDevices = [];
+        const inputDevices = [];
+        for (const device of devices) {
+          if (device.kind === "audiooutput") {
+            outputDevices.push({ deviceId: device.deviceId, label: device.label || `Output ${outputDevices.length + 1}`, type: "output" });
+          } else if (device.kind === "audioinput") {
+            inputDevices.push({ deviceId: device.deviceId, label: device.label || `Microphone ${inputDevices.length + 1}`, type: "input" });
+          }
+        }
+        const seenOutput = /* @__PURE__ */ new Set();
+        const seenInput = /* @__PURE__ */ new Set();
+        const uniqueOutput = [];
+        const uniqueInput = [];
+        for (const d of outputDevices) {
+          if (!seenOutput.has(d.deviceId)) {
+            seenOutput.add(d.deviceId);
+            uniqueOutput.push(d);
+          }
+        }
+        for (const d of inputDevices) {
+          if (!seenInput.has(d.deviceId)) {
+            seenInput.add(d.deviceId);
+            uniqueInput.push(d);
+          }
+        }
+        return { outputDevices: uniqueOutput, inputDevices: uniqueInput };
+      } catch (err) {
+        console.error("Failed to enumerate audio devices:", err);
+        return { outputDevices: [], inputDevices: [] };
+      }
+    },
+    onTestOutputTone: (cb2) => {
+      const handler = () => cb2();
+      window.addEventListener("test-output-tone", handler);
+      return () => window.removeEventListener("test-output-tone", handler);
+    },
+    // === Config ===
+    getUserConfig: async () => {
+      const result = await Preferences.getAll();
+      return result.value;
+    },
+    saveUserConfig: async (key, value) => {
+      await Preferences.set({ key, value });
+      return true;
+    },
+    // === Deck management ===
+    deleteDeck: async (deckId) => {
+      try {
+        const deleted = await deleteDeck(deckId);
+        return { success: deleted };
+      } catch {
+        return { success: false };
+      }
+    },
+    // === Theme operations ===
+    exportTheme: async (theme) => JSON.stringify(theme, null, 2),
+    importTheme: async (json) => {
+      try {
+        const theme = JSON.parse(json);
+        if (!theme.id || !theme.name || !theme.colors || !theme.fonts) {
+          return { success: false, error: "Invalid theme: missing required fields (id, name, colors, fonts)" };
+        }
+        if (!theme.colors.toneColors || theme.colors.toneColors.length !== 4) {
+          return { success: false, error: "Invalid theme: must have 4 tone colors" };
+        }
+        const importId = theme.isCustom ? theme.id : `imported-${theme.id}-${Date.now()}`;
+        const custom = await getCustomThemes();
+        const filtered = custom.filter((t) => t.id !== importId);
+        filtered.push({ ...theme, id: importId, isCustom: true, colors: { ...theme.colors }, fonts: { ...theme.fonts } });
+        await setCustomThemes(filtered);
+        return { success: true };
+      } catch (e) {
+        return { success: false, error: e.message };
+      }
+    },
+    deleteCustomTheme: async (id) => {
+      const themes = await getCustomThemes();
+      const filtered = themes.filter((t) => t.id !== id);
+      await setCustomThemes(filtered);
+      return true;
+    },
+    getAllThemes: getAllThemes2,
+    setActiveTheme: async (id) => {
+      await setActiveThemeId(id);
+      return true;
+    },
+    getThemeById: getThemeById2
+  };
+
+  // src/index-capacitor.tsx
+  window.electronAPI = bridge;
   var container = document.getElementById("root");
   if (container) {
     const root = (0, import_client.createRoot)(container);
@@ -49693,4 +51548,7 @@ react/cjs/react-jsx-runtime.development.js:
    * This source code is licensed under the MIT license found in the
    * LICENSE file in the root directory of this source tree.
    *)
+
+@capacitor/core/dist/index.js:
+  (*! Capacitor: https://capacitorjs.com/ - MIT License *)
 */

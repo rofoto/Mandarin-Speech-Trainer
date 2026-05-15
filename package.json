@@ -12,8 +12,8 @@
     "cap:add:android": "cap add android",
     "cap:sync": "cap sync",
     "cap:open:android": "cap open android",
-    "cap:build:android": "tsc && esbuild src/index.tsx --bundle --outfile=dist/bundle.js --format=iife --target=chrome90 --jsx=transform && cap sync && cap build android",
-    "cap:run:android": "tsc && esbuild src/index.tsx --bundle --outfile=dist/bundle.js --format=iife --target=chrome90 --jsx=transform && cap sync && cap run android"
+    "cap:build:android": "tsc && esbuild src/index-capacitor.tsx --bundle --outfile=android-web/bundle.js --format=iife --target=chrome90 --jsx=transform && cap sync && cap build android",
+    "cap:run:android": "tsc && esbuild src/index-capacitor.tsx --bundle --outfile=android-web/bundle.js --format=iife --target=chrome90 --jsx=transform && cap sync && cap run android"
   },
   "build": {
     "appId": "com.mandarinflash.app",
