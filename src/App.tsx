@@ -372,7 +372,7 @@ function App() {
   const [themeState, setThemeState] = useState<ThemeState>({
     activeThemeId: 'dark',
     allThemes: BUILTIN_THEMES,
-    themePreviews: {},
+    themePreviews: BUILTIN_THEMES.reduce((acc, t) => ({ ...acc, [t.id]: t }), {}),
     customThemeEditor: null,
     showThemeEditor: false,
     themeImportText: '',
@@ -1194,6 +1194,19 @@ function createEmptyTheme(): Theme {
   };
 }
 
+function exportTheme(theme: Theme) {
+  const json = JSON.stringify(theme, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${theme.name.replace(/\s+/g, '-').toLowerCase()}-theme.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
   const currentCard = cardsQueue[currentIndex] || cards[currentIndex];
 
   if (showOnboarding) {
@@ -1543,6 +1556,7 @@ function createEmptyTheme(): Theme {
                           {themeState.activeThemeId === theme.id && (
                             <span style={{marginLeft: 'auto', fontSize: 12, color: 'var(--text-accent)'}}>✓ Active</span>
                           )}
+                          <button style={{...styles.editThemeButton, fontSize: 11, padding: '4px 8px'}} onClick={e => { e.stopPropagation(); exportTheme(theme); }}>Export</button>
                           <button style={styles.editThemeButton} onClick={e => { e.stopPropagation(); editTheme(theme); }}>Edit</button>
                         </div>
                       );
@@ -1557,17 +1571,34 @@ function createEmptyTheme(): Theme {
                   <div style={{display: 'flex', gap: 8}}>
                     <button style={{
                       ...styles.themeModeButton,
-                      background: !themeState.themePreviews[themeState.activeThemeId]?.isDark ? 'var(--bg-input)' : 'var(--bg-surface-hover)',
-                      color: !themeState.themePreviews[themeState.activeThemeId]?.isDark ? 'var(--text-primary)' : 'var(--text-muted)',
+                      background: (() => {
+                        const preview = themeState.themePreviews[themeState.activeThemeId];
+                        const builtin = BUILTIN_THEMES.find(t => t.id === themeState.activeThemeId);
+                        const isDark = preview?.isDark ?? builtin?.isDark;
+                        return isDark ? 'var(--bg-surface-hover)' : 'var(--bg-input)';
+                      })(),
+                      color: (() => {
+                        const preview = themeState.themePreviews[themeState.activeThemeId];
+                        const builtin = BUILTIN_THEMES.find(t => t.id === themeState.activeThemeId);
+                        const isDark = preview?.isDark ?? builtin?.isDark;
+                        return isDark ? 'var(--text-muted)' : 'var(--text-primary)';
+                      })(),
                     }} onClick={() => {
-                      const current = themeState.themePreviews[themeState.activeThemeId];
-                      if (!current?.isDark) {
+                      const preview = themeState.themePreviews[themeState.activeThemeId];
+                      const builtin = BUILTIN_THEMES.find(t => t.id === themeState.activeThemeId);
+                      const isDark = preview?.isDark ?? builtin?.isDark;
+                      if (!isDark) {
                         applyThemeById('dark');
                       } else {
                         applyThemeById('light');
                       }
                     }}>
-                      {!themeState.themePreviews[themeState.activeThemeId]?.isDark ? '☀️ Light' : '🌙 Dark'}
+                      {(() => {
+                        const preview = themeState.themePreviews[themeState.activeThemeId];
+                        const builtin = BUILTIN_THEMES.find(t => t.id === themeState.activeThemeId);
+                        const isDark = preview?.isDark ?? builtin?.isDark;
+                        return isDark ? '☀️ Light' : '🌙 Dark';
+                      })()}
                     </button>
                   </div>
                 </div>

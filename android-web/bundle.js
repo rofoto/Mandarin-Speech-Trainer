@@ -48856,7 +48856,6 @@ body {
     ] });
   }
   function App() {
-    var _a, _b, _c;
     const [decks, setDecks] = (0, import_react.useState)([]);
     const [activeDeck, setActiveDeck] = (0, import_react.useState)(null);
     const [cards, setCards] = (0, import_react.useState)(DEMO_DECK_CARDS);
@@ -48905,7 +48904,7 @@ body {
     const [themeState, setThemeState] = (0, import_react.useState)({
       activeThemeId: "dark",
       allThemes: BUILTIN_THEMES,
-      themePreviews: {},
+      themePreviews: BUILTIN_THEMES.reduce((acc, t) => ({ ...acc, [t.id]: t }), {}),
       customThemeEditor: null,
       showThemeEditor: false,
       themeImportText: "",
@@ -49120,8 +49119,8 @@ body {
           break;
       }
       return () => {
-        var _a2;
-        (_a2 = cardAnimRef.current) == null ? void 0 : _a2.stop();
+        var _a;
+        (_a = cardAnimRef.current) == null ? void 0 : _a.stop();
       };
     }, [currentIndex, showBack, settings.cardAnimation]);
     (0, import_react.useEffect)(() => {
@@ -49248,23 +49247,23 @@ body {
       setTestingMic(false);
     }
     async function handleSelectOutputDevice(deviceId) {
-      var _a2;
+      var _a;
       setSelectedOutputDevice(deviceId);
       const ns = { ...settings, outputDeviceId: deviceId };
       setSettings(ns);
       await window.electronAPI.setOutputDevice(deviceId);
       await window.electronAPI.saveSettings(ns);
-      setTestResult({ success: true, message: `Output set to ${((_a2 = outputDevices.find((d) => d.deviceId === deviceId)) == null ? void 0 : _a2.label) || deviceId}` });
+      setTestResult({ success: true, message: `Output set to ${((_a = outputDevices.find((d) => d.deviceId === deviceId)) == null ? void 0 : _a.label) || deviceId}` });
       setTimeout(() => setTestResult(null), 2e3);
     }
     async function handleSelectMicrophoneDevice(deviceId) {
-      var _a2;
+      var _a;
       setSelectedMicrophoneDevice(deviceId);
       const ns = { ...settings, microphoneDeviceId: deviceId };
       setSettings(ns);
       await window.electronAPI.setMicrophoneDevice(deviceId);
       await window.electronAPI.saveSettings(ns);
-      setTestResult({ success: true, message: `Microphone set to ${((_a2 = inputDevices.find((d) => d.deviceId === deviceId)) == null ? void 0 : _a2.label) || deviceId}` });
+      setTestResult({ success: true, message: `Microphone set to ${((_a = inputDevices.find((d) => d.deviceId === deviceId)) == null ? void 0 : _a.label) || deviceId}` });
       setTimeout(() => setTestResult(null), 2e3);
     }
     async function handleUseModel(modelSize) {
@@ -49299,10 +49298,10 @@ body {
       }
     }
     async function handleImportDeck() {
-      var _a2;
+      var _a;
       try {
         const result = await window.electronAPI.selectCSVDeck();
-        if ((result == null ? void 0 : result.canceled) || !((_a2 = result == null ? void 0 : result.filePaths) == null ? void 0 : _a2.length)) return;
+        if ((result == null ? void 0 : result.canceled) || !((_a = result == null ? void 0 : result.filePaths) == null ? void 0 : _a.length)) return;
         const deck = await window.electronAPI.importCSV(result.filePaths[0]);
         await loadDecks();
         loadStudyQueue();
@@ -49383,8 +49382,8 @@ body {
         const source = audioCtx.createMediaStreamSource(stream);
         const scriptNode = audioCtx.createScriptProcessor(4096, 1, 1);
         audioContextRef.current.onstatechange = () => {
-          var _a2;
-          if (((_a2 = audioContextRef.current) == null ? void 0 : _a2.state) === "closed") {
+          var _a;
+          if (((_a = audioContextRef.current) == null ? void 0 : _a.state) === "closed") {
             audioContextRef.current = null;
           }
         };
@@ -49659,6 +49658,18 @@ body {
         isDark: true,
         isCustom: true
       };
+    }
+    function exportTheme(theme) {
+      const json = JSON.stringify(theme, null, 2);
+      const blob = new Blob([json], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${theme.name.replace(/\s+/g, "-").toLowerCase()}-theme.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     }
     const currentCard = cardsQueue[currentIndex] || cards[currentIndex];
     if (showOnboarding) {
@@ -50012,6 +50023,10 @@ body {
                 } }),
                 /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: { fontSize: 14, fontWeight: 600, color: "var(--text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: theme.name }),
                 themeState.activeThemeId === theme.id && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { style: { marginLeft: "auto", fontSize: 12, color: "var(--text-accent)" }, children: "\u2713 Active" }),
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { style: { ...styles.editThemeButton, fontSize: 11, padding: "4px 8px" }, onClick: (e) => {
+                  e.stopPropagation();
+                  exportTheme(theme);
+                }, children: "Export" }),
                 /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { style: styles.editThemeButton, onClick: (e) => {
                   e.stopPropagation();
                   editTheme(theme);
@@ -50024,16 +50039,33 @@ body {
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { style: styles.settingLabel, children: "Dark / Light" }),
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: { display: "flex", gap: 8 }, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { style: {
               ...styles.themeModeButton,
-              background: !((_a = themeState.themePreviews[themeState.activeThemeId]) == null ? void 0 : _a.isDark) ? "var(--bg-input)" : "var(--bg-surface-hover)",
-              color: !((_b = themeState.themePreviews[themeState.activeThemeId]) == null ? void 0 : _b.isDark) ? "var(--text-primary)" : "var(--text-muted)"
+              background: (() => {
+                const preview = themeState.themePreviews[themeState.activeThemeId];
+                const builtin = BUILTIN_THEMES.find((t) => t.id === themeState.activeThemeId);
+                const isDark = (preview == null ? void 0 : preview.isDark) ?? (builtin == null ? void 0 : builtin.isDark);
+                return isDark ? "var(--bg-surface-hover)" : "var(--bg-input)";
+              })(),
+              color: (() => {
+                const preview = themeState.themePreviews[themeState.activeThemeId];
+                const builtin = BUILTIN_THEMES.find((t) => t.id === themeState.activeThemeId);
+                const isDark = (preview == null ? void 0 : preview.isDark) ?? (builtin == null ? void 0 : builtin.isDark);
+                return isDark ? "var(--text-muted)" : "var(--text-primary)";
+              })()
             }, onClick: () => {
-              const current = themeState.themePreviews[themeState.activeThemeId];
-              if (!(current == null ? void 0 : current.isDark)) {
+              const preview = themeState.themePreviews[themeState.activeThemeId];
+              const builtin = BUILTIN_THEMES.find((t) => t.id === themeState.activeThemeId);
+              const isDark = (preview == null ? void 0 : preview.isDark) ?? (builtin == null ? void 0 : builtin.isDark);
+              if (!isDark) {
                 applyThemeById("dark");
               } else {
                 applyThemeById("light");
               }
-            }, children: !((_c = themeState.themePreviews[themeState.activeThemeId]) == null ? void 0 : _c.isDark) ? "\u2600\uFE0F Light" : "\u{1F319} Dark" }) })
+            }, children: (() => {
+              const preview = themeState.themePreviews[themeState.activeThemeId];
+              const builtin = BUILTIN_THEMES.find((t) => t.id === themeState.activeThemeId);
+              const isDark = (preview == null ? void 0 : preview.isDark) ?? (builtin == null ? void 0 : builtin.isDark);
+              return isDark ? "\u2600\uFE0F Light" : "\u{1F319} Dark";
+            })() }) })
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: styles.settingDivider }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { display: "flex", gap: 8, marginBottom: 16 }, children: [
@@ -50536,8 +50568,8 @@ body {
                 expandedExtra && currentCard.backExtra.length > 60 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { ref: extraRef, style: { overflow: "hidden" }, children: [
                   /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: styles.backExtraExpanded, children: currentCard.backExtra }),
                   /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { style: styles.showMoreLink, onClick: () => {
-                    var _a2;
-                    const currentHeight = ((_a2 = extraRef.current) == null ? void 0 : _a2.scrollHeight) || 0;
+                    var _a;
+                    const currentHeight = ((_a = extraRef.current) == null ? void 0 : _a.scrollHeight) || 0;
                     if (extraRef.current) {
                       animate({
                         from: currentHeight,
