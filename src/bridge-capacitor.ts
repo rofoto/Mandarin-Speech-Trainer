@@ -322,6 +322,107 @@ export const bridge = {
     }
   },
 
+  pickCSVFile: async (): Promise<
+    | { name: string; content: string }
+    | { mode: 'paste' }
+    | null
+  > => {
+    try {
+      const [handle] = await (window as any).showOpenFilePicker({
+        types: [{
+          description: 'CSV File',
+          accept: { 'text/csv': ['.csv'] },
+        }],
+        multiple: false,
+      });
+      const file = await handle.getFile();
+      const content = await file.text();
+      return { name: file.name, content };
+    } catch {
+      return { mode: 'paste' };
+    }
+  },
+
+  importCSVFromText: async (text: string, fileName: string): Promise<any> => {
+    try {
+      const lines = text.split('\n').filter(l => l.trim());
+      if (lines.length < 2) throw new Error('CSV must have a header row and at least one data row');
+
+      const header = lines[0].split(',').map(h => h.trim().toLowerCase());
+      const hanziIdx = header.findIndex(h => h.includes('hanzi') || h.includes('char'));
+      const backIdx = header.findIndex(h => h.includes('pinyin') || h.includes('answer') || h.includes('back'));
+
+      if (hanziIdx === -1) throw new Error('CSV must have a column for Hanzi characters');
+      if (backIdx === -1) throw new Error('CSV must have a column for pinyin/answer');
+
+      const deckId = `deck-${Date.now()}`;
+      const cards: any[] = [];
+
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(',').map(c => c.trim());
+        if (cols.length <= Math.max(hanziIdx, backIdx)) continue;
+
+        const hanzi = cols[hanziIdx] || '';
+        const back = backIdx !== -1 ? cols[backIdx] : '';
+
+        if (!hanzi && !back) continue;
+
+        cards.push({
+          id: `${deckId}-card-${i}`,
+          deckId,
+          front: hanzi,
+          back,
+          tags: [],
+          mediaFiles: [],
+        });
+      }
+
+      if (cards.length === 0) throw new Error('No valid cards found in CSV');
+
+      // Save to Capacitor Filesystem
+      const deckDir = `decks/${deckId}`;
+      await Filesystem.mkdir({ path: deckDir, directory: Directory.Data });
+
+      await Filesystem.writeFile({
+        path: `${deckDir}/cards.json`,
+        data: JSON.stringify(cards, null, 2),
+        directory: Directory.Data,
+      });
+
+      // Update deck list
+      const deckListPath = 'decks/deck-list.json';
+      let deckList: any[] = [];
+      try {
+        const existing = await Filesystem.readFile({ path: deckListPath, directory: Directory.Data });
+        deckList = JSON.parse(new TextDecoder().decode(existing.data));
+      } catch { /* empty */ }
+
+      deckList.push({
+        id: deckId,
+        name: fileName.replace('.csv', ''),
+        cardCount: cards.length,
+        importDate: new Date().toISOString(),
+        mediaPath: '',
+      });
+
+      await Filesystem.writeFile({
+        path: deckListPath,
+        data: JSON.stringify(deckList, null, 2),
+        directory: Directory.Data,
+      });
+
+      return {
+        id: deckId,
+        name: fileName.replace('.csv', ''),
+        cardCount: cards.length,
+        importDate: new Date().toISOString(),
+        mediaPath: '',
+      };
+    } catch (e: any) {
+      throw e;
+    }
+  },
+
   // === Audio operations ===
   getAudioDevices: async (): Promise<any> => ({ outputDevices: [], inputDevices: [] }),
   setOutputDevice: async (): Promise<any> => ({}),

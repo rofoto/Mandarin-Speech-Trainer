@@ -380,6 +380,8 @@ function App() {
     originalTheme: null,
   });
   const [toast, setToast] = useState<ToastState>({ visible: false, message: '' });
+  const [showPasteModal, setShowPasteModal] = useState(false);
+  const [pasteCSVText, setPasteCSVText] = useState('');
   const showToast = useCallback((message: string) => {
     setToast({ visible: true, message });
     setTimeout(() => setToast({ visible: false, message: '' }), 2500);
@@ -430,7 +432,6 @@ function App() {
       await themeManager.applyToDocument(theme);
       setThemeState(prev => ({ ...prev, activeThemeId: id }));
       await themeManager.setActiveThemeId(id);
-      await loadTheme();
     }
   }
 
@@ -782,12 +783,20 @@ function App() {
 
   async function handleImportDeck() {
     try {
-      const result = await window.electronAPI.selectCSVDeck();
-      if (result?.canceled || !result?.filePaths?.length) return;
-      const deck = await window.electronAPI.importCSV(result.filePaths[0]);
+      const file = await window.electronAPI.pickCSVFile();
+      if (!file) return;
+      if ('mode' in file && file.mode === 'paste') {
+        setShowPasteModal(true);
+        setPasteCSVText('');
+        return;
+      }
+      const deck = await window.electronAPI.importCSVFromText(file.content, file.name);
       await loadDecks();
       loadStudyQueue();
-    } catch (e) { console.error('Failed to import CSV:', e); }
+      setSuccessMessage(`Imported ${deck.name} (${deck.cardCount} cards)`);
+    } catch (e: any) {
+      setSuccessMessage(e.message || 'Import failed');
+    }
   }
 
   async function handleSelectDeck(deck: Deck) {
@@ -1891,6 +1900,61 @@ function exportTheme(theme: Theme) {
                 </div>
               </>
             )}
+          </div>
+        </div>
+      )}
+
+      {showPasteModal && (
+        <div style={styles.settingsOverlay} onClick={() => setShowPasteModal(false)}>
+          <div style={{...styles.settingsPanel, width: '100%', maxWidth: '440px', margin: '0 auto'}} onClick={e => e.stopPropagation()}>
+            <div style={styles.settingsHeader}>
+              <h3 style={styles.settingsTitle}>Import CSV</h3>
+              <button style={styles.closeButton} onClick={() => setShowPasteModal(false)}>✕</button>
+            </div>
+            <div style={{marginBottom: 16}}>
+              <label style={styles.settingLabel}>Paste CSV Content</label>
+              <textarea
+                style={{...styles.numberInput, minHeight: 240, fontFamily: 'monospace', fontSize: 12, resize: 'vertical'}}
+                value={pasteCSVText}
+                onChange={e => setPasteCSVText(e.target.value)}
+                placeholder={`front,back
+妈,mā
+麻,má
+马,mǎ
+骂,mà`}
+              />
+              <p style={{fontSize: 11, color: 'var(--text-muted)', marginTop: 8}}>
+                First row must be headers. Required columns: <strong>front</strong> (Hanzi characters) and <strong>back</strong> (pinyin).
+              </p>
+            </div>
+            <div style={{display: 'flex', gap: 8}}>
+              <button
+                style={styles.themeActionButton}
+                onClick={async () => {
+                  if (!pasteCSVText.trim()) {
+                    setSuccessMessage('CSV content cannot be empty');
+                    return;
+                  }
+                  try {
+                    const deck = await window.electronAPI.importCSVFromText(pasteCSVText, 'pasted-csv.csv');
+                    await loadDecks();
+                    loadStudyQueue();
+                    setShowPasteModal(false);
+                    setSuccessMessage(`Imported ${deck.name} (${deck.cardCount} cards)`);
+                  } catch (e: any) {
+                    setSuccessMessage(e.message || 'Import failed');
+                  }
+                }}
+              >
+                Import
+              </button>
+              <button
+                style={styles.themeActionButton}
+                onClick={() => setShowPasteModal(false)}
+              >
+                Cancel
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -425,6 +425,47 @@ ipcMain.handle('import-csv', async (_event: any, filePath: string) => {
   return deck;
 });
 
+ipcMain.handle('pick-csv-file', async () => {
+  const result = await dialog.showOpenDialog(mainWindow!, {
+    title: 'Select CSV Deck',
+    filters: [{ name: 'CSV File', extensions: ['csv'] }],
+    properties: ['openFile'],
+  });
+  if (result.canceled || !result.filePaths?.length) return null;
+  const content = fs.readFileSync(result.filePaths[0], 'utf-8');
+  return { name: path.basename(result.filePaths[0]), content };
+});
+
+ipcMain.handle('import-csv-from-text', async (_event: any, text: string, fileName: string) => {
+  if (!deckParser) throw new Error('Deck parser not initialized');
+  if (!progressDB) throw new Error('Progress DB not initialized');
+
+  const tempPath = path.join(getCacheDir(), `temp-import-${Date.now()}.csv`);
+  fs.writeFileSync(tempPath, text, 'utf-8');
+
+  const deck = deckParser.importCSV(tempPath);
+
+  const cardsPath = path.join(deckParser['decksDir'], deck.id, 'cards.json');
+  const cardsData = JSON.parse(fs.readFileSync(cardsPath, 'utf-8')) as any[];
+
+  for (const card of cardsData) {
+    const existing = progressDB.getDb().prepare(
+      'SELECT * FROM card_progress WHERE card_id = ? AND deck_id = ?'
+    ).get(card.id, deck.id) as any;
+
+    if (!existing) {
+      progressDB.getDb().prepare(`
+        INSERT INTO card_progress (card_id, deck_id, ease_factor, interval, repetitions, last_rating, next_review, due_date)
+        VALUES (?, ?, 2.5, 0, 0, NULL, 0, NULL)
+      `).run(card.id, deck.id);
+    }
+  }
+
+  try { fs.unlinkSync(tempPath); } catch {}
+
+  return deck;
+});
+
 // Audio device handlers
 ipcMain.handle('get-audio-devices', async () => {
   const { desktopCapturer } = require('electron');

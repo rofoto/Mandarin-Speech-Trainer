@@ -48912,6 +48912,8 @@ body {
       originalTheme: null
     });
     const [toast, setToast] = (0, import_react.useState)({ visible: false, message: "" });
+    const [showPasteModal, setShowPasteModal] = (0, import_react.useState)(false);
+    const [pasteCSVText, setPasteCSVText] = (0, import_react.useState)("");
     const showToast = (0, import_react.useCallback)((message) => {
       setToast({ visible: true, message });
       setTimeout(() => setToast({ visible: false, message: "" }), 2500);
@@ -48959,7 +48961,6 @@ body {
         await themeManager.applyToDocument(theme);
         setThemeState((prev) => ({ ...prev, activeThemeId: id }));
         await themeManager.setActiveThemeId(id);
-        await loadTheme();
       }
     }
     async function loadUserConfig() {
@@ -49298,15 +49299,20 @@ body {
       }
     }
     async function handleImportDeck() {
-      var _a;
       try {
-        const result = await window.electronAPI.selectCSVDeck();
-        if ((result == null ? void 0 : result.canceled) || !((_a = result == null ? void 0 : result.filePaths) == null ? void 0 : _a.length)) return;
-        const deck = await window.electronAPI.importCSV(result.filePaths[0]);
+        const file = await window.electronAPI.pickCSVFile();
+        if (!file) return;
+        if ("mode" in file && file.mode === "paste") {
+          setShowPasteModal(true);
+          setPasteCSVText("");
+          return;
+        }
+        const deck = await window.electronAPI.importCSVFromText(file.content, file.name);
         await loadDecks();
         loadStudyQueue();
+        setSuccessMessage(`Imported ${deck.name} (${deck.cardCount} cards)`);
       } catch (e) {
-        console.error("Failed to import CSV:", e);
+        setSuccessMessage(e.message || "Import failed");
       }
     }
     async function handleSelectDeck(deck) {
@@ -50369,6 +50375,67 @@ body {
           ] })
         ] })
       ] }) }),
+      showPasteModal && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: styles.settingsOverlay, onClick: () => setShowPasteModal(false), children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { ...styles.settingsPanel, width: "100%", maxWidth: "440px", margin: "0 auto" }, onClick: (e) => e.stopPropagation(), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.settingsHeader, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { style: styles.settingsTitle, children: "Import CSV" }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { style: styles.closeButton, onClick: () => setShowPasteModal(false), children: "\u2715" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { marginBottom: 16 }, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { style: styles.settingLabel, children: "Paste CSV Content" }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+            "textarea",
+            {
+              style: { ...styles.numberInput, minHeight: 240, fontFamily: "monospace", fontSize: 12, resize: "vertical" },
+              value: pasteCSVText,
+              onChange: (e) => setPasteCSVText(e.target.value),
+              placeholder: `front,back
+\u5988,m\u0101
+\u9EBB,m\xE1
+\u9A6C,m\u01CE
+\u9A82,m\xE0`
+            }
+          ),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { style: { fontSize: 11, color: "var(--text-muted)", marginTop: 8 }, children: [
+            "First row must be headers. Required columns: ",
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "front" }),
+            " (Hanzi characters) and ",
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "back" }),
+            " (pinyin)."
+          ] })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { display: "flex", gap: 8 }, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+            "button",
+            {
+              style: styles.themeActionButton,
+              onClick: async () => {
+                if (!pasteCSVText.trim()) {
+                  setSuccessMessage("CSV content cannot be empty");
+                  return;
+                }
+                try {
+                  const deck = await window.electronAPI.importCSVFromText(pasteCSVText, "pasted-csv.csv");
+                  await loadDecks();
+                  loadStudyQueue();
+                  setShowPasteModal(false);
+                  setSuccessMessage(`Imported ${deck.name} (${deck.cardCount} cards)`);
+                } catch (e) {
+                  setSuccessMessage(e.message || "Import failed");
+                }
+              },
+              children: "Import"
+            }
+          ),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+            "button",
+            {
+              style: styles.themeActionButton,
+              onClick: () => setShowPasteModal(false),
+              children: "Cancel"
+            }
+          )
+        ] })
+      ] }) }),
       showModelSelector && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: styles.settingsOverlay, onClick: () => setShowModelSelector(false), children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.settingsPanel, onClick: (e) => e.stopPropagation(), children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.settingsHeader, children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { style: styles.settingsTitle, children: "Speech Recognition Model" }),
@@ -51371,6 +51438,86 @@ body {
         };
       } catch (e) {
         return { success: false, error: e.message };
+      }
+    },
+    pickCSVFile: async () => {
+      try {
+        const [handle] = await window.showOpenFilePicker({
+          types: [{
+            description: "CSV File",
+            accept: { "text/csv": [".csv"] }
+          }],
+          multiple: false
+        });
+        const file = await handle.getFile();
+        const content = await file.text();
+        return { name: file.name, content };
+      } catch {
+        return { mode: "paste" };
+      }
+    },
+    importCSVFromText: async (text, fileName) => {
+      try {
+        const lines = text.split("\n").filter((l) => l.trim());
+        if (lines.length < 2) throw new Error("CSV must have a header row and at least one data row");
+        const header = lines[0].split(",").map((h) => h.trim().toLowerCase());
+        const hanziIdx = header.findIndex((h) => h.includes("hanzi") || h.includes("char"));
+        const backIdx = header.findIndex((h) => h.includes("pinyin") || h.includes("answer") || h.includes("back"));
+        if (hanziIdx === -1) throw new Error("CSV must have a column for Hanzi characters");
+        if (backIdx === -1) throw new Error("CSV must have a column for pinyin/answer");
+        const deckId = `deck-${Date.now()}`;
+        const cards = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(",").map((c) => c.trim());
+          if (cols.length <= Math.max(hanziIdx, backIdx)) continue;
+          const hanzi = cols[hanziIdx] || "";
+          const back = backIdx !== -1 ? cols[backIdx] : "";
+          if (!hanzi && !back) continue;
+          cards.push({
+            id: `${deckId}-card-${i}`,
+            deckId,
+            front: hanzi,
+            back,
+            tags: [],
+            mediaFiles: []
+          });
+        }
+        if (cards.length === 0) throw new Error("No valid cards found in CSV");
+        const deckDir = `decks/${deckId}`;
+        await Filesystem.mkdir({ path: deckDir, directory: Directory.Data });
+        await Filesystem.writeFile({
+          path: `${deckDir}/cards.json`,
+          data: JSON.stringify(cards, null, 2),
+          directory: Directory.Data
+        });
+        const deckListPath = "decks/deck-list.json";
+        let deckList = [];
+        try {
+          const existing = await Filesystem.readFile({ path: deckListPath, directory: Directory.Data });
+          deckList = JSON.parse(new TextDecoder().decode(existing.data));
+        } catch {
+        }
+        deckList.push({
+          id: deckId,
+          name: fileName.replace(".csv", ""),
+          cardCount: cards.length,
+          importDate: (/* @__PURE__ */ new Date()).toISOString(),
+          mediaPath: ""
+        });
+        await Filesystem.writeFile({
+          path: deckListPath,
+          data: JSON.stringify(deckList, null, 2),
+          directory: Directory.Data
+        });
+        return {
+          id: deckId,
+          name: fileName.replace(".csv", ""),
+          cardCount: cards.length,
+          importDate: (/* @__PURE__ */ new Date()).toISOString(),
+          mediaPath: ""
+        };
+      } catch (e) {
+        throw e;
       }
     },
     // === Audio operations ===

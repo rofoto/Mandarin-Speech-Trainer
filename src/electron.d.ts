@@ -59,6 +59,8 @@ interface ElectronAPI {
   saveUserConfig: (key: string, value: string) => Promise<boolean>;
   deleteDeck: (deckId: string) => Promise<{ success: boolean }>;
   importCSV: (filePath: string) => Promise<any>;
+  pickCSVFile: () => Promise<{ name: string; content: string } | { mode: 'paste' } | null>;
+  importCSVFromText: (text: string, fileName: string) => Promise<any>;
   exportTheme: (theme: any) => Promise<string>;
   importTheme: (json: string) => Promise<{ success: boolean; error?: string }>;
   deleteCustomTheme: (id: string) => Promise<boolean>;
