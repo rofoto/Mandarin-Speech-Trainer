@@ -423,14 +423,15 @@ export const bridge = {
         path: `${deckDir}/cards.json`,
         data: JSON.stringify(cards, null, 2),
         directory: Directory.Data,
+        encoding: Encoding.UTF8,
       });
 
       // Update deck list
       const deckListPath = 'decks/deck-list.json';
       let deckList: any[] = [];
       try {
-        const existing = await Filesystem.readFile({ path: deckListPath, directory: Directory.Data });
-        deckList = JSON.parse(new TextDecoder().decode(existing.data));
+        const existing = await Filesystem.readFile({ path: deckListPath, directory: Directory.Data, encoding: Encoding.UTF8 });
+        deckList = JSON.parse(existing.data);
       } catch { /* empty */ }
 
       deckList.push({
@@ -445,6 +446,7 @@ export const bridge = {
         path: deckListPath,
         data: JSON.stringify(deckList, null, 2),
         directory: Directory.Data,
+        encoding: Encoding.UTF8,
       });
 
       return {

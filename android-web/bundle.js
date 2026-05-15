@@ -22315,7 +22315,7 @@
   });
 
   // node_modules/@capacitor/filesystem/dist/esm/definitions.js
-  var Directory, Encoding;
+  var Directory, Encoding2;
   var init_definitions = __esm({
     "node_modules/@capacitor/filesystem/dist/esm/definitions.js"() {
       (function(Directory2) {
@@ -22329,11 +22329,11 @@
         Directory2["LibraryNoCloud"] = "LIBRARY_NO_CLOUD";
         Directory2["Temporary"] = "TEMPORARY";
       })(Directory || (Directory = {}));
-      (function(Encoding2) {
-        Encoding2["UTF8"] = "utf8";
-        Encoding2["ASCII"] = "ascii";
-        Encoding2["UTF16"] = "utf16";
-      })(Encoding || (Encoding = {}));
+      (function(Encoding3) {
+        Encoding3["UTF8"] = "utf8";
+        Encoding3["ASCII"] = "ascii";
+        Encoding3["UTF16"] = "utf16";
+      })(Encoding2 || (Encoding2 = {}));
     }
   });
 
@@ -22846,7 +22846,7 @@
               }
               let encoding;
               if (!(file.data instanceof Blob) && !this.isBase64String(file.data)) {
-                encoding = Encoding.UTF8;
+                encoding = Encoding2.UTF8;
               }
               const writeResult = await this.writeFile({
                 path: to,
@@ -50951,8 +50951,8 @@ body {
       const result = await Filesystem.readdir({ path: "decks", directory: Directory.Data });
       if (!result.files || result.files.length === 0) return [];
       const deckListPath = "decks/deck-list.json";
-      const existing = await Filesystem.readFile({ path: deckListPath, directory: Directory.Data });
-      return JSON.parse(new TextDecoder().decode(existing.data));
+      const existing = await Filesystem.readFile({ path: deckListPath, directory: Directory.Data, encoding: Encoding2.UTF8 });
+      return JSON.parse(existing.data);
     } catch {
       return [];
     }
@@ -50961,9 +50961,10 @@ body {
     try {
       const result = await Filesystem.readFile({
         path: `decks/${deckId}/cards.json`,
-        directory: Directory.Data
+        directory: Directory.Data,
+        encoding: Encoding2.UTF8
       });
-      return JSON.parse(new TextDecoder().decode(result.data));
+      return JSON.parse(result.data);
     } catch {
       return [];
     }
@@ -50978,13 +50979,14 @@ body {
         directory: Directory.Data
       });
       const deckListPath = "decks/deck-list.json";
-      const existing = await Filesystem.readFile({ path: deckListPath, directory: Directory.Data });
-      let deckList = JSON.parse(new TextDecoder().decode(existing.data));
+      const existing = await Filesystem.readFile({ path: deckListPath, directory: Directory.Data, encoding: Encoding2.UTF8 });
+      let deckList = JSON.parse(existing.data);
       deckList = deckList.filter((d) => d.id !== deckId);
       await Filesystem.writeFile({
         path: deckListPath,
         data: JSON.stringify(deckList, null, 2),
-        directory: Directory.Data
+        directory: Directory.Data,
+        encoding: Encoding2.UTF8
       });
       return true;
     } catch {
@@ -51520,13 +51522,14 @@ body {
         await Filesystem.writeFile({
           path: `${deckDir}/cards.json`,
           data: JSON.stringify(cards, null, 2),
-          directory: Directory.Data
+          directory: Directory.Data,
+          encoding: Encoding.UTF8
         });
         const deckListPath = "decks/deck-list.json";
         let deckList = [];
         try {
-          const existing = await Filesystem.readFile({ path: deckListPath, directory: Directory.Data });
-          deckList = JSON.parse(new TextDecoder().decode(existing.data));
+          const existing = await Filesystem.readFile({ path: deckListPath, directory: Directory.Data, encoding: Encoding.UTF8 });
+          deckList = JSON.parse(existing.data);
         } catch {
         }
         deckList.push({
@@ -51539,7 +51542,8 @@ body {
         await Filesystem.writeFile({
           path: deckListPath,
           data: JSON.stringify(deckList, null, 2),
-          directory: Directory.Data
+          directory: Directory.Data,
+          encoding: Encoding.UTF8
         });
         return {
           id: deckId,
