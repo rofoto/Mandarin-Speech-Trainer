@@ -51516,7 +51516,7 @@ body {
         }
         if (cards.length === 0) throw new Error("No valid cards found in CSV");
         const deckDir = `decks/${deckId}`;
-        await Filesystem.mkdir({ path: deckDir, directory: Directory.Data });
+        await Filesystem.mkdir({ path: deckDir, directory: Directory.Data, recursive: true });
         await Filesystem.writeFile({
           path: `${deckDir}/cards.json`,
           data: JSON.stringify(cards, null, 2),

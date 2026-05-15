@@ -53,10 +53,11 @@ export function parseCSV(text: string): Deck {
 
 export async function saveDeck(deck: Deck, cards: Card[]) {
   const deckDir = `decks/${deck.id}`;
-  await Filesystem.mkdir({
-    path: deckDir,
-    directory: Directory.Data,
-  });
+      await Filesystem.mkdir({
+        path: deckDir,
+        directory: Directory.Data,
+        recursive: true,
+      });
 
   const cardsData = JSON.stringify(cards, null, 2);
   await Filesystem.writeFile({

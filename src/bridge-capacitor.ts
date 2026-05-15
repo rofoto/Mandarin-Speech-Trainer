@@ -417,7 +417,7 @@ export const bridge = {
 
       // Save to Capacitor Filesystem
       const deckDir = `decks/${deckId}`;
-      await Filesystem.mkdir({ path: deckDir, directory: Directory.Data });
+      await Filesystem.mkdir({ path: deckDir, directory: Directory.Data, recursive: true });
 
       await Filesystem.writeFile({
         path: `${deckDir}/cards.json`,
