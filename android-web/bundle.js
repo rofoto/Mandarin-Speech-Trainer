@@ -49711,7 +49711,7 @@ body {
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { style: styles.iconButton, onClick: () => setShowSettings(!showSettings), title: "Settings", children: "\u2699\uFE0F" })
         ] })
       ] }),
-      successMessage && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: { position: "fixed", top: 12, left: "50%", transform: "translateX(-50%)", zIndex: 9999, pointerEvents: "none" }, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: { ...styles.successBanner, boxShadow: "0 4px 20px rgba(0,0,0,0.3)" }, children: successMessage }) }),
+      successMessage && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: { position: "absolute", top: "56px", left: 0, right: 0, zIndex: 100, pointerEvents: "none", padding: "0 20px" }, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: { ...styles.successBanner, boxShadow: "0 4px 20px rgba(0,0,0,0.3)" }, children: successMessage }) }),
       showDeckSidebar && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: styles.sidebarOverlay, onClick: () => setShowDeckSidebar(false), children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.sidebar, children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.sidebarHeader, children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { style: styles.sidebarTitle, children: "Your Decks" }),
@@ -50727,7 +50727,7 @@ body {
     onboardingButton: { display: "block", width: "100%", padding: "14px 24px", fontSize: 16, fontWeight: 600, color: "var(--text-primary)", background: "var(--accent-primary)", border: "none", borderRadius: 10, cursor: "pointer", marginBottom: 12 },
     onboardingButtonSecondary: { display: "block", width: "100%", padding: "14px 24px", fontSize: 16, fontWeight: 600, color: "var(--accent-primary)", background: "transparent", border: "2px solid var(--accent-primary)", borderRadius: 10, cursor: "pointer", marginBottom: 12 },
     onboardingHint: { fontSize: 13, color: "var(--text-muted)" },
-    appContainer: { display: "flex", flexDirection: "column", height: "100vh", background: "var(--bg-primary)" },
+    appContainer: { display: "flex", flexDirection: "column", height: "100vh", background: "var(--bg-primary)", position: "relative" },
     header: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 20px", background: "var(--bg-surface)", borderBottom: "1px solid var(--border-subtle)", flexShrink: 0 },
     successBanner: { padding: "8px 20px", background: "var(--rating-good)", color: "#fff", textAlign: "center", fontSize: 13, fontWeight: 600 },
     toastBanner: { padding: "8px 20px", background: "var(--rating-again)", color: "#fff", textAlign: "center", fontSize: 13, fontWeight: 600 },

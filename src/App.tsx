@@ -1255,7 +1255,7 @@ function exportTheme(theme: Theme) {
       </div>
 
       {successMessage && (
-        <div style={{ position: 'fixed', top: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 9999, pointerEvents: 'none' }}>
+        <div style={{ position: 'absolute', top: '56px', left: 0, right: 0, zIndex: 100, pointerEvents: 'none', padding: '0 20px' }}>
           <div style={{ ...styles.successBanner, boxShadow: '0 4px 20px rgba(0,0,0,0.3)' }}>{successMessage}</div>
         </div>
       )}
@@ -2273,7 +2273,7 @@ const styles: Record<string, React.CSSProperties> = {
   onboardingButton: { display: 'block', width: '100%', padding: '14px 24px', fontSize: 16, fontWeight: 600, color: 'var(--text-primary)', background: 'var(--accent-primary)', border: 'none', borderRadius: 10, cursor: 'pointer', marginBottom: 12 },
   onboardingButtonSecondary: { display: 'block', width: '100%', padding: '14px 24px', fontSize: 16, fontWeight: 600, color: 'var(--accent-primary)', background: 'transparent', border: '2px solid var(--accent-primary)', borderRadius: 10, cursor: 'pointer', marginBottom: 12 },
   onboardingHint: { fontSize: 13, color: 'var(--text-muted)' },
-  appContainer: { display: 'flex', flexDirection: 'column' as const, height: '100vh', background: 'var(--bg-primary)' },
+  appContainer: { display: 'flex', flexDirection: 'column' as const, height: '100vh', background: 'var(--bg-primary)', position: 'relative' },
   header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 20px', background: 'var(--bg-surface)', borderBottom: '1px solid var(--border-subtle)', flexShrink: 0 },
   successBanner: { padding: '8px 20px', background: 'var(--rating-good)', color: '#fff', textAlign: 'center' as const, fontSize: 13, fontWeight: 600 },
   toastBanner: { padding: '8px 20px', background: 'var(--rating-again)', color: '#fff', textAlign: 'center' as const, fontSize: 13, fontWeight: 600 },
