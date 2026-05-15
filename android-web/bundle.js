@@ -51493,7 +51493,7 @@ body {
         const lines = text.split("\n").filter((l) => l.trim());
         if (lines.length < 2) throw new Error("CSV must have a header row and at least one data row");
         const header = lines[0].split(",").map((h) => h.trim().toLowerCase());
-        const hanziIdx = header.findIndex((h) => h.includes("hanzi") || h.includes("char"));
+        const hanziIdx = header.findIndex((h) => h.includes("hanzi") || h.includes("char") || h.includes("front"));
         const backIdx = header.findIndex((h) => h.includes("pinyin") || h.includes("answer") || h.includes("back"));
         if (hanziIdx === -1) throw new Error("CSV must have a column for Hanzi characters");
         if (backIdx === -1) throw new Error("CSV must have a column for pinyin/answer");
