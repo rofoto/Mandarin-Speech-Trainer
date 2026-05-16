@@ -1,14 +1,13 @@
 import { Preferences } from '@capacitor/preferences';
-import { Filesystem, Directory } from '@capacitor/filesystem';
-import { Sharing } from '@capacitor/sharing';
-import { SQLite, SQLiteConnection } from '@capacitor-community/sqlite';
+import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Capacitor } from '@capacitor/core';
 
-let sqliteDb: SQLiteConnection | null = null;
+let sqliteDb: any = null;
 
 const initDB = async () => {
   if (!sqliteDb) {
-    sqliteDb = await SQLite.getConnection({ name: 'progress.db' });
+    const mod = await import('@capacitor-community/sqlite');
+    sqliteDb = (mod as any).CapacitorSQLite || (mod as any).default;
   }
   return sqliteDb;
 };
@@ -18,7 +17,7 @@ const bridge = {
     if (Capacitor.getPlatform() !== 'android') {
       throw new Error('Vosk speech recognition only available on Android');
     }
-    const { SpeechRecognition } = await import('../plugins/speech-recognition');
+    const SpeechRecognition = (await import('../capacitor/plugins/speech-recognition/index')) as any;
     const result = await SpeechRecognition.recognize({ audio: wavBuffer });
     return {
       text: result.text || '',
@@ -29,34 +28,34 @@ const bridge = {
   },
 
   importDeck: async (filePath: string) => {
-    const { DeckParser } = await import('../deck-parser-bridge');
-    return DeckParser.importFromFile(filePath);
+    const deckStore = await import('../capacitor/deck-store');
+    return deckStore.importFromFile(filePath);
   },
 
   getDecks: async () => {
-    const { DeckStore } = await import('../deck-store');
-    return DeckStore.listDecks();
+    const deckStore = await import('../capacitor/deck-store');
+    return deckStore.listDecks();
   },
 
   getDeckCards: async (deckId: string) => {
-    const { DeckStore } = await import('../deck-store');
-    return DeckStore.getDeckCards(deckId);
+    const deckStore = await import('../capacitor/deck-store');
+    return deckStore.getDeckCards(deckId);
   },
 
   getSeqCards: async (deckId: string) => {
-    const { DeckStore } = await import('../deck-store');
-    return DeckStore.getSeqCards(deckId);
+    const deckStore = await import('../capacitor/deck-store');
+    return deckStore.getSeqCards(deckId);
   },
 
   getDeckProgress: async (deckId: string) => {
     const db = await initDB();
-    const result = await db.query('SELECT * FROM card_progress WHERE deck_id = ?', [deckId]);
-    return (result as any).rows?.toArray() || [];
+    const result = await (db as any).run('SELECT * FROM card_progress WHERE deck_id = ?', [deckId]);
+    return (result as any)?.rows?.toArray() || [];
   },
 
   recordRating: async (deckId: string, cardId: string, rating: string) => {
     const db = await initDB();
-    await db.run(
+    await (db as any).run(
       'INSERT OR REPLACE INTO card_progress (card_id, deck_id, ease_factor, interval, repetitions, last_rating, next_review, due_date) VALUES (?, ?, 2.5, 0, 0, ?, 0, NULL)',
       [cardId, deckId, rating]
     );
@@ -64,8 +63,8 @@ const bridge = {
 
   getDueCards: async (deckId: string) => {
     const db = await initDB();
-    const result = await db.query('SELECT card_id FROM card_progress WHERE deck_id = ? AND due_date <= ?', [deckId, Date.now()]);
-    return (result as any).rows?.toArray().map((r: any) => r.card_id) || [];
+    const result = await (db as any).run('SELECT card_id FROM card_progress WHERE deck_id = ? AND due_date <= ?', [deckId, Date.now()]);
+    return (result as any)?.rows?.toArray().map((r: any) => r.card_id) || [];
   },
 
   getAvailableModels: async () => [
@@ -113,7 +112,8 @@ const bridge = {
   },
 
   showInFolder: async (filePath: string) => {
-    await Sharing.share({ url: filePath });
+    // Mobile sharing not available without @capacitor/sharing
+    console.warn('showInFolder not implemented without @capacitor/sharing');
   },
 
   getAudioDevices: async () => {
@@ -197,8 +197,8 @@ const bridge = {
   },
 
   getUserConfig: async () => {
-    const result = await Preferences.getAll();
-    return result.value as Record<string, string>;
+    const result = await (Preferences as any).getAll();
+    return (result as any).value as Record<string, string>;
   },
 
   saveUserConfig: async (key: string, value: string) => {
@@ -207,13 +207,13 @@ const bridge = {
   },
 
   deleteDeck: async (deckId: string) => {
-    const { DeckStore } = await import('../deck-store');
-    return { success: await DeckStore.deleteDeck(deckId) };
+    const deckStore = await import('../capacitor/deck-store');
+    return { success: await deckStore.deleteDeck(deckId) };
   },
 
   importCSV: async (filePath: string) => {
-    const { DeckParser } = await import('../deck-parser-bridge');
-    return DeckParser.importFromFile(filePath);
+    const deckStore = await import('../capacitor/deck-store');
+    return deckStore.importFromFile(filePath);
   },
 
   exportTheme: async (theme: any) => JSON.stringify(theme, null, 2),

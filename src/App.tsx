@@ -790,7 +790,7 @@ function App() {
         setPasteCSVText('');
         return;
       }
-      const deck = await window.electronAPI.importCSVFromText(file.content, file.name);
+      const deck = await window.electronAPI.importCSVFromText((file as { name: string; content: string }).content, (file as { name: string; content: string }).name);
       await loadDecks();
       loadStudyQueue();
       setSuccessMessage(`Imported ${deck.name} (${deck.cardCount} cards)`);
@@ -1534,11 +1534,28 @@ function exportTheme(theme: Theme) {
       )}
 
       {themeState.showThemeEditor && (
-        <div style={{...styles.settingsOverlay, width: 'calc(100% - 40px)', maxWidth: '440px', margin: '0 auto'}} onClick={() => setThemeState(prev => ({ ...prev, showThemeEditor: false }))}>
-          <div style={{...styles.settingsPanel, width: '100%'}} onClick={e => e.stopPropagation()}>
+        <div style={{...styles.settingsOverlay, width: 'calc(100% - 40px)', maxWidth: '440px', margin: '0 auto', height: '100%'}} onClick={() => setThemeState(prev => ({ ...prev, showThemeEditor: false }))}>
+          <div style={{...styles.settingsPanel, width: '100%', height: '100%'}} onClick={e => e.stopPropagation()}>
             <div style={styles.settingsHeader}>
               <h3 style={styles.settingsTitle}>Themes</h3>
               <button style={styles.closeButton} onClick={() => setThemeState(prev => ({ ...prev, showThemeEditor: false, customThemeEditor: null, editingTheme: null }))}>✕</button>
+            </div>
+
+            {/* Live card preview */}
+            <div style={{ height: '33%', marginBottom: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 4px' }}>
+              {!themeState.customThemeEditor ? (
+                <ThemeCardPreview
+                  theme={themeState.themePreviews[themeState.activeThemeId] || BUILTIN_THEMES[0]}
+                  card={currentCard}
+                  showBack={showBack}
+                />
+              ) : (
+                <ThemeCardPreview
+                  theme={themeState.customThemeEditor}
+                  card={currentCard}
+                  showBack={showBack}
+                />
+              )}
             </div>
 
             {!themeState.customThemeEditor ? (
@@ -2261,6 +2278,213 @@ function exportTheme(theme: Theme) {
   );
 }
 
+function ThemeCardPreview({ theme, card, showBack, onHover }: { 
+  theme: Theme; 
+  card: Card | null; 
+  showBack: boolean;
+  onHover?: (hovered: boolean) => void;
+}) {
+  const [isFlipped, setIsFlipped] = React.useState(false);
+  const [hovered, setHovered] = React.useState(false);
+
+  const wrapperStyle: React.CSSProperties = {
+    width: '100%',
+    height: '100%',
+    background: theme.colors.bgPrimary,
+    borderRadius: 14,
+    overflow: 'hidden' as const,
+    position: 'relative' as const,
+    cursor: 'pointer',
+    transition: 'box-shadow 0.2s ease',
+    boxShadow: hovered ? `0 0 0 2px ${theme.colors.borderAccent}` : 'none',
+    '--bg-primary': theme.colors.bgPrimary,
+    '--bg-surface': theme.colors.bgSurface,
+    '--bg-card': theme.colors.bgCard,
+    '--bg-card-shadow': theme.colors.bgCardShadow,
+    '--bg-surface-hover': theme.colors.bgSurfaceHover,
+    '--border-subtle': theme.colors.borderSubtle,
+    '--border-accent': theme.colors.borderAccent,
+    '--text-primary': theme.colors.textPrimary,
+    '--text-secondary': theme.colors.textSecondary,
+    '--text-muted': theme.colors.textMuted,
+    '--text-accent': theme.colors.textAccent,
+    '--text-success': theme.colors.textSuccess,
+    '--text-danger': theme.colors.textDanger,
+    '--accent-primary': theme.colors.accentPrimary,
+    '--accent-primary-hover': theme.colors.accentPrimaryHover,
+    '--tone-1': theme.colors.toneColors[0],
+    '--tone-2': theme.colors.toneColors[1],
+    '--tone-3': theme.colors.toneColors[2],
+    '--tone-4': theme.colors.toneColors[3],
+    '--box-shadow-card': theme.colors.boxShadowCard,
+    '--font-english': theme.fonts.english,
+    '--font-mandarin': theme.fonts.mandarin,
+    '--font-pinyin': theme.fonts.pinyin,
+    '--size-card-front-hanzi': `${theme.sizes.cardFrontHanzi}px`,
+    '--size-card-front-pinyin': `${theme.sizes.cardFrontPinyin}px`,
+    '--size-card-back-hanzi': `${theme.sizes.cardBackHanzi}px`,
+    '--size-card-back-pinyin': `${theme.sizes.cardBackPinyin}px`,
+    '--size-card-back-extra': `${theme.sizes.cardBackExtra}px`,
+    '--size-tone-label': `${theme.sizes.toneLabel}px`,
+    '--size-result-score': `${theme.sizes.resultScore}px`,
+    '--box-shadow': theme.colors.boxShadow,
+    '--box-shadow-menu': theme.colors.boxShadowMenu,
+    '--rating-good': theme.colors.ratingGood,
+    '--rating-again': theme.colors.ratingAgain,
+    '--rating-hard': theme.colors.ratingHard,
+    '--rating-easy': theme.colors.ratingEasy,
+  } as React.CSSProperties;
+
+  const currentCard = card || DEMO_DECK_CARDS[0];
+  const isShowBack = isFlipped || showBack;
+
+  return (
+    <div
+      style={wrapperStyle}
+      onMouseEnter={() => { setHovered(true); onHover?.(true); }}
+      onMouseLeave={() => { setHovered(false); onHover?.(false); }}
+      onClick={() => setIsFlipped(!isFlipped)}
+      tabIndex={0}
+      onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setIsFlipped(!isFlipped); } }}
+    >
+      <div style={{
+        position: 'absolute',
+        top: '50%',
+        left: '50%',
+        transform: 'translate(-50%, -50%)',
+        width: '85%',
+        height: '80%',
+        background: 'var(--bg-card)',
+        borderRadius: 14,
+        boxShadow: 'var(--box-shadow-card)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        overflow: 'hidden',
+        border: '1px solid var(--border-subtle)',
+      }}>
+        <div style={{
+          position: 'absolute',
+          width: '100%',
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          opacity: isShowBack ? 0 : 1,
+          pointerEvents: isShowBack ? 'none' : 'auto',
+          transition: 'opacity 0.25s ease',
+          padding: '12% 10%',
+        }}>
+          <div style={{
+            fontSize: 'var(--size-card-front-hanzi)',
+            fontWeight: 700,
+            color: 'var(--text-primary)',
+            lineHeight: 1.2,
+            fontFamily: 'var(--font-mandarin)',
+            marginBottom: 'clamp(6px, 1.5%, 12px)',
+          }}>
+            {currentCard?.front || '妈'}
+          </div>
+          <div style={{
+            fontSize: 'var(--size-card-front-pinyin)',
+            color: 'var(--text-accent)',
+            fontWeight: 500,
+            fontFamily: 'var(--font-pinyin)',
+          }}>
+            {currentCard?.back || 'mā'}
+          </div>
+          <div style={{
+            fontSize: 10,
+            color: 'var(--text-muted)',
+            marginTop: 'clamp(4px, 1.5%, 10px)',
+          }}>
+            tap to flip
+          </div>
+        </div>
+        <div style={{
+          position: 'absolute',
+          width: '100%',
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          opacity: isShowBack ? 1 : 0,
+          pointerEvents: isShowBack ? 'auto' : 'none',
+          transition: 'opacity 0.25s ease',
+          padding: '12% 10%',
+        }}>
+          <div style={{
+            fontSize: 'var(--size-card-back-hanzi)',
+            fontWeight: 500,
+            color: 'var(--text-primary)',
+            lineHeight: 1.2,
+            fontFamily: 'var(--font-mandarin)',
+            marginBottom: 6,
+          }}>
+            {currentCard?.front || '妈'}
+          </div>
+          <div style={{
+            fontSize: 'var(--size-card-back-pinyin)',
+            color: 'var(--text-accent)',
+            fontWeight: 700,
+            fontFamily: 'var(--font-pinyin)',
+          }}>
+            {currentCard?.back || 'mā'}
+          </div>
+          <div style={{
+            display: 'flex',
+            gap: 4,
+            justifyContent: 'center',
+            marginTop: 8,
+          }}>
+            {(PINYIN_DATA[currentCard?.front || '妈']?.tones || [1]).map((tone, i) => (
+              <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+                <div style={{
+                  width: 4,
+                  height: 18,
+                  borderRadius: 3,
+                  backgroundColor: `var(--tone-${tone})`,
+                }} />
+                <div style={{
+                  fontSize: 'var(--size-tone-label)',
+                  color: `var(--tone-${tone})`,
+                  fontWeight: 600,
+                }}>
+                  {tone}
+                </div>
+              </div>
+            ))}
+          </div>
+          {currentCard?.backExtra && (
+            <div style={{
+              fontSize: 'var(--size-card-back-extra)',
+              color: 'var(--text-secondary)',
+              fontStyle: 'italic',
+              marginTop: 8,
+              textAlign: 'center',
+              maxWidth: '90%',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}>
+              {currentCard.backExtra}
+            </div>
+          )}
+          <div style={{
+            fontSize: 10,
+            color: 'var(--text-muted)',
+            marginTop: 'clamp(4px, 1.5%, 10px)',
+          }}>
+            tap to flip
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const styles: Record<string, React.CSSProperties> = {
   onboardingContainer: { display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', background: 'linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%)' },
   onboardingCard: { textAlign: 'center' as const, maxWidth: 480, padding: 48, background: 'var(--bg-card)', borderRadius: 16, boxShadow: '0 20px 60px rgba(0,0,0,0.5)' },
@@ -2292,7 +2516,7 @@ const styles: Record<string, React.CSSProperties> = {
   deckMenu: { position: 'absolute' as const, right: 8, top: 'calc(100% + 4px)', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: 8, boxShadow: '0 8px 24px rgba(0,0,0,0.4)', zIndex: 10, overflow: 'hidden' },
   deleteButton: { width: '100%', padding: '10px 20px', fontSize: 14, color: 'var(--text-danger)', background: 'transparent', border: 'none', cursor: 'pointer', textAlign: 'left' as const, fontWeight: 500 },
   importButton: { margin: 12, padding: '12px 16px', fontSize: 14, fontWeight: 600, color: 'var(--accent-primary)', background: 'var(--bg-surface)', border: '2px dashed var(--accent-primary)', borderRadius: 10, cursor: 'pointer' },
-  settingsOverlay: { position: 'fixed' as const, top: 0, right: 0, width: 360, height: '100%', background: 'var(--bg-overlay)', zIndex: 100, justifyContent: 'flex-end' },
+  settingsOverlay: { position: 'fixed' as const, top: 0, right: 0, width: 360, height: '100%', background: 'var(--bg-overlay)', zIndex: 100, display: 'flex' as const, alignItems: 'flex-end' as const, justifyContent: 'flex-end' },
   settingsPanel: { width: '100%', height: '100%', background: 'var(--bg-surface)', overflow: 'auto', padding: 24, display: 'flex', flexDirection: 'column' as const },
   settingsTitle: { fontSize: 16, fontWeight: 600, color: 'var(--text-primary)' },
   settingsHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', marginBottom: 16, borderBottom: '1px solid #3a3a5a' },

@@ -1,4 +1,4 @@
-import { SpeechRecognition as SpeechRecognitionPlugin } from '@capacitor/core';
+import { Capacitor } from '@capacitor/core';
 
 interface RecognizeOptions {
   audio: ArrayBuffer;
@@ -11,9 +11,10 @@ interface RecognizeResult {
 
 export const SpeechRecognition = {
   recognize: async (options: RecognizeOptions): Promise<RecognizeResult> => {
-    const result = await SpeechRecognitionPlugin.addListener('recognize', {
-      audio: options.audio,
-    });
+    // Native speech recognition via Capacitor plugin
+    // This would call the native Vosk plugin on Android
+    const plugin = Capacitor.getPlatform() === 'android' ? (window as any).plugins?.speechRecognition : null;
+    const result = plugin ? await plugin.recognize(options.audio) : null;
     return {
       text: result?.text || '',
       confidence: result?.confidence || 0,

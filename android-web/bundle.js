@@ -49999,11 +49999,26 @@ body {
           }, children: testResult.message })
         ] })
       ] }) }),
-      themeState.showThemeEditor && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: { ...styles.settingsOverlay, width: "calc(100% - 40px)", maxWidth: "440px", margin: "0 auto" }, onClick: () => setThemeState((prev) => ({ ...prev, showThemeEditor: false })), children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { ...styles.settingsPanel, width: "100%" }, onClick: (e) => e.stopPropagation(), children: [
+      themeState.showThemeEditor && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: { ...styles.settingsOverlay, width: "calc(100% - 40px)", maxWidth: "440px", margin: "0 auto", height: "100%" }, onClick: () => setThemeState((prev) => ({ ...prev, showThemeEditor: false })), children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { ...styles.settingsPanel, width: "100%", height: "100%" }, onClick: (e) => e.stopPropagation(), children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: styles.settingsHeader, children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { style: styles.settingsTitle, children: "Themes" }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { style: styles.closeButton, onClick: () => setThemeState((prev) => ({ ...prev, showThemeEditor: false, customThemeEditor: null, editingTheme: null })), children: "\u2715" })
         ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: { height: "33%", marginBottom: 8, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 4px" }, children: !themeState.customThemeEditor ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+          ThemeCardPreview,
+          {
+            theme: themeState.themePreviews[themeState.activeThemeId] || BUILTIN_THEMES[0],
+            card: currentCard,
+            showBack
+          }
+        ) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+          ThemeCardPreview,
+          {
+            theme: themeState.customThemeEditor,
+            card: currentCard,
+            showBack
+          }
+        ) }),
         !themeState.customThemeEditor ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { marginBottom: 16 }, children: [
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { style: styles.settingLabel, children: "Active Theme" }),
@@ -50715,6 +50730,194 @@ body {
       ] })
     ] });
   }
+  function ThemeCardPreview({ theme, card, showBack, onHover }) {
+    var _a;
+    const [isFlipped, setIsFlipped] = React.useState(false);
+    const [hovered, setHovered] = React.useState(false);
+    const wrapperStyle = {
+      width: "100%",
+      height: "100%",
+      background: theme.colors.bgPrimary,
+      borderRadius: 14,
+      overflow: "hidden",
+      position: "relative",
+      cursor: "pointer",
+      transition: "box-shadow 0.2s ease",
+      boxShadow: hovered ? `0 0 0 2px ${theme.colors.borderAccent}` : "none",
+      "--bg-primary": theme.colors.bgPrimary,
+      "--bg-surface": theme.colors.bgSurface,
+      "--bg-card": theme.colors.bgCard,
+      "--bg-card-shadow": theme.colors.bgCardShadow,
+      "--bg-surface-hover": theme.colors.bgSurfaceHover,
+      "--border-subtle": theme.colors.borderSubtle,
+      "--border-accent": theme.colors.borderAccent,
+      "--text-primary": theme.colors.textPrimary,
+      "--text-secondary": theme.colors.textSecondary,
+      "--text-muted": theme.colors.textMuted,
+      "--text-accent": theme.colors.textAccent,
+      "--text-success": theme.colors.textSuccess,
+      "--text-danger": theme.colors.textDanger,
+      "--accent-primary": theme.colors.accentPrimary,
+      "--accent-primary-hover": theme.colors.accentPrimaryHover,
+      "--tone-1": theme.colors.toneColors[0],
+      "--tone-2": theme.colors.toneColors[1],
+      "--tone-3": theme.colors.toneColors[2],
+      "--tone-4": theme.colors.toneColors[3],
+      "--box-shadow-card": theme.colors.boxShadowCard,
+      "--font-english": theme.fonts.english,
+      "--font-mandarin": theme.fonts.mandarin,
+      "--font-pinyin": theme.fonts.pinyin,
+      "--size-card-front-hanzi": `${theme.sizes.cardFrontHanzi}px`,
+      "--size-card-front-pinyin": `${theme.sizes.cardFrontPinyin}px`,
+      "--size-card-back-hanzi": `${theme.sizes.cardBackHanzi}px`,
+      "--size-card-back-pinyin": `${theme.sizes.cardBackPinyin}px`,
+      "--size-card-back-extra": `${theme.sizes.cardBackExtra}px`,
+      "--size-tone-label": `${theme.sizes.toneLabel}px`,
+      "--size-result-score": `${theme.sizes.resultScore}px`,
+      "--box-shadow": theme.colors.boxShadow,
+      "--box-shadow-menu": theme.colors.boxShadowMenu,
+      "--rating-good": theme.colors.ratingGood,
+      "--rating-again": theme.colors.ratingAgain,
+      "--rating-hard": theme.colors.ratingHard,
+      "--rating-easy": theme.colors.ratingEasy
+    };
+    const currentCard = card || DEMO_DECK_CARDS[0];
+    const isShowBack = isFlipped || showBack;
+    return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+      "div",
+      {
+        style: wrapperStyle,
+        onMouseEnter: () => {
+          setHovered(true);
+          onHover == null ? void 0 : onHover(true);
+        },
+        onMouseLeave: () => {
+          setHovered(false);
+          onHover == null ? void 0 : onHover(false);
+        },
+        onClick: () => setIsFlipped(!isFlipped),
+        tabIndex: 0,
+        onKeyDown: (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setIsFlipped(!isFlipped);
+          }
+        },
+        children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: {
+          position: "absolute",
+          top: "50%",
+          left: "50%",
+          transform: "translate(-50%, -50%)",
+          width: "85%",
+          height: "80%",
+          background: "var(--bg-card)",
+          borderRadius: 14,
+          boxShadow: "var(--box-shadow-card)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          overflow: "hidden",
+          border: "1px solid var(--border-subtle)"
+        }, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: {
+            position: "absolute",
+            width: "100%",
+            height: "100%",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            opacity: isShowBack ? 0 : 1,
+            pointerEvents: isShowBack ? "none" : "auto",
+            transition: "opacity 0.25s ease",
+            padding: "12% 10%"
+          }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: {
+              fontSize: "var(--size-card-front-hanzi)",
+              fontWeight: 700,
+              color: "var(--text-primary)",
+              lineHeight: 1.2,
+              fontFamily: "var(--font-mandarin)",
+              marginBottom: "clamp(6px, 1.5%, 12px)"
+            }, children: (currentCard == null ? void 0 : currentCard.front) || "\u5988" }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: {
+              fontSize: "var(--size-card-front-pinyin)",
+              color: "var(--text-accent)",
+              fontWeight: 500,
+              fontFamily: "var(--font-pinyin)"
+            }, children: (currentCard == null ? void 0 : currentCard.back) || "m\u0101" }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: {
+              fontSize: 10,
+              color: "var(--text-muted)",
+              marginTop: "clamp(4px, 1.5%, 10px)"
+            }, children: "tap to flip" })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: {
+            position: "absolute",
+            width: "100%",
+            height: "100%",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            opacity: isShowBack ? 1 : 0,
+            pointerEvents: isShowBack ? "auto" : "none",
+            transition: "opacity 0.25s ease",
+            padding: "12% 10%"
+          }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: {
+              fontSize: "var(--size-card-back-hanzi)",
+              fontWeight: 500,
+              color: "var(--text-primary)",
+              lineHeight: 1.2,
+              fontFamily: "var(--font-mandarin)",
+              marginBottom: 6
+            }, children: (currentCard == null ? void 0 : currentCard.front) || "\u5988" }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: {
+              fontSize: "var(--size-card-back-pinyin)",
+              color: "var(--text-accent)",
+              fontWeight: 700,
+              fontFamily: "var(--font-pinyin)"
+            }, children: (currentCard == null ? void 0 : currentCard.back) || "m\u0101" }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: {
+              display: "flex",
+              gap: 4,
+              justifyContent: "center",
+              marginTop: 8
+            }, children: (((_a = PINYIN_DATA[(currentCard == null ? void 0 : currentCard.front) || "\u5988"]) == null ? void 0 : _a.tones) || [1]).map((tone, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: {
+                width: 4,
+                height: 18,
+                borderRadius: 3,
+                backgroundColor: `var(--tone-${tone})`
+              } }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: {
+                fontSize: "var(--size-tone-label)",
+                color: `var(--tone-${tone})`,
+                fontWeight: 600
+              }, children: tone })
+            ] }, i)) }),
+            (currentCard == null ? void 0 : currentCard.backExtra) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: {
+              fontSize: "var(--size-card-back-extra)",
+              color: "var(--text-secondary)",
+              fontStyle: "italic",
+              marginTop: 8,
+              textAlign: "center",
+              maxWidth: "90%",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap"
+            }, children: currentCard.backExtra }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: {
+              fontSize: 10,
+              color: "var(--text-muted)",
+              marginTop: "clamp(4px, 1.5%, 10px)"
+            }, children: "tap to flip" })
+          ] })
+        ] })
+      }
+    );
+  }
   var styles = {
     onboardingContainer: { display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: "linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%)" },
     onboardingCard: { textAlign: "center", maxWidth: 480, padding: 48, background: "var(--bg-card)", borderRadius: 16, boxShadow: "0 20px 60px rgba(0,0,0,0.5)" },
@@ -50746,7 +50949,7 @@ body {
     deckMenu: { position: "absolute", right: 8, top: "calc(100% + 4px)", background: "var(--bg-surface)", border: "1px solid var(--border-subtle)", borderRadius: 8, boxShadow: "0 8px 24px rgba(0,0,0,0.4)", zIndex: 10, overflow: "hidden" },
     deleteButton: { width: "100%", padding: "10px 20px", fontSize: 14, color: "var(--text-danger)", background: "transparent", border: "none", cursor: "pointer", textAlign: "left", fontWeight: 500 },
     importButton: { margin: 12, padding: "12px 16px", fontSize: 14, fontWeight: 600, color: "var(--accent-primary)", background: "var(--bg-surface)", border: "2px dashed var(--accent-primary)", borderRadius: 10, cursor: "pointer" },
-    settingsOverlay: { position: "fixed", top: 0, right: 0, width: 360, height: "100%", background: "var(--bg-overlay)", zIndex: 100, justifyContent: "flex-end" },
+    settingsOverlay: { position: "fixed", top: 0, right: 0, width: 360, height: "100%", background: "var(--bg-overlay)", zIndex: 100, display: "flex", alignItems: "flex-end", justifyContent: "flex-end" },
     settingsPanel: { width: "100%", height: "100%", background: "var(--bg-surface)", overflow: "auto", padding: 24, display: "flex", flexDirection: "column" },
     settingsTitle: { fontSize: 16, fontWeight: 600, color: "var(--text-primary)" },
     settingsHeader: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 20px", marginBottom: 16, borderBottom: "1px solid #3a3a5a" },
@@ -50916,8 +51119,8 @@ body {
 
   // capacitor/deck-store.ts
   async function importFromFile(filePath) {
-    const result = await Filesystem.readFile({ path: filePath });
-    const text = new TextDecoder().decode(result.data);
+    const result = await Filesystem.readFile({ path: filePath, encoding: Encoding.UTF8 });
+    const text = typeof result.data === "string" ? result.data : new TextDecoder().decode(result.data);
     return parseCSV(text);
   }
   function parseCSV(text) {
@@ -50951,8 +51154,8 @@ body {
       const result = await Filesystem.readdir({ path: "decks", directory: Directory.Data });
       if (!result.files || result.files.length === 0) return [];
       const deckListPath = "decks/deck-list.json";
-      const existing = await Filesystem.readFile({ path: deckListPath, directory: Directory.Data, encoding: "utf8" });
-      return JSON.parse(existing.data);
+      const existing = await Filesystem.readFile({ path: deckListPath, directory: Directory.Data, encoding: Encoding.UTF8 });
+      return JSON.parse(typeof existing.data === "string" ? existing.data : new TextDecoder().decode(existing.data));
     } catch {
       return [];
     }
@@ -50962,9 +51165,9 @@ body {
       const result = await Filesystem.readFile({
         path: `decks/${deckId}/cards.json`,
         directory: Directory.Data,
-        encoding: "utf8"
+        encoding: Encoding.UTF8
       });
-      return JSON.parse(result.data);
+      return JSON.parse(typeof result.data === "string" ? result.data : new TextDecoder().decode(result.data));
     } catch {
       return [];
     }
@@ -50979,14 +51182,14 @@ body {
         directory: Directory.Data
       });
       const deckListPath = "decks/deck-list.json";
-      const existing = await Filesystem.readFile({ path: deckListPath, directory: Directory.Data, encoding: "utf8" });
-      let deckList = JSON.parse(existing.data);
+      const existing = await Filesystem.readFile({ path: deckListPath, directory: Directory.Data, encoding: Encoding.UTF8 });
+      let deckList = JSON.parse(typeof existing.data === "string" ? existing.data : new TextDecoder().decode(existing.data));
       deckList = deckList.filter((d) => d.id !== deckId);
       await Filesystem.writeFile({
         path: deckListPath,
         data: JSON.stringify(deckList, null, 2),
         directory: Directory.Data,
-        encoding: "utf8"
+        encoding: Encoding.UTF8
       });
       return true;
     } catch {
@@ -51523,13 +51726,13 @@ body {
           path: `${deckDir}/cards.json`,
           data: JSON.stringify(cards, null, 2),
           directory: Directory.Data,
-          encoding: "utf8"
+          encoding: Encoding.UTF8
         });
         const deckListPath = "decks/deck-list.json";
         let deckList = [];
         try {
-          const existing = await Filesystem.readFile({ path: deckListPath, directory: Directory.Data, encoding: "utf8" });
-          deckList = JSON.parse(existing.data);
+          const existing = await Filesystem.readFile({ path: deckListPath, directory: Directory.Data, encoding: Encoding.UTF8 });
+          deckList = JSON.parse(typeof existing.data === "string" ? existing.data : new TextDecoder().decode(existing.data));
         } catch {
         }
         deckList.push({
@@ -51543,7 +51746,7 @@ body {
           path: deckListPath,
           data: JSON.stringify(deckList, null, 2),
           directory: Directory.Data,
-          encoding: "utf8"
+          encoding: Encoding.UTF8
         });
         return {
           id: deckId,

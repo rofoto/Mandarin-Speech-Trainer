@@ -1,5 +1,5 @@
 import { Preferences } from '@capacitor/preferences';
-import { Filesystem, Directory } from '@capacitor/filesystem';
+import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { listDecks, getDeckCards, getSeqCards, deleteDeck, importFromFile } from '../capacitor/deck-store';
 
 // Builtin themes data (mirrors themes.ts for Capacitor mode)
@@ -423,15 +423,15 @@ export const bridge = {
         path: `${deckDir}/cards.json`,
         data: JSON.stringify(cards, null, 2),
         directory: Directory.Data,
-        encoding: "utf8",
+        encoding: Encoding.UTF8,
       });
 
       // Update deck list
       const deckListPath = 'decks/deck-list.json';
       let deckList: any[] = [];
       try {
-        const existing = await Filesystem.readFile({ path: deckListPath, directory: Directory.Data, encoding: "utf8" });
-        deckList = JSON.parse(existing.data);
+        const existing = await Filesystem.readFile({ path: deckListPath, directory: Directory.Data, encoding: Encoding.UTF8 });
+        deckList = JSON.parse(typeof existing.data === 'string' ? existing.data : new TextDecoder().decode(existing.data as unknown as ArrayBuffer));
       } catch { /* empty */ }
 
       deckList.push({
@@ -446,7 +446,7 @@ export const bridge = {
         path: deckListPath,
         data: JSON.stringify(deckList, null, 2),
         directory: Directory.Data,
-        encoding: "utf8",
+        encoding: Encoding.UTF8,
       });
 
       return {

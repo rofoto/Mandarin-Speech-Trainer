@@ -1,4 +1,4 @@
-import { Filesystem, Directory } from '@capacitor/filesystem';
+import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 
 export interface Deck {
   id: string;
@@ -13,8 +13,8 @@ export interface Card {
 }
 
 export async function importFromFile(filePath: string) {
-  const result = await Filesystem.readFile({ path: filePath });
-  const text = new TextDecoder().decode(result.data);
+  const result = await Filesystem.readFile({ path: filePath, encoding: Encoding.UTF8 });
+  const text = typeof result.data === 'string' ? result.data : new TextDecoder().decode(result.data as unknown as ArrayBuffer);
   return parseCSV(text);
 }
 
@@ -64,14 +64,14 @@ export async function saveDeck(deck: Deck, cards: Card[]) {
     path: `${deckDir}/cards.json`,
     data: cardsData,
     directory: Directory.Data,
-    encoding: "utf8",
+    encoding: Encoding.UTF8,
   });
 
   const deckListPath = 'decks/deck-list.json';
   let deckList: Deck[] = [];
   try {
-    const existing = await Filesystem.readFile({ path: deckListPath, directory: Directory.Data, encoding: "utf8" });
-    deckList = JSON.parse(existing.data);
+    const existing = await Filesystem.readFile({ path: deckListPath, directory: Directory.Data, encoding: Encoding.UTF8 });
+    deckList = JSON.parse(typeof existing.data === 'string' ? existing.data : new TextDecoder().decode(existing.data as unknown as ArrayBuffer));
   } catch {
     // File doesn't exist yet, use empty array
   }
@@ -82,7 +82,7 @@ export async function saveDeck(deck: Deck, cards: Card[]) {
       path: deckListPath,
       data: JSON.stringify(deckList, null, 2),
       directory: Directory.Data,
-      encoding: "utf8",
+      encoding: Encoding.UTF8,
     });
   }
 }
@@ -93,8 +93,8 @@ export async function listDecks(): Promise<Deck[]> {
     if (!result.files || result.files.length === 0) return [];
 
     const deckListPath = 'decks/deck-list.json';
-    const existing = await Filesystem.readFile({ path: deckListPath, directory: Directory.Data, encoding: "utf8" });
-    return JSON.parse(existing.data);
+    const existing = await Filesystem.readFile({ path: deckListPath, directory: Directory.Data, encoding: Encoding.UTF8 });
+    return JSON.parse(typeof existing.data === 'string' ? existing.data : new TextDecoder().decode(existing.data as unknown as ArrayBuffer));
   } catch {
     return [];
   }
@@ -105,9 +105,9 @@ export async function getDeckCards(deckId: string): Promise<Card[]> {
     const result = await Filesystem.readFile({
       path: `decks/${deckId}/cards.json`,
       directory: Directory.Data,
-      encoding: "utf8",
+      encoding: Encoding.UTF8,
     });
-    return JSON.parse(result.data);
+    return JSON.parse(typeof result.data === 'string' ? result.data : new TextDecoder().decode(result.data as unknown as ArrayBuffer));
   } catch {
     return [];
   }
@@ -125,14 +125,14 @@ export async function deleteDeck(deckId: string): Promise<boolean> {
     });
 
     const deckListPath = 'decks/deck-list.json';
-    const existing = await Filesystem.readFile({ path: deckListPath, directory: Directory.Data, encoding: "utf8" });
-    let deckList: Deck[] = JSON.parse(existing.data);
+    const existing = await Filesystem.readFile({ path: deckListPath, directory: Directory.Data, encoding: Encoding.UTF8 });
+    let deckList: Deck[] = JSON.parse(typeof existing.data === 'string' ? existing.data : new TextDecoder().decode(existing.data as unknown as ArrayBuffer));
     deckList = deckList.filter(d => d.id !== deckId);
     await Filesystem.writeFile({
       path: deckListPath,
       data: JSON.stringify(deckList, null, 2),
       directory: Directory.Data,
-      encoding: "utf8",
+      encoding: Encoding.UTF8,
     });
 
     return true;
