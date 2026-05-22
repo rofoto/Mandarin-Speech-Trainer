@@ -53,7 +53,7 @@ Copy the `.exe` anywhere — USB drive, desktop, network share. All your data (d
 
 ### Download & Run
 
-1. Download the latest release from the [Releases](https://github.com/yourusername/mandarin-flash/releases) page
+1. Download the latest release from the [Releases](https://github.com/rofoto/Mandarin-Speech-Trainer/releases) page
 2. Double-click `Mandarin Flash 1.0.0.exe`
 
 That's all. The app downloads a whisper model on first run (base model, ~142 MB) if you want to use speech recognition.
