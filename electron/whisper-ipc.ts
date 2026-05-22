@@ -13,12 +13,17 @@ export interface TranscriptionResult {
 export class WhisperIPC {
   private cacheDir: string;
   private cachedModelPath: string = '';
+  private portableExecDir: string | null = null;
 
-  constructor(cacheDir: string) {
+  constructor(cacheDir: string, portableExecDir?: string | null) {
     this.cacheDir = cacheDir;
+    this.portableExecDir = portableExecDir || null;
   }
 
   getWhisperCliPath(): string {
+    if (this.portableExecDir) {
+      return path.join(this.portableExecDir, 'whisper-bin-x64', 'Release', 'whisper-cli.exe');
+    }
     const projectRoot = path.join(__dirname, '..', '..');
     return path.join(projectRoot, 'whisper-bin-x64', 'Release', 'whisper-cli.exe');
   }

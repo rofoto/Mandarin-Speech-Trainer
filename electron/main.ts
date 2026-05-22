@@ -13,9 +13,16 @@ let deckParser: DeckParser | null = null;
 let progressDB: ProgressDB | null = null;
 let modelDownloader: ModelDownloader | null = null;
 let userConfig: UserConfig | null = null;
+let portableExecDir: string | null = null;
 
 function getCacheDir(): string {
-  // In dev mode, use project root
+  if (portableExecDir) {
+    const portableDataPath = path.join(portableExecDir, 'data');
+    if (!fs.existsSync(portableDataPath)) {
+      fs.mkdirSync(portableDataPath, { recursive: true });
+    }
+    return portableDataPath;
+  }
   const devPath = path.join(__dirname, '..', '..', 'cachedData');
   if (!fs.existsSync(devPath)) {
     fs.mkdirSync(devPath, { recursive: true });
@@ -76,7 +83,7 @@ function initProgressDB() {
 
 function initModelDownloader() {
   const cacheDir = getCacheDir();
-  modelDownloader = new ModelDownloader(cacheDir);
+  modelDownloader = new ModelDownloader(cacheDir, portableExecDir);
   modelDownloader.setMainWindow(mainWindow);
 }
 
@@ -87,7 +94,7 @@ function initUserConfig() {
 
 function initWhisper() {
   const cacheDir = getCacheDir();
-  whisperIPC = new WhisperIPC(cacheDir);
+  whisperIPC = new WhisperIPC(cacheDir, portableExecDir);
 
   // Load active model from user config
   if (userConfig) {
@@ -540,6 +547,7 @@ ipcMain.handle('test-output-device-real', async () => {
 
 // App lifecycle
 app.whenReady().then(() => {
+  portableExecDir = process.env.PORTABLE_EXECUTABLE_DIR || null;
   initUserConfig();
   createWindow();
   initWhisper();

@@ -24,19 +24,29 @@
     "files": [
       "dist/**/*",
       "electron/**/*",
-      "whisper-bin-x64/**/*",
+        "whisper-bin-x64/Release/whisper-cli.exe",
+      "whisper-bin-x64/Release/whisper.dll",
+      "whisper-bin-x64/Release/ggml.dll",
+      "whisper-bin-x64/Release/ggml-base.dll",
+      "whisper-bin-x64/Release/ggml-cpu.dll",
+      "whisper-bin-x64/Release/cublas64_13.dll",
+      "whisper-bin-x64/Release/cublasLt64_13.dll",
+      "whisper-bin-x64/Release/cudart64_13.dll",
+      "whisper-bin-x64/Release/SDL2.dll",
       "package.json"
     ],
     "win": {
       "target": [
-        "nsis"
+        "portable"
       ],
       "icon": "public/icon.ico"
     },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true
-    }
+    "asarUnpack": [
+      "whisper-bin-x64/Release/whisper-cli.exe",
+      "whisper-bin-x64/Release/*.dll",
+      "**/better-sqlite3/build/Release/*.node"
+    ],
+    "clean": "dist"
   },
   "author": "",
   "license": "MIT",

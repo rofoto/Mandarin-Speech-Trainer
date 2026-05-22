@@ -1,0 +1,215 @@
+/* ThemeCardPreview component styles */
+
+#card-preview-container {
+  width: 156%;
+  height: auto;
+  background: var(--bg-primary);
+  border-radius: 14px;
+  overflow: visible;
+  position: relative;
+  cursor: pointer;
+  transition: box-shadow 0.2s ease;
+}
+
+#card-preview-container:hover {
+  box-shadow: 0 0 0 2px var(--border-accent);
+}
+
+#card-preview-card-container {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 85%;
+  height: 80%;
+  background: var(--bg-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-subtle);
+}
+
+#card-preview-content-container {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: var(--box-shadow-card);
+}
+
+/* Front face */
+#card-preview-front-container {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  padding: 12% 10%;
+}
+
+#card-preview-front-container.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#card-preview-front-container > div {
+  /* wrapper divs for tone bars */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+#card-preview-hanzi {
+  font-size: var(--size-card-front-hanzi);
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.2;
+  font-family: var(--font-mandarin);
+  margin-bottom: clamp(6px, 1.5%, 12px);
+}
+
+#card-preview-pinyin {
+  font-size: var(--size-card-front-pinyin);
+  color: var(--text-accent);
+  font-weight: 500;
+  font-family: var(--font-pinyin);
+}
+
+#card-preview-hint {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: clamp(4px, 1.5%, 10px);
+}
+
+/* Back face */
+#card-preview-back-container {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  padding: 12% 10%;
+}
+
+#card-preview-back-container.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#card-preview-back-hanzi {
+  font-size: var(--size-card-back-hanzi);
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1.2;
+  font-family: var(--font-mandarin);
+  margin-bottom: 6px;
+}
+
+#card-preview-back-pinyin {
+  font-size: var(--size-card-back-pinyin);
+  color: var(--text-accent);
+  font-weight: 700;
+  font-family: var(--font-pinyin);
+}
+
+#card-preview-tone-bars-container {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+#card-preview-tone-bar-first-tone,
+#card-preview-tone-bar-second-tone,
+#card-preview-tone-bar-third-tone,
+#card-preview-tone-bar-fourth-tone {
+  width: 4px;
+  height: 18px;
+  border-radius: 3px;
+}
+
+#card-preview-tone-label-first-tone,
+#card-preview-tone-label-second-tone,
+#card-preview-tone-label-third-tone,
+#card-preview-tone-label-fourth-tone {
+  font-size: var(--size-tone-label);
+  font-weight: 600;
+  text-align: center;
+}
+
+#card-preview-tone-bar-first-tone {
+  background-color: var(--tone-1);
+}
+
+#card-preview-tone-label-first-tone {
+  color: var(--tone-1);
+}
+
+#card-preview-tone-bar-second-tone {
+  background-color: var(--tone-2);
+}
+
+#card-preview-tone-label-second-tone {
+  color: var(--tone-2);
+}
+
+#card-preview-tone-bar-third-tone {
+  background-color: var(--tone-3);
+}
+
+#card-preview-tone-label-third-tone {
+  color: var(--tone-3);
+}
+
+#card-preview-tone-bar-fourth-tone {
+  background-color: var(--tone-4);
+}
+
+#card-preview-tone-label-fourth-tone {
+  color: var(--tone-4);
+}
+
+/* Tone bar wrapper items */
+#card-preview-tone-bars-container > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+#card-preview-extra {
+  font-size: var(--size-card-back-extra);
+  color: var(--text-secondary);
+  font-style: italic;
+  margin-top: 8px;
+  text-align: center;
+  max-width: 90%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#card-preview-back-hint {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: clamp(4px, 1.5%, 10px);
+}
+
+/* Tone bar item wrapper */
+#card-preview-tone-bar-first-tone + #card-preview-tone-label-first-tone,
+#card-preview-tone-bar-second-tone + #card-preview-tone-label-second-tone,
+#card-preview-tone-bar-third-tone + #card-preview-tone-label-third-tone,
+#card-preview-tone-bar-fourth-tone + #card-preview-tone-label-fourth-tone {
+  /* handled by flex column in parent */
+}

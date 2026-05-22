@@ -56,13 +56,15 @@ export class ModelDownloader {
   private downloadInProgress: Map<string, boolean> = new Map();
   private mainWindow: any = null;
   private cachedModelPath: string = '';
+  private portableExecDir: string | null = null;
 
   getDefaultModelPath(): string {
     return path.join(this.modelsDir, 'ggml-model-whisper-base.bin');
   }
 
-  constructor(cacheDir: string) {
+  constructor(cacheDir: string, portableExecDir?: string | null) {
     this.cacheDir = cacheDir;
+    this.portableExecDir = portableExecDir || null;
     this.modelsDir = path.join(cacheDir, 'models');
     if (!fs.existsSync(this.modelsDir)) {
       fs.mkdirSync(this.modelsDir, { recursive: true });
@@ -95,8 +97,13 @@ export class ModelDownloader {
   }
 
   getWhisperCliInfo(): WhisperCliInfo {
-    const projectRoot = path.join(__dirname, '..', '..');
-    const cliPath = path.join(projectRoot, 'whisper-bin-x64', 'Release', 'whisper-cli.exe');
+    let cliPath: string;
+    if (this.portableExecDir) {
+      cliPath = path.join(this.portableExecDir, 'whisper-bin-x64', 'Release', 'whisper-cli.exe');
+    } else {
+      const projectRoot = path.join(__dirname, '..', '..');
+      cliPath = path.join(projectRoot, 'whisper-bin-x64', 'Release', 'whisper-cli.exe');
+    }
     return {
       available: fs.existsSync(cliPath),
       modelPath: this.cachedModelPath,
