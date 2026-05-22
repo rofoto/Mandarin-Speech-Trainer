@@ -1,18 +1,18 @@
-# Mandarin Flash
+# Mandarin-Speech-Trainer
 
 Mandarin tone practice flashcard app with speech recognition. Built with Electron, React, and whisper.cpp.
 
 ## Download
 
-**[Windows Portable (x64) — v1.0.0](#)** · 583 MB
+**[Windows (x64) — v0.9.0](https://github.com/rofoto/Mandarin-Speech-Trainer/releases/download/v0.9.0/Mandarin-Speech-Trainer-0.9.0.zip)** · ~2 GB
 
 No installer. No admin rights. No registry. No dependencies.
 
-1. Download `Mandarin Flash 1.0.0.exe`
-2. Double-click to run
-3. That's it
+1. Download `Mandarin-Speech-Trainer-0.9.0.zip`
+2. Extract anywhere (desktop, USB drive, etc.)
+3. Run `Mandarin-Speech-Trainer.exe`
 
-Copy the `.exe` anywhere — USB drive, desktop, network share. All your data (decks, progress, settings, downloaded models) lives in a `data/` folder right next to the `.exe`. Move the `.exe` to a new machine and everything comes with it.
+All your data (decks, progress, settings, downloaded models) lives in a `data/` folder created next to the `.exe` on first run. Move the entire extracted folder to another machine and everything comes with it.
 
 ## System Requirements
 
@@ -47,14 +47,15 @@ Copy the `.exe` anywhere — USB drive, desktop, network share. All your data (d
 - Multiple scoring modes (all-or-nothing, characters-only, tone-only, partial credit, pinyin-only)
 - Multiple card presentation modes (hide/show pinyin, audio hints)
 - Polished dark-themed UI with GSAP animations
-- Fully portable — cached data lives next to the executable
+- Fully portable — all data lives next to the executable
 
 ## Quick Start
 
 ### Download & Run
 
 1. Download the latest release from the [Releases](https://github.com/rofoto/Mandarin-Speech-Trainer/releases) page
-2. Double-click `Mandarin Flash 1.0.0.exe`
+2. Extract the zip anywhere
+3. Run `Mandarin-Speech-Trainer.exe`
 
 That's all. The app downloads a whisper model on first run (base model, ~142 MB) if you want to use speech recognition.
 
@@ -64,6 +65,14 @@ That's all. The app downloads a whisper model on first run (base model, ~142 MB)
 npm install
 npm run dev
 ```
+
+### Build Release
+
+```bash
+.\build-release.bat
+```
+
+Output: `dist\Mandarin-Speech-Trainer-0.9.0.zip`
 
 ### whisper-bin-x64 (Development Only)
 
@@ -92,12 +101,12 @@ React Frontend
 
 ## Data Storage
 
-### Portable Mode (Windows release)
+### Windows Release
 
 All data lives in a `data/` folder next to the `.exe`:
 
 ```
-Mandarin Flash 1.0.0.exe
+Mandarin-Speech-Trainer.exe
 data/
   ├── decks/          (parsed deck caches)
   ├── media/          (cached images/audio)
@@ -131,7 +140,7 @@ Models are downloaded from HuggingFace (ggerganov/whisper.cpp) on first use:
 | small | ~466 MB | Medium | Good |
 | medium | ~1.5 GB | Slow | Very good |
 
-Models are stored in `data/models/` (portable) or `cachedData/models/` (dev). You can download multiple models and switch between them in settings.
+Models are stored in `data/models/` (release) or `cachedData/models/` (dev). You can download multiple models and switch between them in settings.
 
 ## Scoring Modes
 
@@ -159,17 +168,7 @@ Tone detection works by:
 3. Tone comparison compares expected vs spoken tones character by character
 4. Scoring mode determines pass/fail criteria
 
-## Building
-
-### Windows Portable Build
-
-```bash
-npm run build
-```
-
-Output: `dist\Mandarin Flash 1.0.0.exe`
-
-### Android Build
+## Android Build
 
 ```bash
 npm run cap:build:android
