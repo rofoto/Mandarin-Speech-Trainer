@@ -40,7 +40,7 @@ All your data (decks, progress, settings, downloaded models) lives in a `data/` 
 
 ## Features
 
-- Import Anki `.apkg` decks
+- Convert your anki decks to csv using https://jspann21.github.io/anki_excel_tool/ and import into the app
 - Speech recognition with whisper.cpp (local, offline, no internet required)
 - Mandarin tone detection and grading
 - SM-2 spaced repetition algorithm
