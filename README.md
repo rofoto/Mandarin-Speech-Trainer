@@ -65,6 +65,14 @@ npm install
 npm run dev
 ```
 
+### whisper-bin-x64 (Development Only)
+
+The `whisper-bin-x64/` directory is excluded from git (contains large CUDA binaries). For development, download from:
+
+https://github.com/ghostrylin/whisper.cpp/releases
+
+Extract the `whisper-bin-x64/Release/` folder into the project root. The 9 required files are: `whisper-cli.exe`, `whisper.dll`, `ggml.dll`, `ggml-base.dll`, `ggml-cpu.dll`, `cublas64_13.dll`, `cublasLt64_13.dll`, `cudart64_13.dll`, `SDL2.dll`.
+
 ## Architecture
 
 ```
