@@ -4,7 +4,16 @@ setlocal
 echo === Mandarin-Speech-Trainer Build ===
 echo.
 
-echo [1/4] Compiling TypeScript...
+echo [1/5] Rebuilding native modules for Electron...
+call npx @electron/rebuild
+if %errorlevel% neq 0 (
+    echo ERROR: @electron/rebuild failed
+    exit /b 1
+)
+echo Done.
+echo.
+
+echo [2/5] Compiling TypeScript...
 npx tsc
 if %errorlevel% neq 0 (
     echo ERROR: TypeScript compilation failed
@@ -13,7 +22,7 @@ if %errorlevel% neq 0 (
 echo Done.
 echo.
 
-echo [2/4] Building Electron app...
+echo [3/5] Building Electron app...
 npx electron-builder --win --dir
 if %errorlevel% neq 0 (
     echo ERROR: Electron build failed
@@ -22,8 +31,8 @@ if %errorlevel% neq 0 (
 echo Done.
 echo.
 
-echo [3/4] Cleaning unnecessary files...
-set DIST_DIR=dist\mandarin-speech-trainer-win-unpacked
+echo [4/5] Cleaning unnecessary files...
+set DIST_DIR=dist\Mandarin-Speech-Trainer-win-unpacked
 
 if exist "%DIST_DIR%\builder-debug.yml" del "%DIST_DIR%\builder-debug.yml"
 if exist "%DIST_DIR%\builder-effective-config.yaml" del "%DIST_DIR%\builder-effective-config.yaml"
@@ -33,7 +42,7 @@ if exist "%DIST_DIR%\bundle.js.map" del "%DIST_DIR%\bundle.js.map"
 echo Done.
 echo.
 
-echo [4/4] Creating zip archive...
+echo [5/5] Creating zip archive...
 set ZIP_FILE=dist\Mandarin-Speech-Trainer-0.9.0.zip
 
 if exist "%ZIP_FILE%" del "%ZIP_FILE%"

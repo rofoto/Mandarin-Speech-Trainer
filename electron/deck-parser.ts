@@ -69,8 +69,100 @@ export class DeckParser {
     const tempPath = path.join(this.cacheDir, `temp_${deckId}.anki2`);
     zip.extractEntryTo(collectionEntry, this.cacheDir, false, true);
 
-    // Parse Anki DB - in production use better-sqlite3
+    // Parse Anki DB using better-sqlite3
     const cards: Card[] = [];
+    try {
+      const Database = require('better-sqlite3');
+      const db = new Database(tempPath);
+
+      // Get note type definitions to map fields
+      const models = db.prepare('SELECT id, name, flds FROM models').all() as any[];
+      const modelMap: Record<number, any> = {};
+      for (const model of models) {
+        try {
+          modelMap[model.id] = JSON.parse(model.flds);
+        } catch {
+          modelMap[model.id] = [];
+        }
+      }
+
+      // Get decks
+      const decks = db.prepare('SELECT id, name FROM decks').all() as { id: number; name: string }[];
+      const deckMap: Record<number, string> = {};
+      for (const deck of decks) {
+        deckMap[deck.id] = deck.name;
+      }
+
+      // Get cards and their notes
+      const cardRows = db.prepare(`
+        SELECT c.id, c.nid, c.deck_id, n.flds, n.tags
+        FROM cards c
+        JOIN notes n ON c.nid = n.id
+      `).all() as any[];
+
+      for (const row of cardRows) {
+        const note = models.find((m: any) => m.id === (row.nid as any));
+        let front = '', back = '', frontExtra = '', backExtra = '';
+        let tags: string[] = [];
+
+        try {
+          const fields = row.flds.split('|');
+          const noteModel = modelMap[row.nid] || modelMap[Object.keys(modelMap).find(k => {
+            const m = models.find((mm: any) => mm.id === parseInt(k));
+            return m && m.name === (note ? note.name : '');
+          })] || [];
+
+          if (noteModel.length > 0) {
+            // Find the field names from the model
+            const fieldNames = noteModel.map((f: any) => f.name.toLowerCase());
+            const frontIdx = fieldNames.findIndex(f => ['front', 'question', 'chanzhi', 'hanzi', 'char', 'word'].some(k => f.includes(k)));
+            const backIdx = fieldNames.findIndex(f => ['back', 'answer', 'pinyin', 'extra', 'meaning', 'definition'].some(k => f.includes(k)));
+
+            if (frontIdx !== -1 && fields[frontIdx]) front = fields[frontIdx].trim();
+            if (backIdx !== -1 && fields[backIdx]) back = fields[backIdx].trim();
+            if (fields.length > 2) {
+              if (frontIdx !== -1 && fields[frontIdx + 1]) frontExtra = fields[frontIdx + 1].trim();
+              else if (backIdx !== -1 && fields[backIdx + 1]) backExtra = fields[backIdx + 1].trim();
+              else if (fields[1]) backExtra = fields[1].trim();
+            }
+          } else {
+            // Fallback: use first field as front, rest as back
+            if (fields.length > 0) front = fields[0].trim();
+            if (fields.length > 1) back = fields.slice(1).join(' | ').trim();
+          }
+        } catch {
+          if (row.flds) {
+            const fields = row.flds.split('|');
+            front = fields[0]?.trim() || '';
+            back = fields.slice(1).join(' | ').trim();
+          }
+        }
+
+        if (!front) continue;
+
+        try {
+          tags = row.tags ? row.tags.split(' ') : [];
+        } catch {
+          tags = [];
+        }
+
+        cards.push({
+          id: `anki-${row.id}`,
+          deckId,
+          front,
+          back,
+          frontExtra: frontExtra || undefined,
+          backExtra: backExtra || undefined,
+          tags,
+          mediaFiles: [],
+        });
+      }
+
+      db.close();
+    } catch (e: any) {
+      console.error('Failed to parse Anki collection:', e.message);
+    }
+
     fs.unlinkSync(tempPath);
 
     const deck: Deck = {
@@ -237,9 +329,9 @@ export class DeckParser {
     if (rows.length < 2) return [];
 
     const header = rows[0].map(h => h.trim().toLowerCase());
-    const frontIdx = header.indexOf('front');
-    const backIdx = header.indexOf('back');
-    const extraIdx = header.indexOf('extra');
+    const frontIdx = header.findIndex(h => ['front', 'hanzi', 'char', 'word', 'c汉字', '汉字'].some(k => h.includes(k)));
+    const backIdx = header.findIndex(h => ['back', 'pinyin', 'answer', 'meaning', 'definition', '读'].some(k => h.includes(k)));
+    const extraIdx = header.findIndex(h => ['extra', 'notes', '备注', '补充'].some(k => h.includes(k)));
 
     if (frontIdx === -1 || backIdx === -1) return [];
 

@@ -126,6 +126,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   saveUserConfig: async (key: string, value: string) => {
     return safeInvoke('save-user-config', key, value);
   },
+  getCacheDir: () => safeInvoke('get-cache-dir'),
   deleteDeck: async (deckId: string) => safeInvoke('delete-deck', deckId),
   importCSV: (filePath: string) => safeInvoke('import-csv', filePath),
   pickCSVFile: async () => safeInvoke('pick-csv-file'),

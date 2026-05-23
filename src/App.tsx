@@ -341,6 +341,7 @@ function App() {
   });
   const [showSettings, setShowSettings] = useState(false);
   const [showModelSelector, setShowModelSelector] = useState(false);
+  const [cacheDir, setCacheDir] = useState<string>('');
   const [availableModels, setAvailableModels] = useState<any[]>([
     { size: 'tiny', name: 'Tiny', fileSize: '~75 MB', huggingfaceUrl: 'https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-tiny.bin', url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.bin', downloaded: false },
     { size: 'base', name: 'Base', fileSize: '~142 MB', huggingfaceUrl: 'https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-base.bin', url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin', downloaded: false },
@@ -819,23 +820,6 @@ function App() {
     setScoringResult(null);
   }
 
-  async function handleSpeak() {
-    if (isListening) return;
-    setIsListening(true);
-    setShowBack(false);
-    setScoringResult(null);
-
-    setTimeout(async () => {
-      const currentCard = cardsQueue[currentIndex] || cards[currentIndex];
-      if (currentCard) {
-        const mockTranscription = currentCard.back;
-        const result = scoreAnswer(currentCard.back, mockTranscription, settings);
-        setScoringResult(result);
-      }
-      setIsListening(false);
-    }, 1500);
-  }
-
   function buildWavBuffer(samples: Float32Array, sampleRate: number): ArrayBuffer {
     const numSamples = samples.length;
     const dataSize = numSamples * 2; // PCM16
@@ -1187,10 +1171,6 @@ function formatBytes(bytes: number): string {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
 }
 
-function getCacheDir(): string {
-  return 'cachedData/models';
-}
-
 function createEmptyTheme(): Theme {
   return {
     id: `custom-${Date.now()}`,
@@ -1416,7 +1396,7 @@ function exportTheme(theme: Theme) {
             <div style={styles.settingDivider} />
               <div style={styles.settingGroup}>
               <label style={styles.settingLabel}>Whisper Model</label>
-              <button style={styles.modelButton} onClick={() => { setShowSettings(false); setShowModelSelector(true); loadModels(); window.electronAPI.getWhisperCliInfo().then((info: any) => setWhisperCliInfo(info)); }}>
+              <button style={styles.modelButton} onClick={async () => { setShowSettings(false); setShowModelSelector(true); loadModels(); setCacheDir(await window.electronAPI.getCacheDir()); window.electronAPI.getWhisperCliInfo().then((info: any) => setWhisperCliInfo(info)); }}>
                 {activeModel ? `Active: ${activeModel}` : 'No model loaded'} → Manage Models
               </button>
             {whisperCliInfo && !whisperCliInfo.available && (
@@ -1986,7 +1966,7 @@ function exportTheme(theme: Theme) {
             <p style={styles.modelDescription}>
               Models are downloaded from HuggingFace (ggerganov/whisper.cpp).
               Larger models are more accurate but slower.
-               Downloaded models are stored in: <code style={styles.code}>cachedData/models</code>
+                Downloaded models are stored in: <code style={styles.code}>{cacheDir || 'loading...'}/models</code>
             </p>
 
             {/* CLI status */}

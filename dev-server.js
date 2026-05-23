@@ -18,6 +18,11 @@ esbuild.buildSync({
 
 console.log('Frontend bundle built successfully');
 
+// Copy public/index.html to dist/ for Electron
+const { copyFileSync } = require('fs');
+copyFileSync('./public/index.html', './dist/index.html');
+console.log('Copied index.html to dist/');
+
 // Start Electron
 const electron = spawn('npx', ['electron', '.'], {
   stdio: 'inherit',

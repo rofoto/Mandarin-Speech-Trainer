@@ -3,12 +3,35 @@ import { Theme, getAllThemes, getThemeById, BUILTIN_THEMES } from './themes';
 const CUSTOM_THEMES_KEY = 'customThemes';
 const ACTIVE_THEME_KEY = 'activeTheme';
 
+export interface ThemeBridge {
+  getUserConfig: () => Promise<Record<string, string>>;
+  saveUserConfig: (key: string, value: string) => Promise<boolean>;
+  getThemeById: (id: string) => Promise<any>;
+}
+
+function getDefaultBridge(): ThemeBridge {
+  const api = (window as any).electronAPI;
+  if (api) {
+    return {
+      getUserConfig: () => api.getUserConfig(),
+      saveUserConfig: (key, value) => api.saveUserConfig(key, value),
+      getThemeById: (id) => api.getThemeById(id),
+    };
+  }
+  throw new Error('ThemeBridge requires window.electronAPI or a custom bridge');
+}
+
 export class ThemeManager {
   private customThemes: Theme[] = [];
+  private bridge: ThemeBridge;
+
+  constructor(bridge?: ThemeBridge) {
+    this.bridge = bridge || getDefaultBridge();
+  }
 
   async loadCustomThemes(): Promise<Theme[]> {
     try {
-      const raw = await (window as any).electronAPI.getUserConfig();
+      const raw = await this.bridge.getUserConfig();
       if (raw?.[CUSTOM_THEMES_KEY]) {
         this.customThemes = JSON.parse(raw[CUSTOM_THEMES_KEY]);
       }
@@ -22,7 +45,7 @@ export class ThemeManager {
     this.customThemes = themes;
     try {
       const json = JSON.stringify(themes);
-      await (window as any).electronAPI.saveUserConfig(CUSTOM_THEMES_KEY, json);
+      await this.bridge.saveUserConfig(CUSTOM_THEMES_KEY, json);
       return true;
     } catch (e) {
       console.error('Failed to save custom themes:', e);
@@ -32,7 +55,7 @@ export class ThemeManager {
 
   async getActiveThemeId(): Promise<string> {
     try {
-      const raw = await (window as any).electronAPI.getUserConfig();
+      const raw = await this.bridge.getUserConfig();
       if (raw?.[ACTIVE_THEME_KEY]) {
         return raw[ACTIVE_THEME_KEY];
       }
@@ -44,7 +67,7 @@ export class ThemeManager {
 
   async setActiveThemeId(id: string): Promise<boolean> {
     try {
-      await (window as any).electronAPI.saveUserConfig(ACTIVE_THEME_KEY, id);
+      await this.bridge.saveUserConfig(ACTIVE_THEME_KEY, id);
       return true;
     } catch (e) {
       console.error('Failed to save active theme:', e);
@@ -64,7 +87,7 @@ export class ThemeManager {
   }
 
   async getThemeById(id: string): Promise<Theme | null> {
-    const raw = await (window as any).electronAPI.getThemeById(id);
+    const raw = await this.bridge.getThemeById(id);
     if (!raw) return null;
     if (raw.colors && raw.fonts && raw.sizes) return raw as Theme;
     const builtin = BUILTIN_THEMES.find(t => t.id === id);

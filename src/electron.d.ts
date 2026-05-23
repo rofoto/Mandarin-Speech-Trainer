@@ -68,6 +68,7 @@ interface ElectronAPI {
   setActiveTheme: (id: string) => Promise<boolean>;
   getThemeById: (id: string) => Promise<any>;
   onTestOutputTone: (cb: () => void) => (() => void) | void;
+  getCacheDir: () => Promise<string>;
 }
 
 declare global {

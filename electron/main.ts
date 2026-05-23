@@ -474,35 +474,8 @@ ipcMain.handle('import-csv-from-text', async (_event: any, text: string, fileNam
 });
 
 // Audio device handlers
-ipcMain.handle('get-audio-devices', async () => {
-  const { desktopCapturer } = require('electron');
-  const sources = await desktopCapturer.getSources({
-    types: ['audio', 'screen'],
-    thumbnailSize: { width: 1, height: 1 },
-  });
-
-  const inputDevices: Array<{ deviceId: string; label: string; type: 'input' }> = [];
-  const outputDevices: Array<{ deviceId: string; label: string; type: 'output' }> = [];
-
-  for (const source of sources) {
-    if (source.name === 'Screen' || source.name.startsWith('Monitor') || source.name.includes('display')) {
-      outputDevices.push({ deviceId: source.id, label: source.name || 'Screen Capture', type: 'output' });
-    } else if (source.type === 'audio') {
-      const isInput = !source.name.startsWith('Screen') && !source.name.includes('display');
-      if (isInput) {
-        inputDevices.push({ deviceId: source.id, label: source.name || `Microphone ${inputDevices.length + 1}`, type: 'input' });
-      }
-    }
-  }
-
-  if (inputDevices.length === 0) {
-    inputDevices.push({ deviceId: 'default', label: 'Default Microphone', type: 'input' });
-  }
-  if (outputDevices.length === 0) {
-    outputDevices.push({ deviceId: 'default', label: 'Default Output', type: 'output' });
-  }
-
-  return { outputDevices, inputDevices };
+ipcMain.handle('get-cache-dir', async () => {
+  return getCacheDir();
 });
 
 ipcMain.handle('set-output-device', async (_event: any, deviceId: string) => {

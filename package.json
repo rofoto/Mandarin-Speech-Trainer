@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "node dev-server.js",
     "build:electron": "electron-builder",
-    "build": "tsc && npm run build:electron",
+    "build": "tsc && npm run prebuild && npm run build:electron",
+    "prebuild": "@electron/rebuild",
     "postinstall": "electron-builder install-app-deps",
     "cap:init": "cap init MandarinFlash com.mandarinflash --web-dir=dist",
     "cap:add:android": "cap add android",
@@ -24,16 +25,10 @@
     "files": [
       "dist/**/*",
       "electron/**/*",
-        "whisper-bin-x64/Release/whisper-cli.exe",
-      "whisper-bin-x64/Release/whisper.dll",
-      "whisper-bin-x64/Release/ggml.dll",
-      "whisper-bin-x64/Release/ggml-base.dll",
-      "whisper-bin-x64/Release/ggml-cpu.dll",
-      "whisper-bin-x64/Release/cublas64_13.dll",
-      "whisper-bin-x64/Release/cublasLt64_13.dll",
-      "whisper-bin-x64/Release/cudart64_13.dll",
-      "whisper-bin-x64/Release/SDL2.dll",
-      "package.json"
+      "public/index.html",
+      "whisper-bin-x64/Release/whisper-cli.exe",
+      "whisper-bin-x64/Release/*.dll",
+      "**/better-sqlite3/build/Release/*.node"
     ],
     "win": {
       "target": [
@@ -56,6 +51,7 @@
     "@capacitor/core": "^8.0.0",
     "@capacitor/filesystem": "^8.0.0",
     "@capacitor/preferences": "^8.0.0",
+    "@electron/rebuild": "^3.7.2",
     "@types/adm-zip": "^0.5.8",
     "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^25.6.2",

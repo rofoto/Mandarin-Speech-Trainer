@@ -156,7 +156,21 @@ goto :summary
 :: Desktop build
 :: ============================================================
 :build_desktop
-echo [Step 3/5] Building Windows desktop app...
+echo [Step 3/6] Rebuilding native modules for Electron...
+echo.
+cd /d "%SCRIPT_DIR%"
+call npx @electron/rebuild
+if %errorlevel% neq 0 (
+    echo.
+    echo [ERROR] @electron/rebuild failed.
+    echo         Fix the errors above and try again.
+    echo.
+    exit /b 1
+)
+echo [OK]    Native modules rebuilt successfully.
+echo.
+
+echo [Step 4/6] Building Windows desktop app...
 echo.
 cd /d "%SCRIPT_DIR%"
 call npm run build:electron
@@ -191,10 +205,10 @@ goto :build_android
 :build_android
 if %BUILD_ANDROID%==0 goto :summary
 
-echo [Step 4/5] Building Android app...
+echo [Step 5/6] Building Android app...
 echo.
 
-echo  [4a]    Bundling React for Android...
+echo  [5a]    Bundling React for Android...
 cd /d "%SCRIPT_DIR%"
 call npx esbuild src/index-capacitor.tsx --bundle --outfile=android-web/bundle.js --format=iife --target=chrome90 --jsx=transform
 if %errorlevel% neq 0 (
@@ -206,7 +220,7 @@ if %errorlevel% neq 0 (
 )
 echo [OK]    Bundling complete.
 
-echo  [4b]    Syncing Capacitor...
+echo  [5b]    Syncing Capacitor...
 call npx cap sync
 if %errorlevel% neq 0 (
     echo.
@@ -217,7 +231,7 @@ if %errorlevel% neq 0 (
 )
 echo [OK]    Sync complete.
 
-echo  [4c]    Building Android APK...
+echo  [5c]    Building Android APK...
 call npx cap build android
 if %errorlevel% neq 0 (
     echo.
